@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#f0f0f0"/>
+  <circle cx="300" cy="360" r="80" fill="#e2e2e2"/>
+  <text x="300" y="500" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="34" font-weight="700" fill="#bbb">GREYOCA</text>
+</svg>

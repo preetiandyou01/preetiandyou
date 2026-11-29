@@ -1,0 +1,240 @@
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal, X, Search as SearchIcon } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { ProductGrid } from '../components/ProductCard';
+import { BreadcrumbAndTitle } from '../components/Common';
+
+const SORTS = {
+  default: 'Recommended',
+  price_low: 'Price: Low to High',
+  price_high: 'Price: High to Low',
+  name_asc: 'Name: A to Z',
+  discount: 'Biggest Discount',
+  new: 'Newest First',
+};
+
+const PRICE_BANDS = [
+  { label: 'Under ₹799', test: (p) => p.price < 800 },
+  { label: '₹799 – ₹1,499', test: (p) => p.price >= 800 && p.price <= 1499 },
+  { label: '₹1,500 – ₹2,499', test: (p) => p.price >= 1500 && p.price <= 2499 },
+  { label: '₹2,500 & above', test: (p) => p.price >= 2500 },
+];
+
+function FilterGroup({ title, items, filterKey, filters, toggleFilter }) {
+  if (!items.length) return null;
+  return (
+    <div className="filter-group">
+      <h4>{title}</h4>
+      {items.map((item) => (
+        <label className="filter-option" key={item}>
+          <input type="checkbox" checked={filters[filterKey].includes(item)} onChange={() => toggleFilter(filterKey, item)} />
+          {item}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function descendantIds(categories, slug) {
+  const root = categories.find((c) => c.slug === slug || c.name.toLowerCase() === slug);
+  if (!root) return null;
+  const ids = new Set([root.id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    categories.forEach((c) => {
+      if (c.parentId && ids.has(c.parentId) && !ids.has(c.id)) {
+        ids.add(c.id);
+        changed = true;
+      }
+    });
+  }
+  return ids;
+}
+
+export default function Shop() {
+  const { products, categories, loading, searchProducts } = useStore();
+  const [params, setParams] = useSearchParams();
+  const [filters, setFilters] = useState({ size: [], color: [], type: [], gender: [], price: [], discount: 0 });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [visible, setVisible] = useState(24);
+
+  const category = params.get('category') || '';
+  const search = params.get('search') || '';
+  const sort = params.get('sort') || 'default';
+  const section = params.get('section') || '';
+
+  const categoryName = categories.find((c) => c.slug === category)?.name;
+  const title = search ? `Results for “${search}”` : categoryName || section.replace(/-/g, ' ') || 'All Products';
+
+  const base = useMemo(() => {
+    let list = products;
+    if (category) {
+      const ids = descendantIds(categories, category);
+      list = list.filter((p) =>
+        (ids && (ids.has(p.categoryId) || p.categoryIds?.some((id) => ids.has(id)))) ||
+        (p.tags || []).some((tag) => String(tag).toLowerCase() === category.toLowerCase()) ||
+        p.productType?.toLowerCase() === category.toLowerCase()
+      );
+    }
+    if (section) {
+      list = list.filter((p) =>
+        `${p.homepageSection || ''} ${(p.tags || []).join(' ')}`.toLowerCase().includes(section.replace(/-/g, '_'))
+      );
+    }
+    if (search) {
+      const found = new Set(searchProducts(search).map((p) => p.id));
+      const q = search.toLowerCase();
+      list = list.filter((p) => found.has(p.id) || p.title.toLowerCase().includes(q));
+    }
+    if (params.get('discount')) {
+      const min = Number(params.get('discount'));
+      list = list.filter((p) => (p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : Number(p.discount || 0)) >= min);
+    }
+    return list;
+  }, [products, categories, category, section, search, params, searchProducts]);
+
+  const options = useMemo(() => {
+    const uniq = (values) => [...new Set(values.filter(Boolean))].slice(0, 30).sort();
+    return {
+      size: uniq(base.flatMap((p) => (p.variants || []).map((v) => v.options?.Size).filter((s) => s && s !== 'Free'))),
+      color: uniq(base.map((p) => p.color).filter(Boolean)),
+      type: uniq(base.map((p) => p.productType).filter(Boolean)),
+      gender: uniq(base.map((p) => p.gender).filter(Boolean)),
+    };
+  }, [base]);
+
+  const filtered = useMemo(() => {
+    let list = base.filter((p) => {
+      const sizes = (p.variants || []).map((v) => v.options?.Size);
+      if (filters.size.length && !filters.size.some((s) => sizes.includes(s))) return false;
+      if (filters.color.length && !filters.color.includes(p.color)) return false;
+      if (filters.type.length && !filters.type.includes(p.productType)) return false;
+      if (filters.gender.length && !filters.gender.includes(p.gender)) return false;
+      if (filters.price.length && !filters.price.some((band) => PRICE_BANDS.find((b) => b.label === band)?.test(p))) return false;
+      if (filters.discount) {
+        const off = p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : Number(p.discount || 0);
+        if (off < filters.discount) return false;
+      }
+      return true;
+    });
+
+    const off = (p) => (p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : Number(p.discount || 0));
+    if (sort === 'price_low') list = [...list].sort((a, b) => a.price - b.price);
+    if (sort === 'price_high') list = [...list].sort((a, b) => b.price - a.price);
+    if (sort === 'name_asc') list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+    if (sort === 'discount') list = [...list].sort((a, b) => off(b) - off(a));
+    if (sort === 'new') list = [...list].reverse();
+    return list;
+  }, [base, filters, sort]);
+
+  const toggleFilter = (key, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: prev[key].includes(value) ? prev[key].filter((v) => v !== value) : [...prev[key], value],
+    }));
+  };
+
+  const activeChips = [
+    ...Object.entries(filters).flatMap(([key, values]) =>
+      Array.isArray(values) ? values.map((value) => ({ key, value })) : values ? [{ key, value: `${values}% off` }] : []
+    ),
+  ];
+
+  const clearAll = () => setFilters({ size: [], color: [], type: [], gender: [], price: [], discount: 0 });
+  const clearParam = (key) => {
+    const next = new URLSearchParams(params);
+    next.delete(key);
+    setParams(next);
+  };
+
+  return (
+    <div className="container">
+      <BreadcrumbAndTitle
+        items={categoryName ? [{ label: categoryName }] : search ? [{ label: 'Search' }] : []}
+        title={title}
+        subtitle={`${filtered.length} product${filtered.length === 1 ? '' : 's'} found`}
+      />
+
+      <div className="shop-toolbar">
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <button className="btn btn-outline btn-sm filter-mobile-toggle" onClick={() => setFilterOpen((v) => !v)}>
+            <SlidersHorizontal size={14} /> Filters
+          </button>
+          <span className="results">{filtered.length} results</span>
+        </div>
+        <select className="select" value={sort} onChange={(e) => {
+          const next = new URLSearchParams(params);
+          if (e.target.value === 'default') next.delete('sort');
+          else next.set('sort', e.target.value);
+          setParams(next);
+        }}>
+          {Object.entries(SORTS).map(([key, label]) => <option value={key} key={key}>Sort: {label}</option>)}
+        </select>
+      </div>
+
+      {(activeChips.length > 0 || category || search || section) && (
+        <div className="active-chips">
+          {category && <button className="chip" onClick={() => clearParam('category')}>{categoryName || category} <X size={12} /></button>}
+          {search && <button className="chip" onClick={() => clearParam('search')}>“{search}” <X size={12} /></button>}
+          {section && <button className="chip" onClick={() => clearParam('section')}>{section} <X size={12} /></button>}
+          {activeChips.map(({ key, value }) => (
+            <button className="chip" key={`${key}-${value}`} onClick={() => toggleFilter(key, key === 'discount' ? 0 : value)}>{value} <X size={12} /></button>
+          ))}
+          <button className="btn btn-ghost btn-sm" onClick={() => { clearAll(); setParams(new URLSearchParams()); }}>Clear All</button>
+        </div>
+      )}
+
+      <div className="shop-layout">
+        <aside className={`filter-panel ${filterOpen ? 'open' : ''}`}>
+          <div className="filter-head"><h3>Filters</h3><button className="link small" onClick={clearAll}>Clear All</button></div>
+          <FilterGroup title="Category" items={options.type} filterKey="type" filters={filters} toggleFilter={toggleFilter} />
+          <FilterGroup title="Size" items={options.size} filterKey="size" filters={filters} toggleFilter={toggleFilter} />
+          <FilterGroup title="Colour" items={options.color} filterKey="color" filters={filters} toggleFilter={toggleFilter} />
+          <FilterGroup title="Gender" items={options.gender} filterKey="gender" filters={filters} toggleFilter={toggleFilter} />
+          <div className="filter-group">
+            <h4>Price</h4>
+            {PRICE_BANDS.map((band) => (
+              <label className="filter-option" key={band.label}>
+                <input type="checkbox" checked={filters.price.includes(band.label)} onChange={() => toggleFilter('price', band.label)} />
+                {band.label}
+              </label>
+            ))}
+          </div>
+          <div className="filter-group">
+            <h4>Discount</h4>
+            {[10, 20, 30].map((value) => (
+              <label className="filter-option" key={value}>
+                <input type="radio" name="discount" checked={filters.discount === value} onChange={() => setFilters((prev) => ({ ...prev, discount: value }))} />
+                {value}% and above
+              </label>
+            ))}
+            {filters.discount > 0 && <button className="link small" onClick={() => setFilters((prev) => ({ ...prev, discount: 0 }))}>Clear discount</button>}
+          </div>
+        </aside>
+
+        <div>
+          {loading && <div className="spinner" />}
+          {!loading && !filtered.length ? (
+            <div className="empty-state">
+              <SearchIcon size={40} style={{ color: 'var(--amber)' }} />
+              <h3 style={{ marginTop: 12 }}>No products found</h3>
+              <p>Try adjusting your filters or search for something else.</p>
+              <button className="btn btn-primary" onClick={() => { clearAll(); setParams(new URLSearchParams()); }}>Clear Filters</button>
+            </div>
+          ) : (
+            <>
+              <ProductGrid products={filtered.slice(0, visible)} />
+              {visible < filtered.length && (
+                <div className="text-center" style={{ marginTop: 28 }}>
+                  <button className="btn btn-outline" onClick={() => setVisible((v) => v + 24)}>Load More</button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

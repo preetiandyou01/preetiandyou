@@ -1,0 +1,71 @@
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { StoreProvider } from './context/StoreContext';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+import Home from './pages/Home';
+import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
+import Cart from './pages/Cart';
+import Wishlist from './pages/Wishlist';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
+import Orders from './pages/Orders';
+import Invoice from './pages/Invoice';
+import { Login, Register, ForgotPassword } from './pages/Auth';
+import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
+import {
+  About, Contact, FAQ, TrackOrder, ReturnOrder, CancelOrder, Terms, Privacy,
+  Hiring, Dropshipping, Blog, Categories, NotFound,
+} from './pages/Info';
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/shop', element: <Shop /> },
+      { path: '/products/:handle', element: <ProductDetail /> },
+      { path: '/categories', element: <Categories /> },
+      { path: '/cart', element: <Cart /> },
+      { path: '/wishlist', element: <Wishlist /> },
+      { path: '/checkout', element: <Checkout /> },
+      { path: '/order-success/:orderId', element: <OrderSuccess /> },
+      { path: '/login', element: <Login /> },
+      { path: '/register', element: <Register /> },
+      { path: '/forgot-password', element: <ForgotPassword /> },
+      {
+        path: '/account',
+        element: <ProtectedRoute><AccountLayout /></ProtectedRoute>,
+        children: [
+          { index: true, element: <Dashboard /> },
+          { path: 'orders', element: <Orders /> },
+          { path: 'invoice/:orderId', element: <Invoice /> },
+          { path: 'addresses', element: <Addresses /> },
+          { path: 'profile', element: <Profile /> },
+          { path: 'returns', element: <ReturnsPage /> },
+        ],
+      },
+      { path: '/about', element: <About /> },
+      { path: '/contact', element: <Contact /> },
+      { path: '/faq', element: <FAQ /> },
+      { path: '/track-order', element: <TrackOrder /> },
+      { path: '/return-order', element: <ReturnOrder /> },
+      { path: '/returns', element: <ReturnOrder /> },
+      { path: '/cancel-order', element: <CancelOrder /> },
+      { path: '/terms', element: <Terms /> },
+      { path: '/privacy', element: <Privacy /> },
+      { path: '/hiring', element: <Hiring /> },
+      { path: '/dropshipping', element: <Dropshipping /> },
+      { path: '/blog', element: <Blog /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]);
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <RouterProvider router={router} />
+    </StoreProvider>
+  );
+}

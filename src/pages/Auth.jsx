@@ -1,0 +1,159 @@
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, Lock, Mail, User, ArrowRight } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+
+function AuthShell({ title, subtitle, children }) {
+  return (
+    <div className="auth-wrap">
+      <div className="two-col-auth">
+        <div className="auth-illustration">
+          <h2>GREY<span style={{ color: '#fff' }}>OCA</span></h2>
+          <p>Discover styles made for the way you live. Your wardrobe upgrade starts here.</p>
+          <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#aaa' }}>
+            <span>✦ New drops weekly</span><span>✦ Free delivery ₹499+</span><span>✦ Easy returns</span>
+          </div>
+        </div>
+        <div className="auth-card">
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Login() {
+  const { login, isShopify } = useStore();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await login(email, password);
+      navigate(params.get('redirect') || '/account');
+    } catch (err) {
+      setError(err.message || 'Unable to sign in');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title="Welcome back" subtitle="Sign in to continue to your Greyoca account.">
+      <form onSubmit={submit}>
+        <div className="field">
+          <label>Email Address</label>
+          <div style={{ position: 'relative' }}>
+            <Mail size={15} style={{ position: 'absolute', left: 13, top: 14, color: '#999' }} />
+            <input className="input" style={{ paddingLeft: 38 }} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div className="field">
+          <label>Password</label>
+          <div style={{ position: 'relative' }}>
+            <Lock size={15} style={{ position: 'absolute', left: 13, top: 14, color: '#999' }} />
+            <input className="input" style={{ paddingLeft: 38, paddingRight: 42 }} type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required />
+            <button type="button" className="icon-btn" style={{ position: 'absolute', right: 3, top: 3 }} onClick={() => setShow((v) => !v)} aria-label="Toggle password">
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '4px 0 20px' }}>
+          <label className="checkbox-row"><input type="checkbox" defaultChecked /> Remember me</label>
+          <Link className="link small" to="/forgot-password">Forgot password?</Link>
+        </div>
+        {error && <div className="form-error">{error}</div>}
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : <>Sign In <ArrowRight size={15} /></>}</button>
+      </form>
+      {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: any email and password will sign you in.</p>}
+      <p className="auth-alt">New to Greyoca? <Link className="link" to="/register">Create an account</Link></p>
+    </AuthShell>
+  );
+}
+
+export function Register() {
+  const { register, isShopify } = useStore();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', mobile: '', password: '', confirm: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (form.password !== form.confirm) return setError('Passwords do not match');
+    if (form.password.length < 8) return setError('Password must be at least 8 characters');
+    setError('');
+    setBusy(true);
+    try {
+      await register(form);
+      navigate('/account');
+    } catch (err) {
+      setError(err.message || 'Unable to create account');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title="Create your account" subtitle="Join Greyoca and enjoy a smoother shopping experience.">
+      <form onSubmit={submit}>
+        <div className="form-grid">
+          <div className="field"><label>First Name</label><input className="input" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required /></div>
+          <div className="field"><label>Last Name</label><input className="input" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></div>
+        </div>
+        <div className="field"><label>Email Address</label><input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" required /></div>
+        <div className="field"><label>Mobile Number</label><input className="input" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} placeholder="10-digit mobile number" /></div>
+        <div className="field"><label>Password</label><input className="input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" required /></div>
+        <div className="field"><label>Confirm Password</label><input className="input" type="password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} required /></div>
+        <label className="checkbox-row" style={{ margin: '4px 0 18px' }}><input type="checkbox" required /> I agree to the <Link className="link" to="/terms">Terms</Link> and <Link className="link" to="/privacy">Privacy Policy</Link></label>
+        {error && <div className="form-error">{error}</div>}
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create Account'}</button>
+      </form>
+      {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: your account is saved in this browser only.</p>}
+      <p className="auth-alt">Already have an account? <Link className="link" to="/login">Sign in</Link></p>
+    </AuthShell>
+  );
+}
+
+export function ForgotPassword() {
+  const { forgotPassword, isShopify } = useStore();
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (event) => {
+    event.preventDefault();
+    try {
+      await forgotPassword(email);
+      setSent(true);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <AuthShell title="Reset your password" subtitle="Enter your email and we'll send you a reset link.">
+      {sent ? (
+        <div className="form-success">If an account exists for {email}, a reset link has been sent. Please check your inbox.</div>
+      ) : (
+        <form onSubmit={submit}>
+          <div className="field"><label>Email Address</label><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
+          {error && <div className="form-error">{error}</div>}
+          <button className="btn btn-primary btn-block">Send Reset Link</button>
+          {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: connect Shopify to send real reset emails.</p>}
+        </form>
+      )}
+      <p className="auth-alt"><Link className="link" to="/login"><User size={12} /> Back to Sign In</Link></p>
+    </AuthShell>
+  );
+}
