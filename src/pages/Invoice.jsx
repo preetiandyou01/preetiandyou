@@ -22,8 +22,7 @@ export default function Invoice() {
       <div className="invoice">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20 }}>
           <div>
-            <img src="/images/greyoca_logo.png" alt="Greyoca" style={{ height: 42, marginBottom: 10 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <h2 style={{ fontSize: 20 }}>GREYOCA</h2>
+            <h2 style={{ fontSize: 20 }}>preetiandyou</h2>
             <p className="small text-muted">Fashion for every version of you.<br />support@greyoca.com · +91 8796187569</p>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -65,7 +64,7 @@ export default function Invoice() {
           <div className="summary-row"><span>Delivery</span><b>₹{Math.round(order.shipping || 0)}</b></div>
           <div className="summary-row total"><span>Grand Total</span><span>₹{Math.round(order.total).toLocaleString('en-IN')}</span></div>
         </div>
-        <p className="text-center small text-muted" style={{ marginTop: 40 }}>Thank you for shopping with Greyoca.</p>
+        <p className="text-center small text-muted" style={{ marginTop: 40 }}>Thank you for shopping with preetiandyou.</p>
       </div>
     </div>
   );

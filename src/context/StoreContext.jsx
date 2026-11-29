@@ -33,7 +33,7 @@ function normalizeSeedProduct(p) {
     legacyId: p.id,
     id: `legacy-${p.id}`,
     productType: p.type || p.design || '',
-    vendor: p.brand || 'Greyoca',
+    vendor: p.brand || 'preetiandyou',
     tags: [p.gender, p.type, p.design, p.fit, ...(p.homepageSection?.split(',') || [])].filter(Boolean),
     price,
     compareAtPrice: compareAt,

@@ -16,11 +16,10 @@ function buildTree(categories) {
 }
 
 export default function Header() {
-  const { categories, cart, wishlist, user, searchProducts, isShopify } = useStore();
+  const { categories, products, cart, wishlist, user, searchProducts, isShopify } = useStore();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [logoOk, setLogoOk] = useState(true);
   const navigate = useNavigate();
 
   const tree = useMemo(() => buildTree(categories), [categories]);
@@ -50,7 +49,7 @@ export default function Header() {
             <Link to="/track-order">Track Order</Link>
             <Link to="/returns">Returns &amp; Exchange</Link>
             <Link to="/contact">Help &amp; Support</Link>
-            {!isShopify && <span title="Products and cart are local demo data until Shopify is connected">Demo store</span>}
+            {!isShopify && products.length > 0 && <span title="Products and cart are local demo data until Shopify is connected">Demo store</span>}
           </div>
         </div>
       </div>
@@ -61,12 +60,8 @@ export default function Header() {
             <Menu />
           </button>
 
-          <Link to="/" className="brand" aria-label="Greyoca home">
-            {logoOk ? (
-              <img src="/images/greyoca_logo.png" alt="Greyoca" onError={() => setLogoOk(false)} />
-            ) : (
-              <span className="brand-fallback">GREY<span>OCA</span></span>
-            )}
+          <Link to="/" className="brand" aria-label="preetiandyou home">
+            <span className="brand-fallback">preeti<span>andyou</span></span>
           </Link>
 
           <nav className="main-nav" aria-label="Main navigation">

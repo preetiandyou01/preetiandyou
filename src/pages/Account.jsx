@@ -51,7 +51,7 @@ export function Dashboard() {
   const name = user?.firstName || user?.displayName || 'there';
   return (
     <>
-      <div className="page-head"><h1>Hello, {name} 👋</h1><p>Here's what's happening with your Greyoca account.</p></div>
+      <div className="page-head"><h1>Hello, {name} 👋</h1><p>Here's what's happening with your preetiandyou account.</p></div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 24 }}>
         <div className="card card-body"><b style={{ fontSize: 22 }}>{orders.length}</b><div className="small text-muted">Orders placed</div></div>
         <div className="card card-body"><b style={{ fontSize: 22 }}>{wishlist.length}</b><div className="small text-muted">Saved items</div></div>
@@ -160,7 +160,7 @@ export function ReturnsPage() {
           {orders.map((order) => (
             <div className="summary-row" key={order.id}>
               <span><b>{order.name || order.id}</b> · {formatDate(order.date)}</span>
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/918796187569?text=${encodeURIComponent(`Hi Greyoca, I need help with a return for order ${order.name || order.id}`)}`} target="_blank" rel="noreferrer">
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/918796187569?text=${encodeURIComponent(`Hi preetiandyou, I need help with a return for order ${order.name || order.id}`)}`} target="_blank" rel="noreferrer">
                 <Star size={12} /> Request Return
               </a>
             </div>

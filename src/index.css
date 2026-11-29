@@ -1,16 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --amber: #fdb92d;
-  --amber-dark: #e5a31f;
-  --amber-soft: #fff5e0;
-  --ink: #1a1a1a;
-  --ink-soft: #2b2b2b;
-  --bg: #f8f8f8;
+  --primary: #e91e8c;
+  --primary-dark: #c2186e;
+  --primary-soft: #fff0f7;
+  --secondary: #111111;
+  --amber: var(--primary);
+  --amber-dark: var(--primary-dark);
+  --amber-soft: var(--primary-soft);
+  --ink: var(--secondary);
+  --ink-soft: #262626;
+  --bg: #fff8fc;
   --surface: #ffffff;
   --muted: #666666;
   --muted-light: #999999;
-  --line: #e8e8e8;
+  --line: #f3dbe9;
   --danger: #d93025;
   --success: #16794c;
   --radius: 12px;

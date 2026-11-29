@@ -141,7 +141,7 @@ export default function Home() {
       <section className="section-sm">
         <div className="container">
           <div className="offer-slider">
-            <Link to="/shop?sort=discount"><img src="/images/homepage/offer-slider-wrap.png" alt="Greyoca offers" /></Link>
+            <Link to="/shop?sort=discount"><img src="/images/homepage/offer-slider-wrap.png" alt="preetiandyou offers" /></Link>
           </div>
         </div>
       </section>
@@ -190,7 +190,7 @@ export default function Home() {
       <section className="section-sm">
         <div className="container">
           <div className="banner-img">
-            <Link to="/shop?sort=discount"><img src="/images/homepage/offer-slider-wrap.png" alt="Greyoca special offer" loading="lazy" /></Link>
+            <Link to="/shop?sort=discount"><img src="/images/homepage/offer-slider-wrap.png" alt="preetiandyou special offer" loading="lazy" /></Link>
           </div>
         </div>
       </section>
@@ -247,7 +247,7 @@ export default function Home() {
       {/* All products */}
       <section className="section" style={{ background: '#fff' }}>
         <div className="container">
-          <SectionHead title="All Products" description="Explore the complete Greyoca collection" />
+          <SectionHead title="All Products" description="Explore the complete preetiandyou collection" />
           {loading && <div className="spinner" />}
           <div className="product-grid">
             {products.slice(0, visible).map((product) => <ProductCard key={product.id} product={product} />)}

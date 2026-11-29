@@ -32,7 +32,7 @@ export default function ProductCard({ product, showQuickAdd = true }) {
         <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
       </button>
       <div className="pc-body">
-        <div className="pc-brand">{product.vendor || 'Greyoca'}</div>
+        <div className="pc-brand">{product.vendor || 'preetiandyou'}</div>
         <Link to={`/products/${product.handle}`}>
           <div className="pc-title">{product.title}</div>
         </Link>

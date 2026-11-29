@@ -128,7 +128,7 @@ export function normalizeProduct(node) {
     title: node.title,
     description: node.description || '',
     productType: node.productType || '',
-    vendor: node.vendor || 'Greyoca',
+    vendor: node.vendor || 'preetiandyou',
     tags: node.tags || [],
     price: Number(node.priceRange?.minVariantPrice?.amount || variants[0]?.price || 0),
     compareAtPrice: compareAt ? Number(compareAt) : null,

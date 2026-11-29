@@ -15,8 +15,8 @@ export default function OrderSuccess() {
         <h1 style={{ fontSize: 30, marginBottom: 10 }}>Your order is placed!</h1>
         <p className="text-muted">
           {isShopify
-            ? 'Thank you for shopping with Greyoca. Shopify is processing your payment and we will email you the confirmation shortly.'
-            : 'Thank you for shopping with Greyoca. This was a demo order — no payment was collected.'}
+            ? 'Thank you for shopping with preetiandyou. Shopify is processing your payment and we will email you the confirmation shortly.'
+            : 'Thank you for shopping with preetiandyou. This was a demo order — no payment was collected.'}
         </p>
 
         {order && (

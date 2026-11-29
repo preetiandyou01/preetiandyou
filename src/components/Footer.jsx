@@ -43,9 +43,9 @@ export default function Footer() {
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <img src="/images/greyoca_logo.png" alt="Greyoca" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <span className="brand-fallback">preeti<span>andyou</span></span>
             <p>
-              Greyoca is a modern fashion destination for women who love expressive,
+              preetiandyou is a modern fashion destination for women who love expressive,
               everyday style. Thoughtful designs, honest prices and a shopping
               experience made for you.
             </p>
@@ -73,11 +73,11 @@ export default function Footer() {
             <Link to="/wishlist">My Wishlist</Link>
           </div>
           <div className="footer-col">
-            <h4>Greyoca Insider Club</h4>
+            <h4>preetiandyou Insider Club</h4>
             <p className="small" style={{ color: '#a8a8a8' }}>
               Join our WhatsApp community for early access, exclusive drops and offers.
             </p>
-            <a className="btn btn-primary btn-sm" style={{ marginTop: 10 }} href="https://wa.me/918796187569?text=Hi%20Greyoca%2C%20I%27d%20like%20to%20join%20the%20Insider%20Club" target="_blank" rel="noreferrer">
+            <a className="btn btn-primary btn-sm" style={{ marginTop: 10 }} href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%27d%20like%20to%20join%20the%20Insider%20Club" target="_blank" rel="noreferrer">
               <MessageCircle size={14} /> Join Now
             </a>
           </div>
@@ -100,14 +100,14 @@ export default function Footer() {
         </div>
 
         <p className="footer-about">
-          ABOUT GREYOCA — Greyoca brings contemporary fashion to your doorstep with a
+          ABOUT PREETIANDYOU — preetiandyou brings contemporary fashion to your doorstep with a
           focus on quality fabrics, confident silhouettes and everyday comfort. From
           statement dresses to the perfect graphic tee, discover pieces designed to
           make getting dressed the best part of your day.
         </p>
 
         <div className="footer-bottom">
-          <span>© {YEAR} Greyoca. All rights reserved.</span>
+          <span>© {YEAR} preetiandyou. All rights reserved.</span>
           <span>
             <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/contact">Contact</Link>
           </span>
@@ -119,7 +119,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <a className="whatsapp-float" href="https://wa.me/918796187569?text=Hi%20Greyoca%2C%20I%20need%20help%20with%20my%20order" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+      <a className="whatsapp-float" href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%20need%20help%20with%20my%20order" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
         <MessageCircle />
       </a>
     </footer>

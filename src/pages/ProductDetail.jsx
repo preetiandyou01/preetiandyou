@@ -121,7 +121,7 @@ export default function ProductDetail() {
         </div>
 
         <div className="pdp-info">
-          <div className="pdp-brand">{product.vendor || 'Greyoca'}</div>
+          <div className="pdp-brand">{product.vendor || 'preetiandyou'}</div>
           <h1 className="pdp-title">{product.title}</h1>
           <div className="pdp-price">
             ₹{Math.round(product.price).toLocaleString('en-IN')}
@@ -131,7 +131,7 @@ export default function ProductDetail() {
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
             <span className="stars"><Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} /></span>
-            <span className="small text-muted">Loved by Greyoca shoppers</span>
+            <span className="small text-muted">Loved by preetiandyou shoppers</span>
           </div>
 
           {Object.entries(product.options || {}).map(([name, values]) => (

@@ -49,7 +49,7 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to continue to your Greyoca account.">
+    <AuthShell title="Welcome back" subtitle="Sign in to continue to your preetiandyou account.">
       <form onSubmit={submit}>
         <div className="field">
           <label>Email Address</label>
@@ -76,7 +76,7 @@ export function Login() {
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : <>Sign In <ArrowRight size={15} /></>}</button>
       </form>
       {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: any email and password will sign you in.</p>}
-      <p className="auth-alt">New to Greyoca? <Link className="link" to="/register">Create an account</Link></p>
+      <p className="auth-alt">New to preetiandyou? <Link className="link" to="/register">Create an account</Link></p>
     </AuthShell>
   );
 }
@@ -105,7 +105,7 @@ export function Register() {
   };
 
   return (
-    <AuthShell title="Create your account" subtitle="Join Greyoca and enjoy a smoother shopping experience.">
+    <AuthShell title="Create your account" subtitle="Join preetiandyou and enjoy a smoother shopping experience.">
       <form onSubmit={submit}>
         <div className="form-grid">
           <div className="field"><label>First Name</label><input className="input" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required /></div>

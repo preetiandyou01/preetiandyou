@@ -24,8 +24,8 @@ function InfoPage({ title, eyebrow, children, hero = true }) {
 
 export function About() {
   return (
-    <InfoPage title="About Greyoca" eyebrow="Our Story">
-      <p>Greyoca was born from a simple idea: great fashion should feel effortless, expressive and accessible. We bring together contemporary silhouettes, thoughtful details and everyday comfort so you can dress like yourself — wherever the day takes you.</p>
+    <InfoPage title="About preetiandyou" eyebrow="Our Story">
+      <p>preetiandyou was born from a simple idea: great fashion should feel effortless, expressive and accessible. We bring together contemporary silhouettes, thoughtful details and everyday comfort so you can dress like yourself — wherever the day takes you.</p>
       <p>From statement dresses and co-ord sets to the perfect graphic tee, every piece in our collection is chosen with care. We believe style is personal, and our job is to make finding your favourites easy and fun.</p>
       <h2>What we stand for</h2>
       <ul>
@@ -48,7 +48,7 @@ export function Contact() {
       <div className="contact-grid" style={{ margin: '24px 0' }}>
         <div className="contact-tile"><Mail /><b>Email Us</b><span><a className="link" href="mailto:support@greyoca.com">support@greyoca.com</a></span></div>
         <div className="contact-tile"><Phone /><b>Call Us</b><span><a className="link" href="tel:+918796187569">+91 8796187569</a></span></div>
-        <div className="contact-tile"><MessageCircle /><b>WhatsApp</b><span><a className="link" href="https://wa.me/918796187569?text=Hi%20Greyoca%2C%20I%20need%20help">Chat with us instantly</a></span></div>
+        <div className="contact-tile"><MessageCircle /><b>WhatsApp</b><span><a className="link" href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%20need%20help">Chat with us instantly</a></span></div>
         <div className="contact-tile"><Clock /><b>Business Hours</b><span>Monday – Saturday, 10:00 AM – 7:00 PM IST</span></div>
       </div>
       <h2>Frequently asked questions</h2>
@@ -71,7 +71,7 @@ export function FAQ() {
   const [open, setOpen] = useState(0);
   return (
     <InfoPage title="Frequently Asked Questions" eyebrow="Quick Answers">
-      <p>Everything you need to know about shopping with Greyoca. Can't find your answer? <Link className="link" to="/contact">Get in touch</Link>.</p>
+      <p>Everything you need to know about shopping with preetiandyou. Can't find your answer? <Link className="link" to="/contact">Get in touch</Link>.</p>
       <div style={{ marginTop: 24 }}>
         {faqs.map(([question, answer], index) => (
           <div className="faq-item" key={question}>
@@ -109,7 +109,7 @@ export function ReturnOrder() {
       <ol style={{ paddingLeft: 20, color: '#555', fontSize: 13, lineHeight: 1.9 }}><li>Go to <Link className="link" to="/account/orders">My Orders</Link> and choose your order.</li><li>Select “Return / Exchange” and tell us the reason.</li><li>Our team will arrange a pickup and confirm the refund method.</li></ol>
       <h2>Refunds</h2>
       <p>Refunds are processed to the original payment method after we receive and inspect the product. It usually takes 5–7 business days to reflect.</p>
-      <p className="small text-muted">Need help? <a className="link" href="https://wa.me/918796187569?text=Hi%20Greyoca%2C%20I%20need%20to%20return%20an%20order">Chat with us on WhatsApp</a>.</p>
+      <p className="small text-muted">Need help? <a className="link" href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%20need%20to%20return%20an%20order">Chat with us on WhatsApp</a>.</p>
     </InfoPage>
   );
 }
@@ -132,7 +132,7 @@ export function Terms() {
   return (
     <InfoPage title="Terms & Conditions" eyebrow="Legal">
       <h2>Using this store</h2>
-      <p>By browsing or placing an order on Greyoca, you agree to these terms. Product descriptions, images and prices are provided for guidance and may change without notice.</p>
+      <p>By browsing or placing an order on preetiandyou, you agree to these terms. Product descriptions, images and prices are provided for guidance and may change without notice.</p>
       <h2>Orders and payments</h2>
       <p>Orders are confirmed only after successful payment. Prices are inclusive of applicable taxes unless stated otherwise. Delivery charges, if any, are displayed at checkout.</p>
       <h2>Returns and exchanges</h2>
@@ -158,11 +158,11 @@ export function Privacy() {
 
 export function Hiring() {
   return (
-    <InfoPage title="Careers at Greyoca" eyebrow="Join the Team">
+    <InfoPage title="Careers at preetiandyou" eyebrow="Join the Team">
       <p>We're a small, curious team that loves fashion, technology and building things people enjoy using. If that sounds like you, we'd love to hear from you.</p>
       <h2>Open roles</h2>
       <ul><li>Fashion Designer — apparel silhouettes and prints</li><li>Frontend Developer — React and Shopify storefronts</li><li>Customer Experience Specialist — order support and returns</li><li>Social Media &amp; Content Creator</li></ul>
-      <p>Send your portfolio and a short note to <a className="link" href="mailto:support@greyoca.com?subject=Careers%20at%20Greyoca">support@greyoca.com</a> with the role in the subject line.</p>
+      <p>Send your portfolio and a short note to <a className="link" href="mailto:support@greyoca.com?subject=Careers%20at%20preetiandyou">support@greyoca.com</a> with the role in the subject line.</p>
     </InfoPage>
   );
 }
@@ -170,7 +170,7 @@ export function Hiring() {
 export function Dropshipping() {
   return (
     <InfoPage title="Dropshipping Partnerships" eyebrow="Grow With Us">
-      <p>Interested in selling Greyoca fashion through your own store? Join our partner programme and get access to our catalogue, imagery and fulfilment support.</p>
+      <p>Interested in selling preetiandyou fashion through your own store? Join our partner programme and get access to our catalogue, imagery and fulfilment support.</p>
       <h2>Why partner with us</h2>
       <ul><li>Curated, trend-led catalogue with regular new drops</li><li>High-quality product imagery and descriptions</li><li>Support with orders, returns and customer queries</li><li>Flexible partnership terms</li></ul>
       <p>Apply by emailing <a className="link" href="mailto:support@greyoca.com?subject=Dropshipping%20Application">support@greyoca.com</a> with your store details, or message us on <a className="link" href="https://wa.me/918796187569">WhatsApp</a>.</p>
@@ -186,7 +186,7 @@ export function Blog() {
     ['How to care for your favourite fabrics', 'Care', 'Simple habits that keep your clothes looking new for longer.'],
   ];
   return (
-    <InfoPage title="The Greyoca Journal" eyebrow="Style Notes">
+    <InfoPage title="The preetiandyou Journal" eyebrow="Style Notes">
       <p>Styling tips, trend notes and a little inspiration for your next outfit.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginTop: 24 }}>
         {posts.map(([title, tag, excerpt]) => (
@@ -203,7 +203,7 @@ export function Categories() {
   return (
     <div className="container">
       <Breadcrumbs items={[{ label: 'Categories' }]} />
-      <div className="page-head"><h1>Shop by Category</h1><p>Explore every corner of the Greyoca collection.</p></div>
+      <div className="page-head"><h1>Shop by Category</h1><p>Explore every corner of the preetiandyou collection.</p></div>
       {roots.map((root) => {
         const children = categories.filter((c) => c.parentId === root.id);
         if (!children.length) return null;
