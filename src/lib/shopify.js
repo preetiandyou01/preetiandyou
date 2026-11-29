@@ -268,20 +268,33 @@ export async function setDiscountCodes(cartId, discountCodes) {
 
 /* ------------------------------- customers ------------------------------ */
 
+const CUSTOMER_ADDRESS_FIELDS = `
+  fragment CustomerAddressFields on MailingAddress {
+    id firstName lastName address1 address2 city province zip country phone
+  }
+`;
+
 const CUSTOMER_FIELDS = `
   id firstName lastName displayName email phone
+  defaultAddress { ...CustomerAddressFields }
   addresses(first: 20) {
-    edges { node { id firstName lastName address1 address2 city province zip country phone isDefault } }
+    edges { node { ...CustomerAddressFields } }
   }
   orders(first: 30, sortKey: CREATED_AT, reverse: true) {
     edges {
       node {
-        id name createdAt
+        id name processedAt
         totalPrice { amount currencyCode }
         financialStatus
         fulfillmentStatus
         lineItems(first: 10) {
-          edges { node { title quantity image { url } originalUnitPrice { amount currencyCode } } }
+          edges {
+            node {
+              title
+              quantity
+              variant { title image { url } price { amount currencyCode } }
+            }
+          }
         }
       }
     }
@@ -309,30 +322,35 @@ export async function customerRegister(input) {
     `mutation Register($input: CustomerCreateInput!) {
       customerCreate(input: $input) {
         customer { id email firstName lastName }
-        userErrors { field message }
+        customerUserErrors { code message field }
       }
     }`,
     { input }
   );
   const result = data.customerCreate;
-  if (result.userErrors?.length) throw new Error(result.userErrors[0].message);
+  if (result.customerUserErrors?.length) throw new Error(result.customerUserErrors[0].message);
+  if (!result.customer) throw new Error('Unable to create account');
   return result.customer;
 }
 
 export async function customerRecover(email) {
   const data = await graphql(
     `mutation Recover($email: String!) {
-      customerRecover(email: $email) { userErrors { field message } }
+      customerRecover(email: $email) { customerUserErrors { code message field } }
     }`,
     { email }
   );
-  if (data.customerRecover?.userErrors?.length) throw new Error(data.customerRecover.userErrors[0].message);
+  if (data.customerRecover?.customerUserErrors?.length)
+    throw new Error(data.customerRecover.customerUserErrors[0].message);
 }
 
 export async function fetchCustomer(token) {
   const data = await graphql(
-    `query Customer($token: String!) { customer(customerAccessToken: $token) { ...CustomerFields } }
-     fragment CustomerFields on Customer { ${CUSTOMER_FIELDS} }`,
+    `query Customer($token: String!) {
+      customer(customerAccessToken: $token) { ...CustomerFields }
+    }
+    fragment CustomerFields on Customer { ${CUSTOMER_FIELDS} }
+    ${CUSTOMER_ADDRESS_FIELDS}`,
     { token }
   );
   return data.customer;
@@ -340,7 +358,9 @@ export async function fetchCustomer(token) {
 
 export async function customerLogout(token) {
   await graphql(
-    `mutation Logout($token: String!) { customerAccessTokenDelete(customerAccessToken: $token) { deletedAccessToken } }`,
+    `mutation Logout($token: String!) {
+      customerAccessTokenDelete(customerAccessToken: $token) { deletedAccessToken }
+    }`,
     { token }
   ).catch(() => null);
 }
@@ -350,14 +370,38 @@ export async function updateCustomer(token, input) {
     `mutation Update($token: String!, $input: CustomerUpdateInput!) {
       customerUpdate(customerAccessToken: $token, customer: $input) {
         customer { id firstName lastName email phone }
-        userErrors { field message }
+        customerUserErrors { code message field }
       }
     }`,
     { token, input }
   );
   const result = data.customerUpdate;
-  if (result.userErrors?.length) throw new Error(result.userErrors[0].message);
+  if (result.customerUserErrors?.length) throw new Error(result.customerUserErrors[0].message);
   return result.customer;
+}
+
+export function normalizePhone(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return undefined;
+  if (digits.length === 10) return `+91${digits}`;
+  return `+${digits}`;
+}
+
+export function normalizeAddressInput(address = {}) {
+  const fullName = String(address.fullname || '').trim();
+  const [firstName, ...rest] = fullName.split(/\s+/);
+  const input = {
+    firstName: address.firstName || firstName || '',
+    lastName: address.lastName || rest.join(' ') || '',
+    address1: address.address1 || address.flatno || '',
+    address2: address.address2 || [address.area, address.landmark].filter(Boolean).join(', '),
+    city: address.city || address.city_district || '',
+    province: address.province || address.state || '',
+    zip: address.zip || address.pincode || '',
+    phone: normalizePhone(address.phone || address.mobile) || '',
+    country: address.country || 'India',
+  };
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== '' && value != null));
 }
 
 export async function createAddress(token, address) {
@@ -365,13 +409,28 @@ export async function createAddress(token, address) {
     `mutation AddAddress($token: String!, $address: MailingAddressInput!) {
       customerAddressCreate(customerAccessToken: $token, address: $address) {
         customerAddress { id }
-        userErrors { field message }
+        customerUserErrors { code message field }
       }
     }`,
-    { token, address }
+    { token, address: normalizeAddressInput(address) }
   );
   const result = data.customerAddressCreate;
-  if (result.userErrors?.length) throw new Error(result.userErrors[0].message);
+  if (result.customerUserErrors?.length) throw new Error(result.customerUserErrors[0].message);
+  return result.customerAddress;
+}
+
+export async function updateAddress(token, id, address) {
+  const data = await graphql(
+    `mutation UpdateAddress($token: String!, $id: ID!, $address: MailingAddressInput!) {
+      customerAddressUpdate(customerAccessToken: $token, id: $id, address: $address) {
+        customerAddress { id }
+        customerUserErrors { code message field }
+      }
+    }`,
+    { token, id, address: normalizeAddressInput(address) }
+  );
+  const result = data.customerAddressUpdate;
+  if (result.customerUserErrors?.length) throw new Error(result.customerUserErrors[0].message);
   return result.customerAddress;
 }
 
@@ -379,24 +438,24 @@ export async function deleteAddress(token, id) {
   const data = await graphql(
     `mutation DeleteAddress($token: String!, $id: ID!) {
       customerAddressDelete(customerAccessToken: $token, id: $id) {
-        deletedCustomerAddressId userErrors { field message }
+        deletedCustomerAddressId customerUserErrors { code message field }
       }
     }`,
     { token, id }
   );
-  if (data.customerAddressDelete?.userErrors?.length)
-    throw new Error(data.customerAddressDelete.userErrors[0].message);
+  if (data.customerAddressDelete?.customerUserErrors?.length)
+    throw new Error(data.customerAddressDelete.customerUserErrors[0].message);
 }
 
 export async function setDefaultAddress(token, id) {
   const data = await graphql(
     `mutation DefaultAddress($token: String!, $id: ID!) {
       customerDefaultAddressUpdate(customerAccessToken: $token, addressId: $id) {
-        customer { id } userErrors { field message }
+        customer { id } customerUserErrors { code message field }
       }
     }`,
     { token, id }
   );
-  if (data.customerDefaultAddressUpdate?.userErrors?.length)
-    throw new Error(data.customerDefaultAddressUpdate.userErrors[0].message);
+  if (data.customerDefaultAddressUpdate?.customerUserErrors?.length)
+    throw new Error(data.customerDefaultAddressUpdate.customerUserErrors[0].message);
 }

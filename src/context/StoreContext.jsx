@@ -10,6 +10,9 @@ const StoreContext = createContext(null);
 const FREE_SHIPPING_ABOVE = 499;
 const SHIPPING_FEE = 49;
 const COUPONS = { NEW100: { type: 'flat', value: 100 } };
+// Customer accounts always use Shopify when Storefront credentials exist,
+// even when the catalogue is empty and the product grid is in demo mode.
+const customerApi = shopify.isShopifyConfigured;
 
 const emptyCart = () => ({
   id: null,
@@ -59,7 +62,7 @@ function normalizeShopifyOrder(node) {
   return {
     id: node.id,
     name: node.name,
-    date: node.createdAt,
+    date: node.processedAt || node.createdAt,
     total: Number(node.totalPrice?.amount || 0),
     currency: node.totalPrice?.currencyCode || 'INR',
     status: node.financialStatus || 'PAID',
@@ -67,8 +70,24 @@ function normalizeShopifyOrder(node) {
     items: (node.lineItems?.edges || []).map(({ node: item }) => ({
       title: item.title,
       quantity: item.quantity,
-      image: item.image?.url || '',
-      price: Number(item.originalUnitPrice?.amount || 0),
+      image: item.variant?.image?.url || '',
+      price: Number(
+        item.variant?.price?.amount ||
+          (item.originalTotalPrice ? Number(item.originalTotalPrice.amount) / (item.quantity || 1) : 0)
+      ),
+    })),
+  };
+}
+
+function normalizeCustomer(customer) {
+  if (!customer) return null;
+  const defaultId = customer.defaultAddress?.id;
+  return {
+    ...customer,
+    displayName: customer.displayName || [customer.firstName, customer.lastName].filter(Boolean).join(' ') || customer.email,
+    addresses: (customer.addresses?.edges || []).map(({ node }) => ({
+      ...node,
+      isDefault: node.id === defaultId,
     })),
   };
 }
@@ -158,19 +177,32 @@ export function StoreProvider({ children }) {
       }
 
       const token = read(KEYS.token, null);
-      if (token) {
+      if (customerApi && token) {
         try {
           const customer = await shopify.fetchCustomer(token);
-          if (!cancelled && customer) {
-            const normalized = { ...customer, addresses: customer.addresses?.edges?.map((e) => e.node) || [] };
-            setUser(normalized);
-            write(KEYS.user, normalized);
-            setOrders((customer.orders?.edges || []).map(({ node }) => normalizeShopifyOrder(node)));
+          if (!cancelled) {
+            if (customer) {
+              const normalized = normalizeCustomer(customer);
+              setUser(normalized);
+              write(KEYS.user, normalized);
+              setOrders((customer.orders?.edges || []).map(({ node }) => normalizeShopifyOrder(node)));
+            } else {
+              remove(KEYS.token);
+              setUser(null);
+              setOrders([]);
+            }
           }
         } catch {
           remove(KEYS.token);
-          if (!cancelled) setUser(null);
+          if (!cancelled) {
+            setUser(null);
+            setOrders([]);
+          }
         }
+      } else if (customerApi && !token) {
+        // Old demo sessions must not appear as signed-in Shopify customers.
+        setUser(null);
+        setOrders([]);
       }
       if (!cancelled) setLoading(false);
     }
@@ -383,16 +415,23 @@ export function StoreProvider({ children }) {
 
   /* -------------------------------- account ------------------------------ */
 
+  const refreshCustomer = useCallback(async (token) => {
+    const customer = await shopify.fetchCustomer(token);
+    if (!customer) throw new Error('Unable to load your account');
+    const normalized = normalizeCustomer(customer);
+    setUser(normalized);
+    write(KEYS.user, normalized);
+    setOrders((customer.orders?.edges || []).map(({ node }) => normalizeShopifyOrder(node)));
+    return normalized;
+  }, []);
+
   const login = useCallback(
     async (email, password) => {
-      if (dataSource === 'shopify') {
+      if (customerApi) {
         const access = await shopify.customerLogin(email, password);
-        const customer = await shopify.fetchCustomer(access.accessToken);
-        const normalized = { ...customer, addresses: customer.addresses?.edges?.map((e) => e.node) || [] };
+        const customer = await refreshCustomer(access.accessToken);
         write(KEYS.token, access.accessToken);
-        setUser(normalized);
-        setOrders((customer.orders?.edges || []).map(({ node }) => normalizeShopifyOrder(node)));
-        return normalized;
+        return customer;
       }
       const account = {
         id: `demo-${email}`,
@@ -406,13 +445,20 @@ export function StoreProvider({ children }) {
       setUser(account);
       return account;
     },
-    [dataSource]
+    [refreshCustomer]
   );
 
   const register = useCallback(
-    async ({ firstName, lastName, email, password }) => {
-      if (dataSource === 'shopify') {
-        await shopify.customerRegister({ firstName, lastName, email, password });
+    async ({ firstName, lastName, email, mobile, password }) => {
+      if (customerApi) {
+        const phone = shopify.normalizePhone(mobile);
+        await shopify.customerRegister({
+          firstName,
+          lastName,
+          email,
+          password,
+          ...(phone ? { phone } : {}),
+        });
         return login(email, password);
       }
       const account = {
@@ -421,52 +467,56 @@ export function StoreProvider({ children }) {
         firstName,
         lastName,
         displayName: firstName,
-        phone: '',
+        phone: mobile || '',
         addresses: [],
       };
       setUser(account);
       return account;
     },
-    [login, dataSource]
+    [login]
   );
 
   const logout = useCallback(async () => {
     const token = read(KEYS.token, null);
-    if (token) await shopify.customerLogout(token);
+    if (token && customerApi) await shopify.customerLogout(token);
     remove(KEYS.token);
     setUser(null);
+    setOrders([]);
     toast('You have been signed out', 'info');
   }, [toast]);
 
   useEffect(() => write(KEYS.user, user), [user]);
 
   const forgotPassword = useCallback(async (email) => {
-    if (dataSource === 'shopify') await shopify.customerRecover(email);
-  }, [dataSource]);
+    if (customerApi) await shopify.customerRecover(email);
+  }, []);
 
   const updateProfile = useCallback(
     async (input) => {
       const token = read(KEYS.token, null);
-      if (dataSource === 'shopify' && token) {
-        const updated = await shopify.updateCustomer(token, input);
-        setUser((prev) => ({ ...prev, ...updated }));
+      if (customerApi && token) {
+        await shopify.updateCustomer(token, {
+          firstName: input.firstName,
+          lastName: input.lastName,
+          ...(input.phone ? { phone: shopify.normalizePhone(input.phone) } : {}),
+        });
+        await refreshCustomer(token);
       } else {
         setUser((prev) => ({ ...prev, ...input }));
       }
       toast('Profile updated');
     },
-    [toast, dataSource]
+    [toast, refreshCustomer]
   );
 
   const addAddress = useCallback(
     async (address) => {
       const token = read(KEYS.token, null);
       let createdId;
-      if (dataSource === 'shopify' && token) {
+      if (customerApi && token) {
         const created = await shopify.createAddress(token, address);
         createdId = created?.id;
-        const customer = await shopify.fetchCustomer(token);
-        setUser({ ...customer, addresses: customer.addresses?.edges?.map((e) => e.node) || [] });
+        await refreshCustomer(token);
       } else {
         createdId = `addr-${Date.now()}`;
         setUser((prev) => ({
@@ -477,31 +527,29 @@ export function StoreProvider({ children }) {
       toast('Address saved');
       return createdId;
     },
-    [toast, dataSource]
+    [toast, refreshCustomer]
   );
 
   const removeAddress = useCallback(
     async (id) => {
       const token = read(KEYS.token, null);
-      if (dataSource === 'shopify' && token && !String(id).startsWith('addr-')) {
+      if (customerApi && token && !String(id).startsWith('addr-')) {
         await shopify.deleteAddress(token, id);
-        const customer = await shopify.fetchCustomer(token);
-        setUser({ ...customer, addresses: customer.addresses?.edges?.map((e) => e.node) || [] });
+        await refreshCustomer(token);
       } else {
         setUser((prev) => ({ ...prev, addresses: (prev?.addresses || []).filter((a) => a.id !== id) }));
       }
       toast('Address removed', 'info');
     },
-    [toast, dataSource]
+    [toast, refreshCustomer]
   );
 
   const makeDefaultAddress = useCallback(
     async (id) => {
       const token = read(KEYS.token, null);
-      if (dataSource === 'shopify' && token && !String(id).startsWith('addr-')) {
+      if (customerApi && token && !String(id).startsWith('addr-')) {
         await shopify.setDefaultAddress(token, id);
-        const customer = await shopify.fetchCustomer(token);
-        setUser({ ...customer, addresses: customer.addresses?.edges?.map((e) => e.node) || [] });
+        await refreshCustomer(token);
       } else {
         setUser((prev) => ({
           ...prev,
@@ -509,7 +557,7 @@ export function StoreProvider({ children }) {
         }));
       }
     },
-    [dataSource]
+    [refreshCustomer]
   );
 
   const placeDemoOrder = useCallback(
@@ -558,6 +606,7 @@ export function StoreProvider({ children }) {
       toast,
       dismissToast,
       isShopify: dataSource === 'shopify',
+      isShopifyAuth: customerApi,
       dataSource,
       getProduct,
       getProductAsync,

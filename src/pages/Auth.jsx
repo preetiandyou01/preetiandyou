@@ -8,7 +8,7 @@ function AuthShell({ title, subtitle, children }) {
     <div className="auth-wrap">
       <div className="two-col-auth">
         <div className="auth-illustration">
-          <h2>GREY<span style={{ color: '#fff' }}>OCA</span></h2>
+          <h2>preeti<span style={{ color: '#fff' }}>andyou</span></h2>
           <p>Discover styles made for the way you live. Your wardrobe upgrade starts here.</p>
           <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#aaa' }}>
             <span>✦ New drops weekly</span><span>✦ Free delivery ₹499+</span><span>✦ Easy returns</span>
@@ -25,7 +25,7 @@ function AuthShell({ title, subtitle, children }) {
 }
 
 export function Login() {
-  const { login, isShopify } = useStore();
+  const { login, isShopifyAuth } = useStore();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -75,14 +75,18 @@ export function Login() {
         {error && <div className="form-error">{error}</div>}
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : <>Sign In <ArrowRight size={15} /></>}</button>
       </form>
-      {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: any email and password will sign you in.</p>}
+      {isShopifyAuth ? (
+        <p className="small text-muted text-center" style={{ marginTop: 14 }}>🔒 Your account is secured by Shopify.</p>
+      ) : (
+        <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: any email and password will sign you in.</p>
+      )}
       <p className="auth-alt">New to preetiandyou? <Link className="link" to="/register">Create an account</Link></p>
     </AuthShell>
   );
 }
 
 export function Register() {
-  const { register, isShopify } = useStore();
+  const { register, isShopifyAuth } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', mobile: '', password: '', confirm: '' });
   const [error, setError] = useState('');
@@ -119,14 +123,18 @@ export function Register() {
         {error && <div className="form-error">{error}</div>}
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create Account'}</button>
       </form>
-      {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: your account is saved in this browser only.</p>}
+      {isShopifyAuth ? (
+        <p className="small text-muted text-center" style={{ marginTop: 14 }}>🔒 Your account will be created securely in Shopify.</p>
+      ) : (
+        <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: your account is saved in this browser only.</p>
+      )}
       <p className="auth-alt">Already have an account? <Link className="link" to="/login">Sign in</Link></p>
     </AuthShell>
   );
 }
 
 export function ForgotPassword() {
-  const { forgotPassword, isShopify } = useStore();
+  const { forgotPassword, isShopifyAuth } = useStore();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -150,7 +158,11 @@ export function ForgotPassword() {
           <div className="field"><label>Email Address</label><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
           {error && <div className="form-error">{error}</div>}
           <button className="btn btn-primary btn-block">Send Reset Link</button>
-          {!isShopify && <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: connect Shopify to send real reset emails.</p>}
+          {isShopifyAuth ? (
+            <p className="small text-muted text-center" style={{ marginTop: 14 }}>🔒 Shopify will email you a secure reset link.</p>
+          ) : (
+            <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: connect Shopify to send real reset emails.</p>
+          )}
         </form>
       )}
       <p className="auth-alt"><Link className="link" to="/login"><User size={12} /> Back to Sign In</Link></p>

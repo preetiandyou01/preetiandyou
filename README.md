@@ -23,14 +23,14 @@ Node 20+ recommended.
 
 With no `.env` file, everything works locally:
 
-- 116 products / 41 categories migrated from the SQL dump
+- Product catalogue is intentionally empty (demo seed cleared); 41 categories remain for navigation
 - 462 optimized product JPEGs in `public/images/products/`
 - Local cart, wishlist, recently viewed, coupons and orders (`localStorage`)
 - Coupon `NEW100` gives ₹100 off
-- Login/register accept any credentials; accounts live in this browser only
+- Without Shopify credentials, login/register accept any credentials; accounts live in this browser only. When Storefront credentials exist, customer accounts always use Shopify — even while the product grid is empty.
 - Checkout is a simulated 2-step flow with a local order and printable invoice
 
-A small **Demo store** label appears in the header while Shopify is not connected.
+A small **Demo store** label appears in the header only when local demo products exist (Shopify not connected). Customer auth is Shopify-backed whenever Storefront credentials are configured.
 
 ---
 
