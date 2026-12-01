@@ -1,5 +1,14 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, MapPin, Phone } from 'lucide-react';
+import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone } from 'lucide-react';
+
+const shopLinks = [
+  ['All Products', '/shop'],
+  ['Women', '/shop?category=women'],
+  ['Dresses', '/shop?category=dresses'],
+  ['Co-ord Sets', '/shop?category=co-ord-sets'],
+  ['Accessories', '/shop?category=accessories'],
+  ['Best Offers', '/shop?sort=discount'],
+];
 
 const customerService = [
   ['Contact Us', '/contact'],
@@ -7,33 +16,24 @@ const customerService = [
   ['Returns & Exchange', '/returns'],
   ['Cancel Order', '/cancel-order'],
   ['FAQ', '/faq'],
+  ['My Account', '/account'],
 ];
 
-const company = [
+const companyLinks = [
   ['About Us', '/about'],
-  ['Dropshipping', '/dropshipping'],
-  ['Careers', '/hiring'],
   ['Blog', '/blog'],
+  ['Careers', '/hiring'],
+  ['Dropshipping', '/dropshipping'],
   ['Terms & Conditions', '/terms'],
   ['Privacy Policy', '/privacy'],
 ];
 
-const seoColumns = [
-  { title: "Women's Clothing", links: ['T-Shirts', 'Dresses', 'Co-ord Sets', 'Long Skirts', 'Trousers'] },
-  { title: 'Shop by Category', links: ['Top Wear', 'Bottom Wear', 'Party Wear', 'Accessories', 'Bags'] },
-  { title: 'Offers', links: ['20% Off', 'New Arrivals', 'Best Sellers', 'Deal of the Week', 'All Products'] },
-  { title: 'Help', links: ['Order Status', 'Return Policy', ' Size Guide', 'Payments', 'Support'] },
+const trustBadges = [
+  { icon: Truck, title: 'Free Delivery', text: 'On orders above ₹499' },
+  { icon: RefreshCcw, title: 'Easy Exchange', text: 'Hassle-free within 14 days' },
+  { icon: ShieldCheck, title: 'Secure Payments', text: '100% protected checkout' },
+  { icon: Headphones, title: 'Customer Support', text: 'Mon–Sat, 10 AM – 7 PM IST' },
 ];
-
-const categoryHref = (label) => {
-  const map = {
-    'T-Shirts': 'all-t-shirts', Dresses: 'dresses', 'Co-ord Sets': 'co-ord-sets',
-    'Long Skirts': 'long-skirts', Trousers: 'trousers', 'Top Wear': 'top-wear',
-    'Bottom Wear': 'bottomwear', 'Party Wear': 'party-wear-tops', Accessories: 'accessories',
-    Bags: 'bags',
-  };
-  return map[label] ? `/shop?category=${map[label]}` : '/shop';
-};
 
 const YEAR = new Date().getFullYear();
 
@@ -41,85 +41,124 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-top">
-          <div className="footer-brand">
-            <span className="brand-fallback">preeti<span>andyou</span></span>
-            <p>
-              preetiandyou is a modern fashion destination for women who love expressive,
-              everyday style. Thoughtful designs, honest prices and a shopping
-              experience made for you.
-            </p>
-            <div className="socials">
-              <a href="https://www.facebook.com/greyoca" target="_blank" rel="noreferrer" aria-label="Facebook"><b style={{ fontSize: 14 }}>f</b></a>
-              <a href="https://www.instagram.com/greyoca" target="_blank" rel="noreferrer" aria-label="Instagram"><b style={{ fontSize: 14 }}>◎</b></a>
-              <a href="https://www.youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube"><b style={{ fontSize: 13 }}>▶</b></a>
-              <a href="https://wa.me/918796187569" target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={16} /></a>
-            </div>
-          </div>
-          <div className="footer-col">
-            <h4>Customer Service</h4>
-            {customerService.map(([label, href]) => <Link key={label} to={href}>{label}</Link>)}
-          </div>
-          <div className="footer-col">
-            <h4>Company</h4>
-            {company.map(([label, href]) => <Link key={label} to={href}>{label}</Link>)}
-          </div>
-          <div className="footer-col">
-            <h4>Shop</h4>
-            <Link to="/shop?category=women">Women</Link>
-            <Link to="/shop?category=accessories">Accessories</Link>
-            <Link to="/shop?sort=discount">Offers</Link>
-            <Link to="/shop?section=new-arrivals">New Arrivals</Link>
-            <Link to="/wishlist">My Wishlist</Link>
-          </div>
-          <div className="footer-col">
-            <h4>preetiandyou Insider Club</h4>
-            <p className="small" style={{ color: '#a8a8a8' }}>
-              Join our WhatsApp community for early access, exclusive drops and offers.
-            </p>
-            <a className="btn btn-primary btn-sm" style={{ marginTop: 10 }} href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%27d%20like%20to%20join%20the%20Insider%20Club" target="_blank" rel="noreferrer">
-              <MessageCircle size={14} /> Join Now
-            </a>
-          </div>
-        </div>
-
         <div className="footer-badges">
-          <div className="footer-badge"><Truck /><span><b>Free Delivery</b>On orders above ₹499</span></div>
-          <div className="footer-badge"><RefreshCcw /><span><b>Easy Exchange</b>Within 14 days</span></div>
-          <div className="footer-badge"><ShieldCheck /><span><b>Secure Payments</b>100% protected checkout</span></div>
-          <div className="footer-badge"><Headphones /><span><b>24/7 Support</b>We're here to help</span></div>
-        </div>
-
-        <div className="footer-seo">
-          {seoColumns.map((col) => (
-            <div key={col.title}>
-              <h5>{col.title}</h5>
-              {col.links.map((link) => <Link key={link} to={categoryHref(link.trim())}>{link}</Link>)}
+          {trustBadges.map(({ icon: Icon, title, text }) => (
+            <div className="footer-badge" key={title}>
+              <span className="footer-badge-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <div>
+                <b>{title}</b>
+                <span>{text}</span>
+              </div>
             </div>
           ))}
         </div>
 
-        <p className="footer-about">
-          ABOUT PREETIANDYOU — preetiandyou brings contemporary fashion to your doorstep with a
-          focus on quality fabrics, confident silhouettes and everyday comfort. From
-          statement dresses to the perfect graphic tee, discover pieces designed to
-          make getting dressed the best part of your day.
-        </p>
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Link to="/" className="footer-logo" aria-label="preetiandyou home">
+              preeti<span>andyou</span>
+            </Link>
+            <p>
+              Contemporary fashion designed for effortless everyday style. Thoughtful silhouettes,
+              comfortable fabrics, and honest prices delivered across India.
+            </p>
+            <div className="footer-contact">
+              <a href="tel:+918796187569"><Phone size={14} /> +91 87961 87569</a>
+              <a href="mailto:support@greyoca.com"><Mail size={14} /> support@greyoca.com</a>
+            </div>
+            <div className="socials">
+              <a href="https://www.instagram.com/greyoca" target="_blank" rel="noreferrer" aria-label="Instagram">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+              </a>
+              <a href="https://www.facebook.com/greyoca" target="_blank" rel="noreferrer" aria-label="Facebook">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+              <a href="https://www.youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+                </svg>
+              </a>
+              <a href="https://wa.me/918796187569" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+                <MessageCircle size={16} />
+              </a>
+            </div>
+          </div>
+
+          <div className="footer-col">
+            <h4>Shop</h4>
+            <ul className="footer-links">
+              {shopLinks.map(([label, href]) => (
+                <li key={label}><Link to={href}>{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Customer Care</h4>
+            <ul className="footer-links">
+              {customerService.map(([label, href]) => (
+                <li key={label}><Link to={href}>{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Company</h4>
+            <ul className="footer-links">
+              {companyLinks.map(([label, href]) => (
+                <li key={label}><Link to={href}>{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Insider Club</h4>
+            <p className="footer-note">
+              Join our WhatsApp community for early access to new drops, styling updates, and exclusive offers.
+            </p>
+            <a
+              className="footer-cta"
+              href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%27d%20like%20to%20join%20the%20Insider%20Club"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={15} /> Join on WhatsApp
+            </a>
+            <div className="footer-payments" aria-label="Accepted payment methods">
+              <span>UPI</span>
+              <span>Cards</span>
+              <span>NetBanking</span>
+              <span>Wallets</span>
+            </div>
+          </div>
+        </div>
 
         <div className="footer-bottom">
           <span>© {YEAR} preetiandyou. All rights reserved.</span>
-          <span>
-            <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <Link to="/contact">Contact</Link>
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <a href="tel:+918796187569" aria-label="Call"><Phone size={13} /></a>
-            <a href="mailto:support@greyoca.com" aria-label="Email"><Mail size={13} /></a>
-            <a href="https://maps.google.com" target="_blank" rel="noreferrer" aria-label="Location"><MapPin size={13} /></a>
-          </span>
+          <div className="footer-bottom-links">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms &amp; Conditions</Link>
+            <Link to="/contact">Contact Us</Link>
+          </div>
         </div>
       </div>
 
-      <a className="whatsapp-float" href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%20need%20help%20with%20my%20order" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+      <a
+        className="whatsapp-float"
+        href="https://wa.me/918796187569?text=Hi%20preetiandyou%2C%20I%20need%20help%20with%20my%20order"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat on WhatsApp"
+      >
         <MessageCircle />
       </a>
     </footer>

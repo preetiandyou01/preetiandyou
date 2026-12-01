@@ -919,9 +919,6 @@
   .auth-illustration {
     display: none;
   }
-  .footer-top {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 @media (max-width: 600px) {
@@ -948,10 +945,6 @@
   }
   .contact-grid {
     grid-template-columns: 1fr;
-  }
-  .footer-top,
-  .footer-seo {
-    grid-template-columns: 1fr 1fr;
   }
   .invoice {
     padding: 22px 16px;
