@@ -84,13 +84,14 @@ export default function Header() {
               <Menu />
             </button>
 
-            <Link to="/" className="brand" aria-label="Preeti & You home">
-              <span className="brand-fallback">preeti&amp;you</span>
-            </Link>
-
-            {!isShopify && products.length > 0 && (
-              <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
-            )}
+            <div className="header-brand-wrap">
+              <Link to="/" className="brand" aria-label="Preeti & You home">
+                <span className="brand-fallback">preeti&amp;you</span>
+              </Link>
+              {!isShopify && products.length > 0 && (
+                <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
+              )}
+            </div>
 
             <form className="header-search" onSubmit={submitSearch} onClick={(e) => e.stopPropagation()}>
               <input
