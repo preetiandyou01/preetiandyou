@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Gift, Heart, Sparkles, Frame, Gem, Mail,
   MessageCircle, PackageCheck, ShieldCheck, Truck, Tag, ArrowRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useSiteImages } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import { SectionHead } from '../components/Common';
@@ -38,6 +39,74 @@ const whyItems = [
   { icon: Truck, title: 'Perfect For Every Occasion', text: 'Birthdays, anniversaries, festivals and surprises.' },
 ];
 
+const HERO_SLOTS = ['home.hero', 'home.hero2', 'home.hero3'];
+const HERO_ALT = 'Preeti & You personalized gifts, photo frames, jewellery and gift hampers';
+
+function HeroCarousel({ slides }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+
+  useEffect(() => {
+    if (count < 2 || paused) return undefined;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduceMotion) return undefined;
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 6000);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  if (!count) return null;
+
+  const current = Math.min(active, count - 1);
+
+  if (count === 1) {
+    return (
+      <section className="hero">
+        <img className="hero-banner-img" src={slides[0]} alt={HERO_ALT} />
+      </section>
+    );
+  }
+
+  const go = (step) => setActive((index) => (Math.min(index, count - 1) + step + count) % count);
+
+  return (
+    <section
+      className="hero hero-carousel"
+      aria-roledescription="carousel"
+      aria-label="Homepage highlights"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      {slides.map((src, index) => (
+        <div
+          key={index}
+          className={`hero-slide ${index === current ? 'active' : ''}`}
+          style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
+          role="img"
+          aria-label={`Banner ${index + 1} of ${count}: ${HERO_ALT}`}
+          aria-hidden={index !== current}
+        />
+      ))}
+      <button type="button" className="hero-arrow prev" onClick={() => go(-1)} aria-label="Previous banner">‹</button>
+      <button type="button" className="hero-arrow next" onClick={() => go(1)} aria-label="Next banner">›</button>
+      <div className="hero-dots">
+        {slides.map((src, index) => (
+          <button
+            key={index}
+            type="button"
+            className={`hero-dot ${index === current ? 'active' : ''}`}
+            onClick={() => setActive(index)}
+            aria-label={`Show banner ${index + 1}`}
+            aria-current={index === current ? 'true' : undefined}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function matchesTag(product, needle) {
   const haystack = `${product.homepageSection || ''} ${product.productType || ''} ${(product.tags || []).join(' ')}`.toLowerCase();
   return haystack.includes(needle.toLowerCase());
@@ -45,6 +114,8 @@ function matchesTag(product, needle) {
 
 export default function Home() {
   const { products, loading } = useStore();
+  const { images } = useSiteImages();
+  const heroSlides = HERO_SLOTS.map((key) => images[key]).filter(Boolean);
   const [tab, setTab] = useState('all');
   const [visible, setVisible] = useState(12);
 
@@ -60,13 +131,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="hero">
-        <img
-          className="hero-banner-img"
-          src="/images/homepage/herobanner/hero-demo.jpg"
-          alt="Preeti & You personalized gifts, photo frames, jewellery and gift hampers"
-        />
-      </section>
+      <HeroCarousel slides={heroSlides} />
 
       {/* Promo strip */}
       <div className="promo-strip">

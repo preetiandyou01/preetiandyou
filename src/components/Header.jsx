@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useSiteImages } from '../context/SiteImagesContext';
 
 const announcements = [
   'Free Delivery on Orders Above ₹499.',
@@ -25,6 +26,8 @@ function buildTree(categories) {
 
 export default function Header() {
   const { categories, products, cart, wishlist, user, searchProducts, isShopify } = useStore();
+  const { images } = useSiteImages();
+  const logo = images['brand.logo'];
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -85,8 +88,8 @@ export default function Header() {
             </button>
 
             <div className="header-brand-wrap">
-              <Link to="/" className="brand" aria-label="Preeti & You home">
-                <span className="brand-fallback">Preeti&amp;you</span>
+              <Link to="/" className="brand" aria-label="Preetiandyou home">
+                {logo ? <img src={logo} alt="Preetiandyou" /> : <span className="brand-fallback">Preetiandyou</span>}
               </Link>
               {!isShopify && products.length > 0 && (
                 <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
@@ -194,7 +197,11 @@ export default function Header() {
         <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={() => setDrawer(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-head">
-              <b className="brand-fallback">preeti&amp;you</b>
+              {logo ? (
+                <img src={logo} alt="Preetiandyou" className="brand-fallback" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+              ) : (
+                <b className="brand-fallback">Preetiandyou</b>
+              )}
               <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
             </div>
             <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>

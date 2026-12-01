@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Star, Share2, MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
@@ -23,6 +24,7 @@ export default function ProductDetail() {
   const { handle } = useParams();
   const navigate = useNavigate();
   const { getProduct, getProductAsync, addToCart, wishlist, toggleWishlist, trackView, products, recent, toast } = useStore();
+  const placeholder = useSiteImage('store.placeholder') || '/images/placeholder.svg';
   const [product, setProduct] = useState(() => getProduct(handle));
   const [loading, setLoading] = useState(!product);
   const [imageIndex, setImageIndex] = useState(0);
@@ -72,7 +74,7 @@ export default function ProductDetail() {
   const displayCompareAt = variant?.compareAtPrice ?? product.compareAtPrice;
   const saved = wishlist.includes(product.handle);
   const off = displayCompareAt ? discountPercent(displayPrice, displayCompareAt) : Number(product.discount || 0);
-  const images = product.images?.length ? product.images : ['/images/placeholder.svg'];
+  const images = product.images?.length ? product.images : [placeholder];
   const categorySlug = slugify(product.productType || '') || '';
   const similar = products.filter((p) => p.id !== product.id && (
     p.categoryId === product.categoryId || p.productType === product.productType || p.vendor === product.vendor

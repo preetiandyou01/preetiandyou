@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Package, Download, RotateCcw, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useSiteImage } from '../context/SiteImagesContext';
 import { BreadcrumbAndTitle, EmptyState } from '../components/Common';
 import { formatDate } from '../lib/format';
 
 export default function Orders() {
   const { orders } = useStore();
+  const placeholder = useSiteImage('store.placeholder') || '/images/placeholder.svg';
 
   return (
     <>
@@ -24,7 +26,7 @@ export default function Orders() {
               </span>
             </div>
             <div className="order-body">
-              <img src={order.items?.[0]?.image || '/images/placeholder.svg'} alt="" />
+              <img src={order.items?.[0]?.image || placeholder} alt="" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <b style={{ fontSize: 13 }}>{order.items?.[0]?.title}</b>
                 {order.items?.length > 1 && <div className="small text-muted">+ {order.items.length - 1} more item(s)</div>}

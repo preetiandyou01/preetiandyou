@@ -1,6 +1,6 @@
-# Greyoca — React + Shopify storefront
+# Preeti & You — React + Shopify storefront
 
-A headless rewrite of the original Greyoca PHP store. React + Vite on the front end; Shopify handles products, inventory, cart, checkout, payments, orders and customers.
+A React + Vite storefront for Preeti & You. Shopify handles products, inventory, cart, checkout, payments, orders and customers; this app renders the shopping experience and the static pages.
 
 Until Shopify credentials are supplied, the app runs in **demo mode** with the migrated catalogue (`src/data/seed.json`) and a local cart/wishlist/orders stored in the browser. No payment is taken in demo mode.
 
@@ -23,14 +23,34 @@ Node 20+ recommended.
 
 With no `.env` file, everything works locally:
 
-- Product catalogue is intentionally empty (demo seed cleared); 41 categories remain for navigation
-- 462 optimized product JPEGs in `public/images/products/`
+- 8 demo gift products and 19 categories remain as a local fallback
+- 330 optimized product images in `public/images/products/`
 - Local cart, wishlist, recently viewed, coupons and orders (`localStorage`)
 - Coupon `NEW100` gives ₹100 off
 - Without Shopify credentials, login/register accept any credentials; accounts live in this browser only. When Storefront credentials exist, customer accounts always use Shopify — even while the product grid is empty.
 - Checkout is a simulated 2-step flow with a local order and printable invoice
 
 A small **Demo store** label appears in the header only when local demo products exist (Shopify not connected). Customer auth is Shopify-backed whenever Storefront credentials are configured.
+
+---
+
+## Admin dashboard (storefront images only)
+
+Open **`/admin`** to change the logo, homepage hero, static page banners and the product fallback image. The page is protected by an email + password sign-in screen; the session lasts until the browser tab is closed and **Sign out** ends it immediately.
+
+- Each card shows the exact size to create in Canva/Photoshop: hero banners **2100 × 750 px**, page banners **1920 × 320 px**, header logo **600 × 160 px**, favicon **512 × 512 px**, product placeholder **800 × 1000 px**.
+- The homepage supports up to **three hero banners** that rotate automatically every 6 seconds (arrows + dots on desktop, dots on mobile). Empty hero slots are hidden.
+- Credentials live in `src/pages/Admin.jsx` as a SHA-256 hash (the plain password is never stored in the code or the built bundle). To change them, replace `ADMIN_CREDENTIAL_HASH` with the SHA-256 of `email::password` (lowercase email).
+- This is a client-side gate: it keeps casual visitors out, but it is not server-grade security. If the site ever gets a backend, move authentication to the server.
+- Shopify remains the source of truth for products, inventory, orders, payments and shipping. The dashboard does **not** edit those — manage them in Shopify admin.
+- Changes apply instantly and are saved in this browser (`localStorage`). Uploaded photos are resized before saving so they fit comfortably.
+- To publish the changes for every visitor:
+  1. Click **Export JSON** in the dashboard.
+  2. Replace `src/data/site-images.json` with the downloaded file.
+  3. Rebuild and redeploy.
+
+  **Import JSON** restores an export in another browser. **Reset** restores the site default for one slot, and **Reset all** clears every override.
+- Static page banners are hidden until an image is added. They are managed per page in `src/lib/siteImages.js` (`PAGE_BANNERS`).
 
 ---
 
@@ -131,10 +151,12 @@ src/
   lib/storage.js            localStorage helpers
   lib/format.js             price/date/id formatting
   data/seed.json            migrated products and categories (demo fallback)
+  data/site-images.json     default logo, hero and page banner images
   pages/                    Home, Shop, ProductDetail, Cart, Wishlist, Checkout,
-                            OrderSuccess, Auth, Account, Orders, Invoice, Info pages
-  styles/                   design tokens and component/page CSS
-public/images/              logo, favicon, banners and 462 product images
+                            OrderSuccess, Auth, Account, Orders, Invoice, Info pages,
+                            Admin (site image studio at /admin)
+  styles/                   design tokens and component/page/admin CSS
+public/images/              logo, favicon, banners and 330 product images
 scripts/                    seed generation, image conversion, Shopify CSV export
 exports/                    ready-to-import Shopify CSV files
 ```

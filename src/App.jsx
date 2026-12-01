@@ -1,6 +1,8 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
+import { SiteImagesProvider } from './context/SiteImagesContext';
 import Layout from './components/Layout';
+import Admin from './pages/Admin';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -19,6 +21,7 @@ import {
 } from './pages/Info';
 
 const router = createBrowserRouter([
+  { path: '/admin', element: <Admin /> },
   {
     element: <Layout />,
     children: [
@@ -64,8 +67,10 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <StoreProvider>
-      <RouterProvider router={router} />
-    </StoreProvider>
+    <SiteImagesProvider>
+      <StoreProvider>
+        <RouterProvider router={router} />
+      </StoreProvider>
+    </SiteImagesProvider>
   );
 }
