@@ -1,40 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChevronLeft, ChevronRight, Gift, Heart, Sparkles, Frame, Gem, Mail,
+  Gift, Heart, Sparkles, Frame, Gem, Mail,
   MessageCircle, PackageCheck, ShieldCheck, Truck, Tag, ArrowRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import { SectionHead } from '../components/Common';
-
-const heroSlides = [
-  {
-    eyebrow: 'Personalized Gifts For Your People 💝',
-    title: <>Where Every Gift<br /><em>Tells a Story.</em></>,
-    sub: 'Make every celebration unforgettable with thoughtfully curated gifts, personalized photo frames, trendy jewellery and beautiful gift hampers. Find the perfect gift for every person and every occasion.',
-    offers: [['FRAMES • HAMPERS • KEEPSAKES', 'Curated with love'], ['2 DESIGN OPTIONS', 'Personalised for you'], ['UNDER ₹299', 'Thoughtful budget picks']],
-    cta: 'Shop Now',
-    link: '/shop',
-  },
-  {
-    eyebrow: 'Personalized Photo Frames & Keepsakes',
-    title: <>Memories Framed<br /><em>With Love.</em></>,
-    sub: 'Custom photo frames, heartfelt cards & keepsakes with 2 design options to choose from — crafted to turn your favourite moments into timeless gifts.',
-    offers: [['2 DESIGN OPTIONS', 'Choose your favourite'], ['DM ‘GIFT’', '+91 73037 57736'], ['FREE DELIVERY', 'Above ₹499']],
-    cta: 'Shop Photo Frames',
-    link: '/shop?category=photo-frames',
-  },
-  {
-    eyebrow: 'Curated Hampers & Trendy Jewellery',
-    title: <>Affordable Luxury.<br /><em>Memorable Surprises.</em></>,
-    sub: 'From gift hampers and jewellery & accessories to under-₹299 gifts — premium presentation for birthdays, anniversaries, festivals & just because.',
-    offers: [['GIFT HAMPERS', 'Ready to surprise'], ['JEWELLERY', 'Everyday & festive'], ['NEW100', '₹100 off first order']],
-    cta: 'Explore Gift Hampers',
-    link: '/shop?category=gift-hampers',
-  },
-];
 
 const giftCategories = [
   { name: 'Photo Frames', label: 'Framed memories · 2 design options', icon: Frame, link: '/shop?category=photo-frames' },
@@ -72,14 +45,8 @@ function matchesTag(product, needle) {
 
 export default function Home() {
   const { products, loading } = useStore();
-  const [slide, setSlide] = useState(0);
   const [tab, setTab] = useState('all');
   const [visible, setVisible] = useState(12);
-
-  useEffect(() => {
-    const timer = setInterval(() => setSlide((prev) => (prev + 1) % heroSlides.length), 6000);
-    return () => clearInterval(timer);
-  }, []);
 
   const grouped = useMemo(() => ({
     all: products,
@@ -89,41 +56,19 @@ export default function Home() {
   }), [products]);
 
   const tabProducts = (grouped[tab]?.length ? grouped[tab] : products).slice(0, 12);
-  const current = heroSlides[slide];
 
   return (
     <>
       {/* Hero */}
-      <section className="hero hero-gifting">
-        <div className="hero-overlay" />
+      <section className="hero">
         <div className="container hero-content">
-          <span className="hero-eyebrow">✦ {current.eyebrow}</span>
-          <h1 className="hero-title">{current.title}</h1>
-          <p className="hero-sub">{current.sub}</p>
-          <div className="hero-offers">
-            {current.offers.map(([bold, text]) => (
-              <span className="hero-chip" key={bold}><b>{bold}</b> · {text}</span>
-            ))}
-          </div>
+          <h1 className="hero-title">Where Every Gift Tells a Story.</h1>
+          <p className="hero-sub">
+            Thoughtfully curated gifts, personalized photo frames, trendy jewellery and gift hampers for every person and every occasion.
+          </p>
           <div className="hero-actions">
-            <Link className="btn btn-primary" to={current.link}>{current.cta} →</Link>
-            <Link className="btn hero-btn-secondary" to="/shop?category=gift-hampers">Explore Gift Hampers</Link>
-            <a
-              className="btn hero-btn-secondary"
-              href="https://wa.me/917303757736?text=Hi%20Preeti%20%26%20You%2C%20I%27d%20like%20to%20customize%20a%20gift"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={15} /> Customize Your Gift
-            </a>
+            <Link className="btn btn-primary" to="/shop">Shop Now →</Link>
           </div>
-        </div>
-        <button className="hero-arrow prev" onClick={() => setSlide((slide + heroSlides.length - 1) % heroSlides.length)} aria-label="Previous slide"><ChevronLeft /></button>
-        <button className="hero-arrow next" onClick={() => setSlide((slide + 1) % heroSlides.length)} aria-label="Next slide"><ChevronRight /></button>
-        <div className="hero-dots">
-          {heroSlides.map((_, index) => (
-            <button key={index} className={`hero-dot ${index === slide ? 'active' : ''}`} onClick={() => setSlide(index)} aria-label={`Slide ${index + 1}`} />
-          ))}
         </div>
       </section>
 
