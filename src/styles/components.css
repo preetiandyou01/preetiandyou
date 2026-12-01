@@ -67,7 +67,7 @@
 
 .header-inner {
   display: grid;
-  grid-template-columns: 1fr minmax(280px, 560px) 1fr;
+  grid-template-columns: 1fr minmax(280px, 640px) 1fr;
   align-items: center;
   gap: 24px;
   padding: 14px 0 10px;
@@ -195,7 +195,7 @@
   position: relative;
   grid-column: 2;
   width: 100%;
-  max-width: 560px;
+  max-width: 640px;
   margin: 0 auto;
 }
 

@@ -45,6 +45,7 @@ body {
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 #root {
@@ -106,12 +107,13 @@ ul {
 /* ------------------------------- utilities ------------------------------ */
 
 .container {
-  width: min(100% - 40px, 1280px);
+  width: 100%;
+  padding-inline: clamp(16px, 3vw, 44px);
   margin-inline: auto;
 }
 
 .container-narrow {
-  width: min(100% - 40px, 940px);
+  width: min(100% - 32px, 1040px);
   margin-inline: auto;
 }
 
@@ -483,9 +485,12 @@ ul {
 }
 
 @media (max-width: 768px) {
-  .container,
+  .container {
+    width: 100%;
+    padding-inline: 14px;
+  }
   .container-narrow {
-    width: min(100% - 28px, 1280px);
+    width: min(100% - 28px, 1040px);
   }
   .section {
     padding: 36px 0;
