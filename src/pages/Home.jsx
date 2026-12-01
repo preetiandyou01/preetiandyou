@@ -61,15 +61,11 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="hero">
-        <div className="container hero-content">
-          <h1 className="hero-title">Where Every Gift Tells a Story.</h1>
-          <p className="hero-sub">
-            Thoughtfully curated gifts, personalized photo frames, trendy jewellery and gift hampers for every person and every occasion.
-          </p>
-          <div className="hero-actions">
-            <Link className="btn btn-primary" to="/shop">Shop Now →</Link>
-          </div>
-        </div>
+        <img
+          className="hero-banner-img"
+          src="/images/homepage/herobanner/hero-demo.jpg"
+          alt="Preeti & You personalized gifts, photo frames, jewellery and gift hampers"
+        />
       </section>
 
       {/* Promo strip */}

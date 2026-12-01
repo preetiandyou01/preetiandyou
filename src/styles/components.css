@@ -345,8 +345,14 @@
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #300204 0%, #52091E 100%);
-  color: #FFFFFF;
+  background: var(--primary-soft);
+}
+
+.hero-banner-img {
+  width: 100%;
+  height: clamp(240px, 42vw, 560px);
+  object-fit: cover;
+  display: block;
 }
 
 .hero-slide {
