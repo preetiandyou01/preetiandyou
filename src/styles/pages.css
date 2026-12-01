@@ -24,7 +24,7 @@
 }
 
 .filter-head h3 {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .filter-group {
@@ -33,9 +33,9 @@
 }
 
 .filter-group h4 {
-  font-size: 12px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   margin-bottom: 10px;
 }
 
@@ -44,7 +44,7 @@
   align-items: center;
   gap: 8px;
   padding: 5px 0;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   color: #444;
 }
@@ -67,9 +67,9 @@
   background: var(--amber-soft);
   color: var(--primary-dark);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 700;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .chip button {
@@ -90,14 +90,14 @@
 
 .shop-toolbar .results {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .shop-toolbar .select {
   width: auto;
-  min-height: 38px;
-  font-size: 12px;
-  font-weight: 600;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .filter-mobile-toggle {
@@ -165,14 +165,14 @@
 .pdp-brand {
   color: var(--amber-dark);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 11px;
-  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .pdp-title {
-  font-size: clamp(24px, 2.6vw, 34px);
-  letter-spacing: -0.035em;
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.02em;
   margin: 8px 0 10px;
 }
 
@@ -180,13 +180,13 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 25px;
-  font-weight: 800;
-  margin-bottom: 4px;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
 
 .pdp-tax {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-bottom: 20px;
 }
@@ -199,8 +199,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 9px;
 }
 
@@ -211,14 +211,14 @@
 }
 
 .size-btn {
-  min-width: 46px;
+  min-width: 48px;
   height: 42px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .size-btn:hover {
@@ -248,12 +248,12 @@
 }
 
 .pdp-note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .pdp-details {
@@ -270,11 +270,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 0;
+  padding: 15px 0;
   border: 0;
   background: transparent;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 15px;
   color: var(--ink);
   text-align: left;
 }
@@ -282,15 +282,15 @@
 .accordion-body {
   padding: 0 0 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   white-space: pre-line;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .spec-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .spec-table td {
@@ -354,12 +354,12 @@
 }
 
 .cart-line-title {
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 15px;
 }
 
 .cart-line-variant {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin: 3px 0 10px;
 }
@@ -412,7 +412,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 7px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .summary-row.total {
@@ -662,9 +662,9 @@
   gap: 10px;
   padding: 10px;
   border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #444;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .account-link:hover {
@@ -747,26 +747,26 @@
 }
 
 .info-page h1 {
-  font-size: clamp(28px, 3.2vw, 40px);
-  letter-spacing: -0.035em;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.02em;
   margin-bottom: 16px;
 }
 
 .info-page h2 {
-  font-size: 19px;
+  font-size: 20px;
   margin: 28px 0 10px;
 }
 
 .info-page h3 {
-  font-size: 15px;
+  font-size: 16px;
   margin: 22px 0 8px;
 }
 
 .info-page p,
 .info-page li {
-  color: #555;
-  font-size: 13px;
-  line-height: 1.9;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 .info-page ul {
@@ -817,9 +817,9 @@
   text-align: left;
   border: 0;
   background: #fff;
-  padding: 15px 18px;
-  font-weight: 700;
-  font-size: 13px;
+  padding: 16px 18px;
+  font-weight: 600;
+  font-size: 15px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -828,8 +828,8 @@
 .faq-item .faq-body {
   padding: 0 18px 16px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .contact-grid {
@@ -856,7 +856,7 @@
 }
 
 .contact-tile span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
