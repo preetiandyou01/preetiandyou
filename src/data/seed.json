@@ -24,5 +24,198 @@
 
     { "id": 401, "name": "Under ₹299 Gifts", "slug": "under-299-gifts", "parentId": 4 }
   ],
-  "products": []
+  "products": [
+    {
+      "id": 1001,
+      "handle": "personalized-oak-memory-photo-frame",
+      "sku": "PAY-FRM-01",
+      "title": "Personalized Oak Memory Photo Frame",
+      "description": "Turn your favourite photograph into a timeless keepsake. Crafted with a natural oak-finish frame, protective front glass and custom date/note layout.\n\nAvailable in 2 design options. DM 'GIFT' on WhatsApp (+91 73037 57736) with your photo after placing your order.",
+      "price": 499,
+      "compareAtPrice": 699,
+      "discount": 29,
+      "stock": 25,
+      "sizes": ["Design 1 (Classic)", "Design 2 (Floral)"],
+      "color": "Natural Oak",
+      "brand": "Preeti & You",
+      "fabric": "Natural Oak Wood & Glass",
+      "type": "Photo Frames",
+      "categoryId": 301,
+      "categoryIds": [301, 302, 201, 202, 101, 102, 103],
+      "isTrending": true,
+      "homepageSection": "photo-frames,personalised-gifts",
+      "images": [
+        "/images/products/gifts/oak-photo-frame.jpg",
+        "/images/products/gifts/gold-frame-hamper.jpg"
+      ]
+    },
+    {
+      "id": 1002,
+      "handle": "royal-maroon-celebration-gift-hamper",
+      "sku": "PAY-HMP-01",
+      "title": "Royal Maroon Celebration Gift Hamper",
+      "description": "An unforgettable luxury hamper box finished in deep maroon with a satin deep-pink ribbon. Includes a personalized keepsake card, dainty pendant jewellery box and mini photo frame.\n\nAvailable in 2 design options for the custom note & frame.",
+      "price": 1299,
+      "compareAtPrice": 1699,
+      "discount": 24,
+      "stock": 18,
+      "sizes": ["Design 1 (Classic)", "Design 2 (Signature)"],
+      "color": "Deep Maroon",
+      "brand": "Preeti & You",
+      "fabric": "Rigid Keepsake Box & Satin Ribbon",
+      "type": "Gift Hampers",
+      "categoryId": 303,
+      "categoryIds": [303, 302, 201, 202, 203, 101, 103],
+      "isTrending": true,
+      "homepageSection": "gift-hampers,best_sellers",
+      "images": [
+        "/images/products/gifts/maroon-gift-hamper.jpg",
+        "/images/products/gifts/peach-gift-hamper.jpg"
+      ]
+    },
+    {
+      "id": 1003,
+      "handle": "heart-key-crystal-pendant-necklace",
+      "sku": "PAY-JWL-01",
+      "title": "Heart Key Crystal Pendant Necklace",
+      "description": "A dainty gold-toned heart-key pendant studded with sparkling stones — made for everyday elegance and meaningful gifting.\n\nPacked in a signature Preeti & You gift box ready to surprise.",
+      "price": 399,
+      "compareAtPrice": 549,
+      "discount": 27,
+      "stock": 30,
+      "sizes": ["Design 1 (Gold)", "Design 2 (With Gift Card)"],
+      "color": "Gold",
+      "brand": "Preeti & You",
+      "fabric": "Anti-Tarnish Alloy & Crystal",
+      "type": "Jewellery & Accessories",
+      "categoryId": 304,
+      "categoryIds": [304, 101, 104, 201, 205],
+      "isTrending": true,
+      "homepageSection": "jewellery-accessories",
+      "images": [
+        "/images/products/gifts/heart-key-pendant.png",
+        "/images/products/gifts/peach-gift-hamper.jpg"
+      ]
+    },
+    {
+      "id": 1004,
+      "handle": "lavender-blush-couple-keepsake-box",
+      "sku": "PAY-CPL-01",
+      "title": "Lavender Blush Couple Keepsake Box",
+      "description": "Curated for anniversaries, Valentine's Day and milestones. Features a satin-wrapped lavender blush keepsake box, velvet ring organiser and wax-sealed love letter card.\n\nAvailable in 2 personalized card design options.",
+      "price": 999,
+      "compareAtPrice": 1299,
+      "discount": 23,
+      "stock": 20,
+      "sizes": ["Design 1 (Classic)", "Design 2 (Romantic)"],
+      "color": "Lavender Blush",
+      "brand": "Preeti & You",
+      "fabric": "Velvet & Keepsake Board",
+      "type": "Personalised Gifts",
+      "categoryId": 302,
+      "categoryIds": [302, 303, 103, 202, 205],
+      "isTrending": true,
+      "homepageSection": "personalised-gifts,gift-hampers",
+      "images": [
+        "/images/products/gifts/lavender-gift-box.jpg",
+        "/images/products/gifts/maroon-gift-hamper.jpg"
+      ]
+    },
+    {
+      "id": 1005,
+      "handle": "golden-memory-frame-basket-hamper",
+      "sku": "PAY-FRM-02",
+      "title": "Golden Memory Frame & Basket Hamper",
+      "description": "A charming handwoven basket hamper paired with a brushed-gold personalized photo frame and ribbon-wrapped surprise boxes — perfect for birthdays and festive gifting.",
+      "price": 1149,
+      "compareAtPrice": 1499,
+      "discount": 23,
+      "stock": 15,
+      "sizes": ["Design 1 (Gold Frame)", "Design 2 (Oak Frame)"],
+      "color": "Gold",
+      "brand": "Preeti & You",
+      "fabric": "Woven Basket & Brushed Metal Frame",
+      "type": "Photo Frames",
+      "categoryId": 301,
+      "categoryIds": [301, 303, 201, 203, 101, 102],
+      "isTrending": false,
+      "homepageSection": "photo-frames,gift-hampers",
+      "images": [
+        "/images/products/gifts/gold-frame-hamper.jpg",
+        "/images/products/gifts/oak-photo-frame.jpg"
+      ]
+    },
+    {
+      "id": 1006,
+      "handle": "peach-blossom-surprise-gift-box",
+      "sku": "PAY-HMP-02",
+      "title": "Peach Blossom Surprise Gift Box",
+      "description": "Soft peach gift box tied with a blush satin bow, featuring a minimalist pendant necklace in a velvet box, mini oak photo frame and personalized message card.",
+      "price": 849,
+      "compareAtPrice": 1099,
+      "discount": 23,
+      "stock": 22,
+      "sizes": ["Design 1 (Classic)", "Design 2 (Floral)"],
+      "color": "Peach Puff",
+      "brand": "Preeti & You",
+      "fabric": "Textured Gift Box & Velvet",
+      "type": "Gift Hampers",
+      "categoryId": 303,
+      "categoryIds": [303, 304, 201, 204, 205, 101, 104],
+      "isTrending": true,
+      "homepageSection": "gift-hampers",
+      "images": [
+        "/images/products/gifts/peach-gift-hamper.jpg",
+        "/images/products/gifts/maroon-gift-hamper.jpg"
+      ]
+    },
+    {
+      "id": 1007,
+      "handle": "wax-sealed-keepsake-card-set",
+      "sku": "PAY-CRD-01",
+      "title": "Wax-Sealed Personalized Keepsake Card Set",
+      "description": "Heartfelt custom cards sealed with a classic wax stamp and paired with floral accents. Ideal for thank-you notes, friendship surprises and birthday wishes.\n\nUnder ₹299 — available in 2 design options.",
+      "price": 249,
+      "compareAtPrice": 349,
+      "discount": 29,
+      "stock": 50,
+      "sizes": ["Design 1 (Ivory)", "Design 2 (Blush)"],
+      "color": "Ivory",
+      "brand": "Preeti & You",
+      "fabric": "300 GSM Textured Cardstock",
+      "type": "Cards & Keepsakes",
+      "categoryId": 305,
+      "categoryIds": [305, 302, 401, 104, 204, 205],
+      "isTrending": true,
+      "homepageSection": "under-299,cards-keepsakes",
+      "images": [
+        "/images/products/gifts/lavender-gift-box.jpg",
+        "/images/products/gifts/oak-photo-frame.jpg"
+      ]
+    },
+    {
+      "id": 1008,
+      "handle": "mini-tabletop-photo-keepsake-frame",
+      "sku": "PAY-FRM-03",
+      "title": "Mini Tabletop Photo Keepsake Frame",
+      "description": "Compact wooden tabletop photo frame with custom photo print — a thoughtful, budget-friendly keepsake under ₹299 for friends, colleagues and loved ones.",
+      "price": 279,
+      "compareAtPrice": 399,
+      "discount": 30,
+      "stock": 40,
+      "sizes": ["Design 1 (Portrait)", "Design 2 (Landscape)"],
+      "color": "Natural Wood",
+      "brand": "Preeti & You",
+      "fabric": "Pine Wood & Acrylic",
+      "type": "Photo Frames",
+      "categoryId": 301,
+      "categoryIds": [301, 305, 401, 101, 102, 104, 204],
+      "isTrending": false,
+      "homepageSection": "under-299,photo-frames",
+      "images": [
+        "/images/products/gifts/oak-photo-frame.jpg",
+        "/images/products/gifts/peach-gift-hamper.jpg"
+      ]
+    }
+  ]
 }
