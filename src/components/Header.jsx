@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Truck, Sparkles } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+
+const announcements = [
+  'Free Delivery on Orders Above ₹499.',
+  '2 Design Options on Personalised Gifts.',
+  'DM ‘GIFT’ on WhatsApp +91 73037 57736.',
+  'Thoughtful Gifts Under ₹299 Available.',
+  'Frames • Gift Hampers • Jewellery • Keepsakes.',
+];
 
 function buildTree(categories) {
   const byId = new Map(categories.map((c) => [c.id, { ...c, children: [] }]));
@@ -33,45 +41,104 @@ export default function Header() {
     return () => window.removeEventListener('click', close);
   }, []);
 
+  useEffect(() => {
+    if (!drawer) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDrawer(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
+
   const submitSearch = (event) => {
     event.preventDefault();
     setFocused(false);
+    setDrawer(false);
     setQuery('');
     navigate(query.trim() ? `/shop?search=${encodeURIComponent(query.trim())}` : '/shop');
   };
 
   return (
     <>
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <span><Truck size={12} /> Personalized gifts for your people · Frames • Hampers • Keepsakes · DM ‘GIFT’</span>
-          <div className="topbar-links">
-            <Link to="/track-order">Track Order</Link>
-            <Link to="/returns">Returns &amp; Exchange</Link>
-            <Link to="/contact">Contact Us</Link>
-            {!isShopify && products.length > 0 && <span title="Products and cart are local demo data until Shopify is connected">Demo store</span>}
+      <div className="topbar" aria-label="Store announcements">
+        <div className="topbar-marquee">
+          <div className="topbar-track">
+            {[0, 1].map((dup) => (
+              <div className="topbar-group" key={dup} aria-hidden={dup === 1}>
+                {announcements.map((item) => (
+                  <span key={`${dup}-${item}`}>
+                    <span>{item}</span>
+                    <span className="topbar-dot" aria-hidden="true">•</span>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
       <header className="site-header">
-        <div className="container header-inner">
-          <button className="icon-btn menu-toggle" onClick={() => setDrawer(true)} aria-label="Open menu">
-            <Menu />
-          </button>
+        <div className="container">
+          <div className="header-inner">
+            <button className="icon-btn menu-toggle" onClick={() => setDrawer(true)} aria-label="Open menu">
+              <Menu />
+            </button>
 
-          <Link to="/" className="brand" aria-label="Preeti & You home">
-            <span className="brand-fallback">preeti&amp;you</span>
-          </Link>
+            <Link to="/" className="brand" aria-label="Preeti & You home">
+              <span className="brand-fallback">preeti&amp;you</span>
+            </Link>
+
+            {!isShopify && products.length > 0 && (
+              <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
+            )}
+
+            <form className="header-search" onSubmit={submitSearch} onClick={(e) => e.stopPropagation()}>
+              <input
+                className="input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setFocused(true)}
+                placeholder='Search "Photo Frames"'
+                aria-label="Search gifts"
+              />
+              <button type="submit" className="search-submit" aria-label="Search">
+                <Search size={18} />
+              </button>
+              {focused && suggestions.length > 0 && (
+                <div className="search-dropdown">
+                  {suggestions.map((product) => (
+                    <Link className="search-result" key={product.id} to={`/products/${product.handle}`} onClick={() => { setFocused(false); setQuery(''); }}>
+                      <img src={product.images?.[0]} alt="" />
+                      <span>{product.title}<br /><b className="text-amber">₹{Math.round(product.price).toLocaleString('en-IN')}</b></span>
+                    </Link>
+                  ))}
+                  <button type="submit" className="btn btn-ghost btn-sm btn-block">See all results for “{query}”</button>
+                </div>
+              )}
+            </form>
+
+            <div className="header-actions">
+              <Link to={user ? '/account' : '/login'} className="icon-btn" title={user ? 'My account' : 'Login'} aria-label={user ? 'My account' : 'Login'}>
+                <User size={21} strokeWidth={1.75} />
+              </Link>
+              <Link to="/wishlist" className="icon-btn" title="Wishlist" aria-label="Wishlist">
+                <Heart size={21} strokeWidth={1.75} />
+                {wishlist.length > 0 && <span className="count-badge">{wishlist.length}</span>}
+              </Link>
+              <Link to="/cart" className="icon-btn" title="Shopping bag" aria-label="Shopping bag">
+                <ShoppingBag size={21} strokeWidth={1.75} />
+                {cart.totalQuantity > 0 && <span className="count-badge">{cart.totalQuantity}</span>}
+              </Link>
+            </div>
+          </div>
 
           <nav className="main-nav" aria-label="Main navigation">
-            <NavLink to="/" className="nav-link">Home</NavLink>
             {navRoots.map((root) => {
               const hasGrandChildren = root.children.some((child) => child.children.length > 0);
               return (
                 <div className="nav-item" key={root.id}>
                   <NavLink to={`/shop?category=${root.slug}`} className="nav-link">
-                    {root.name} <ChevronDown className="nav-caret" size={11} />
+                    {root.name} <ChevronDown className="nav-caret" size={14} strokeWidth={1.8} />
                   </NavLink>
                   <div className="mega-menu">
                     {hasGrandChildren ? (
@@ -114,58 +181,23 @@ export default function Header() {
                 </div>
               );
             })}
+            <NavLink to="/shop?category=gift-hampers" className="nav-link">Gift Hampers</NavLink>
             <NavLink to="/shop?category=under-299-gifts" className="nav-link">Under ₹299</NavLink>
             <NavLink to="/shop?sort=discount" className="nav-link">Best Deals</NavLink>
+            <NavLink to="/shop" className="nav-link" end>Shop All</NavLink>
           </nav>
-
-          <form className="header-search" onSubmit={submitSearch} onClick={(e) => e.stopPropagation()}>
-            <Search className="search-icon" size={16} />
-            <input
-              className="input"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onFocus={() => setFocused(true)}
-              placeholder="Search frames, hampers, jewellery & gifts"
-              aria-label="Search gifts"
-            />
-            {focused && suggestions.length > 0 && (
-              <div className="search-dropdown">
-                {suggestions.map((product) => (
-                  <Link className="search-result" key={product.id} to={`/products/${product.handle}`} onClick={() => { setFocused(false); setQuery(''); }}>
-                    <img src={product.images?.[0]} alt="" />
-                    <span>{product.title}<br /><b className="text-amber">₹{Math.round(product.price).toLocaleString('en-IN')}</b></span>
-                  </Link>
-                ))}
-                <button type="submit" className="btn btn-ghost btn-sm btn-block">See all results for “{query}”</button>
-              </div>
-            )}
-          </form>
-
-          <div className="header-actions">
-            <Link to={user ? '/account' : '/login'} className="icon-btn" title={user ? 'My account' : 'Login'}>
-              <User />
-            </Link>
-            <Link to="/wishlist" className="icon-btn" title="Wishlist">
-              <Heart />
-              {wishlist.length > 0 && <span className="count-badge">{wishlist.length}</span>}
-            </Link>
-            <Link to="/cart" className="icon-btn" title="Shopping bag">
-              <ShoppingBag />
-              {cart.totalQuantity > 0 && <span className="count-badge">{cart.totalQuantity}</span>}
-            </Link>
-          </div>
         </div>
       </header>
 
       {drawer && (
-        <div className="mobile-drawer" onClick={() => setDrawer(false)}>
+        <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={() => setDrawer(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-head">
               <b className="brand-fallback">preeti&amp;you</b>
               <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
             </div>
             <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>
-              <input className="input" placeholder="Search gifts, frames, hampers" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input className="input" placeholder='Search "Photo Frames"' value={query} onChange={(e) => setQuery(e.target.value)} />
             </form>
             <Link to="/" onClick={() => setDrawer(false)}>Home</Link>
             <Link to="/shop" onClick={() => setDrawer(false)}>Shop All Gifts</Link>
