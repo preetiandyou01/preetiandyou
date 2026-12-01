@@ -15,8 +15,8 @@ export default function OrderSuccess() {
         <h1 style={{ fontSize: 30, marginBottom: 10 }}>Your order is placed!</h1>
         <p className="text-muted">
           {isShopify
-            ? 'Thank you for shopping with preetiandyou. Shopify is processing your payment and we will email you the confirmation shortly.'
-            : 'Thank you for shopping with preetiandyou. This was a demo order — no payment was collected.'}
+            ? 'Thank you for shopping with Preeti & You. Shopify is processing your payment and we will email you the confirmation shortly.'
+            : 'Thank you for shopping with Preeti & You. This was a demo order — no payment was collected.'}
         </p>
 
         {order && (
@@ -27,7 +27,12 @@ export default function OrderSuccess() {
             <div className="summary-row total"><span>Amount</span><span>₹{Math.round(order.total).toLocaleString('en-IN')}</span></div>
             {order.address && (
               <div className="small text-muted" style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-                <MapPin size={14} /> {[order.address.flatno, order.address.area, order.address.city_district, order.address.pincode].filter(Boolean).join(', ')}
+                <MapPin size={14} /> {[
+                  order.address.flatno || order.address.address1,
+                  order.address.area || order.address.address2,
+                  order.address.city_district || order.address.city,
+                  order.address.pincode || order.address.zip,
+                ].filter(Boolean).join(', ')}
               </div>
             )}
             <div className="small text-muted" style={{ marginTop: 8, display: 'flex', gap: 8 }}>

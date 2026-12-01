@@ -36,7 +36,7 @@ function normalizeSeedProduct(p) {
     legacyId: p.id,
     id: `legacy-${p.id}`,
     productType: p.type || p.design || '',
-    vendor: p.brand || 'preetiandyou',
+    vendor: p.brand || 'Preeti & You',
     tags: [p.gender, p.type, p.design, p.fit, ...(p.homepageSection?.split(',') || [])].filter(Boolean),
     price,
     compareAtPrice: compareAt,
@@ -158,7 +158,7 @@ export function StoreProvider({ children }) {
           }
           setProducts(live);
           setDataSource('shopify');
-          write('greyoca.source', 'shopify');
+          write('preetiandyou.source', 'shopify');
         }
       } catch (error) {
         if (!cancelled) toast(`Shopify catalogue unavailable: ${error.message}`, 'error');
@@ -564,7 +564,7 @@ export function StoreProvider({ children }) {
     (address, paymentMethod = 'Demo Checkout') => {
       const order = {
         id: orderId(),
-        name: `#GRY${Date.now().toString().slice(-8)}`,
+        name: `#PAY${Date.now().toString().slice(-8)}`,
         date: new Date().toISOString(),
         total: cart.total,
         subtotal: cart.subtotal,

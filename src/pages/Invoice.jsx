@@ -22,8 +22,8 @@ export default function Invoice() {
       <div className="invoice">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20 }}>
           <div>
-            <h2 style={{ fontSize: 20 }}>preetiandyou</h2>
-            <p className="small text-muted">Fashion for every version of you.<br />support@greyoca.com · +91 8796187569</p>
+            <h2 style={{ fontSize: 20 }}>Preeti &amp; You</h2>
+            <p className="small text-muted">Where Every Gift Tells a Story. · Delhi NCR, India<br />preetiandyou01@gmail.com · +91 73037 57736</p>
           </div>
           <div style={{ textAlign: 'right' }}>
             <h3 style={{ fontSize: 16 }}>TAX INVOICE</h3>
@@ -45,7 +45,7 @@ export default function Invoice() {
           </div>
         </div>
         <table className="invoice-table">
-          <thead><tr><th>Item</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <thead><tr><th>Item</th><th>Option</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
           <tbody>
             {(order.items || []).map((item, index) => (
               <tr key={index}>
@@ -64,7 +64,7 @@ export default function Invoice() {
           <div className="summary-row"><span>Delivery</span><b>₹{Math.round(order.shipping || 0)}</b></div>
           <div className="summary-row total"><span>Grand Total</span><span>₹{Math.round(order.total).toLocaleString('en-IN')}</span></div>
         </div>
-        <p className="text-center small text-muted" style={{ marginTop: 40 }}>Thank you for shopping with preetiandyou.</p>
+        <p className="text-center small text-muted" style={{ marginTop: 40 }}>Thank you for gifting with Preeti &amp; You.</p>
       </div>
     </div>
   );

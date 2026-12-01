@@ -65,7 +65,7 @@
   align-items: center;
   gap: 6px;
   background: var(--amber-soft);
-  color: #8a5d00;
+  color: var(--primary-dark);
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 11px;
@@ -226,9 +226,9 @@
 }
 
 .size-btn.active {
-  background: var(--ink);
-  color: var(--amber);
-  border-color: var(--ink);
+  background: var(--maroon);
+  color: #FFFFFF;
+  border-color: var(--maroon);
 }
 
 .size-btn:disabled {
@@ -578,8 +578,8 @@
 }
 
 .auth-illustration {
-  background: var(--ink);
-  color: #fff;
+  background: linear-gradient(135deg, #300204 0%, #52091E 100%);
+  color: #FFFFFF;
   border-radius: var(--radius-lg);
   padding: 34px;
   min-height: 100%;
@@ -589,7 +589,7 @@
 }
 
 .auth-illustration h2 {
-  color: var(--amber);
+  color: var(--primary-light);
   font-size: 30px;
   margin-bottom: 12px;
 }
@@ -638,8 +638,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--amber);
-  color: var(--ink);
+  background: var(--primary);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   font-weight: 800;
@@ -674,7 +674,7 @@
 
 .account-link.active {
   background: var(--amber-soft);
-  color: #8a5d00;
+  color: var(--primary-dark);
 }
 
 .order-card {
@@ -714,7 +714,7 @@
 .status-pill.pending,
 .status-pill.unfulfilled {
   background: var(--amber-soft);
-  color: #8a5d00;
+  color: var(--primary-dark);
 }
 
 .order-body {
@@ -776,7 +776,7 @@
 }
 
 .info-hero {
-  background: var(--ink);
+  background: linear-gradient(135deg, #300204 0%, #52091E 100%);
   color: #fff;
   border-radius: var(--radius-lg);
   padding: 48px;
@@ -793,7 +793,7 @@
   width: 240px;
   height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(253, 185, 45, 0.28), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 46, 116, 0.32), transparent 70%);
 }
 
 .info-hero h1 {

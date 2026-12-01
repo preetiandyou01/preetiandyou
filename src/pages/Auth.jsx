@@ -8,10 +8,10 @@ function AuthShell({ title, subtitle, children }) {
     <div className="auth-wrap">
       <div className="two-col-auth">
         <div className="auth-illustration">
-          <h2>preeti<span style={{ color: '#fff' }}>andyou</span></h2>
-          <p>Discover styles made for the way you live. Your wardrobe upgrade starts here.</p>
-          <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#aaa' }}>
-            <span>✦ New drops weekly</span><span>✦ Free delivery ₹499+</span><span>✦ Easy returns</span>
+          <h2>Preeti <span style={{ color: '#fff' }}>&amp; You</span></h2>
+          <p>Where Every Gift Tells a Story. Personalized photo frames, curated gift hampers &amp; keepsakes made for your people.</p>
+          <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#ddd' }}>
+            <span>✦ 2 design options</span><span>✦ Free delivery ₹499+</span><span>✦ Under ₹299 picks</span>
           </div>
         </div>
         <div className="auth-card">
@@ -40,7 +40,9 @@ export function Login() {
     setBusy(true);
     try {
       await login(email, password);
-      navigate(params.get('redirect') || '/account');
+      const rawRedirect = params.get('redirect') || '/account';
+      const target = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/account';
+      navigate(target);
     } catch (err) {
       setError(err.message || 'Unable to sign in');
     } finally {
@@ -49,7 +51,7 @@ export function Login() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to continue to your preetiandyou account.">
+    <AuthShell title="Welcome back" subtitle="Sign in to continue to your Preeti & You account.">
       <form onSubmit={submit}>
         <div className="field">
           <label>Email Address</label>
@@ -80,7 +82,7 @@ export function Login() {
       ) : (
         <p className="small text-muted text-center" style={{ marginTop: 14 }}>Demo mode: any email and password will sign you in.</p>
       )}
-      <p className="auth-alt">New to preetiandyou? <Link className="link" to="/register">Create an account</Link></p>
+      <p className="auth-alt">New to Preeti &amp; You? <Link className="link" to="/register">Create an account</Link></p>
     </AuthShell>
   );
 }
@@ -109,7 +111,7 @@ export function Register() {
   };
 
   return (
-    <AuthShell title="Create your account" subtitle="Join preetiandyou and enjoy a smoother shopping experience.">
+    <AuthShell title="Create your account" subtitle="Join Preeti & You for a personalized gifting experience.">
       <form onSubmit={submit}>
         <div className="form-grid">
           <div className="field"><label>First Name</label><input className="input" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required /></div>

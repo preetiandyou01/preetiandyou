@@ -160,7 +160,7 @@ export function ReturnsPage() {
           {orders.map((order) => (
             <div className="summary-row" key={order.id}>
               <span><b>{order.name || order.id}</b> · {formatDate(order.date)}</span>
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/918796187569?text=${encodeURIComponent(`Hi preetiandyou, I need help with a return for order ${order.name || order.id}`)}`} target="_blank" rel="noreferrer">
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I need help with a return for order ${order.name || order.id}`)}`} target="_blank" rel="noreferrer">
                 <Star size={12} /> Request Return
               </a>
             </div>

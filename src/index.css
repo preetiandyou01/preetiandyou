@@ -1,20 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary: #e91e8c;
-  --primary-dark: #c2186e;
-  --primary-soft: #fff0f7;
-  --secondary: #111111;
+  --primary: #FF2E74;
+  --primary-light: #FF6386;
+  --primary-dark: #C1194D;
+  --primary-soft: #E9DBE4;
+  --secondary: #300204;
+  --maroon: #52091E;
+  --maroon-warm: #5F1217;
+  --peach: #E0C1A9;
+  --sienna: #96523E;
   --amber: var(--primary);
   --amber-dark: var(--primary-dark);
   --amber-soft: var(--primary-soft);
   --ink: var(--secondary);
-  --ink-soft: #262626;
-  --bg: #fff8fc;
-  --surface: #ffffff;
-  --muted: #666666;
-  --muted-light: #999999;
-  --line: #f3dbe9;
+  --ink-soft: var(--maroon);
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --muted: #5F1217;
+  --muted-light: #96523E;
+  --line: #E9DBE4;
   --danger: #d93025;
   --success: #16794c;
   --radius: 12px;
@@ -95,7 +100,7 @@ ul {
 
 ::selection {
   background: var(--amber);
-  color: var(--ink);
+  color: #ffffff;
 }
 
 /* ------------------------------- utilities ------------------------------ */
@@ -205,14 +210,14 @@ ul {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--amber-soft);
-  color: #8a5d00;
+  color: var(--primary-dark);
   font-size: 11px;
   font-weight: 700;
 }
 
 .badge-dark {
-  background: var(--ink);
-  color: var(--amber);
+  background: var(--maroon);
+  color: var(--peach);
 }
 
 .spinner {
@@ -281,24 +286,24 @@ ul {
 }
 
 .btn-primary {
-  background: var(--amber);
-  color: var(--ink);
-  box-shadow: 0 8px 22px rgba(253, 185, 45, 0.28);
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(255, 46, 116, 0.28);
 }
 
 .btn-primary:hover {
   background: var(--amber-dark);
-  color: var(--ink);
+  color: #ffffff;
 }
 
 .btn-dark {
-  background: var(--ink);
-  color: #fff;
+  background: var(--maroon);
+  color: #FFFFFF;
 }
 
 .btn-dark:hover {
-  background: #000;
-  color: var(--amber);
+  background: var(--ink);
+  color: var(--peach);
 }
 
 .btn-outline {
@@ -395,8 +400,8 @@ ul {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 3px rgba(253, 185, 45, 0.16);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 46, 116, 0.16);
 }
 
 .input::placeholder {

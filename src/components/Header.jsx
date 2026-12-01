@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Truck } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Truck, Sparkles } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 function buildTree(categories) {
@@ -23,7 +23,7 @@ export default function Header() {
   const navigate = useNavigate();
 
   const tree = useMemo(() => buildTree(categories), [categories]);
-  const navRoots = tree.filter((root) => root.children.length);
+  const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget');
 
   const suggestions = useMemo(() => (query.trim() ? searchProducts(query) : []), [query, searchProducts]);
 
@@ -44,11 +44,11 @@ export default function Header() {
     <>
       <div className="topbar">
         <div className="container topbar-inner">
-          <span><Truck size={12} /> Free delivery on orders above ₹499</span>
+          <span><Truck size={12} /> Personalized gifts for your people · Frames • Hampers • Keepsakes · DM ‘GIFT’</span>
           <div className="topbar-links">
             <Link to="/track-order">Track Order</Link>
             <Link to="/returns">Returns &amp; Exchange</Link>
-            <Link to="/contact">Help &amp; Support</Link>
+            <Link to="/contact">Contact Us</Link>
             {!isShopify && products.length > 0 && <span title="Products and cart are local demo data until Shopify is connected">Demo store</span>}
           </div>
         </div>
@@ -60,38 +60,62 @@ export default function Header() {
             <Menu />
           </button>
 
-          <Link to="/" className="brand" aria-label="preetiandyou home">
-            <span className="brand-fallback">preeti<span>andyou</span></span>
+          <Link to="/" className="brand" aria-label="Preeti & You home">
+            <span className="brand-fallback">preeti<span>&amp;you</span></span>
           </Link>
 
           <nav className="main-nav" aria-label="Main navigation">
             <NavLink to="/" className="nav-link">Home</NavLink>
-            {navRoots.map((root) => (
-              <div className="nav-item" key={root.id}>
-                <NavLink to={`/shop?category=${root.slug}`} className="nav-link">
-                  {root.name} <ChevronDown className="nav-caret" size={11} />
-                </NavLink>
-                <div className="mega-menu">
-                  <div className="mega-col">
-                    <h4>Shop All</h4>
-                    <Link to={`/shop?category=${root.slug}`}>All {root.name}</Link>
-                    <Link to="/shop?sort=discount">Best Deals</Link>
-                    <Link to="/shop?sort=new">New Arrivals</Link>
+            {navRoots.map((root) => {
+              const hasGrandChildren = root.children.some((child) => child.children.length > 0);
+              return (
+                <div className="nav-item" key={root.id}>
+                  <NavLink to={`/shop?category=${root.slug}`} className="nav-link">
+                    {root.name} <ChevronDown className="nav-caret" size={11} />
+                  </NavLink>
+                  <div className="mega-menu">
+                    {hasGrandChildren ? (
+                      <>
+                        <div className="mega-col">
+                          <h4>Quick Links</h4>
+                          <Link to={`/shop?category=${root.slug}`}>All {root.name}</Link>
+                          <Link to="/shop?sort=discount">Best Deals</Link>
+                          <Link to="/categories">Browse Categories</Link>
+                        </div>
+                        {root.children.slice(0, 2).map((group) => (
+                          <div className="mega-col" key={group.id}>
+                            <h4>{group.name}</h4>
+                            {group.children.length
+                              ? group.children.map((leaf) => (
+                                  <Link key={leaf.id} to={`/shop?category=${leaf.slug}`}>{leaf.name}</Link>
+                                ))
+                              : <Link to={`/shop?category=${group.slug}`}>{group.name}</Link>}
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      <>
+                        <div className="mega-col">
+                          <h4>{root.name}</h4>
+                          {root.children.map((child) => (
+                            <Link key={child.id} to={`/shop?category=${child.slug}`}>{child.name}</Link>
+                          ))}
+                        </div>
+                        <div className="mega-col">
+                          <h4>Quick Links</h4>
+                          <Link to="/shop">Shop All Gifts</Link>
+                          <Link to="/shop?category=under-299-gifts">Under ₹299 Gifts</Link>
+                          <Link to="/shop?sort=discount">Best Deals</Link>
+                          <Link to="/categories">Browse Categories</Link>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  {root.children.slice(0, 2).map((group) => (
-                    <div className="mega-col" key={group.id}>
-                      <h4>{group.name}</h4>
-                      {group.children.length
-                        ? group.children.map((leaf) => (
-                            <Link key={leaf.id} to={`/shop?category=${leaf.slug}`}>{leaf.name}</Link>
-                          ))
-                        : <Link to={`/shop?category=${group.slug}`}>Shop {group.name}</Link>}
-                    </div>
-                  ))}
                 </div>
-              </div>
-            ))}
-            <NavLink to="/shop?section=accessories" className="nav-link">Accessories</NavLink>
+              );
+            })}
+            <NavLink to="/shop?category=under-299-gifts" className="nav-link">Under ₹299</NavLink>
+            <NavLink to="/shop?sort=discount" className="nav-link">Best Deals</NavLink>
           </nav>
 
           <form className="header-search" onSubmit={submitSearch} onClick={(e) => e.stopPropagation()}>
@@ -101,8 +125,8 @@ export default function Header() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
-              placeholder="Search for products, brands and more"
-              aria-label="Search products"
+              placeholder="Search frames, hampers, jewellery & gifts"
+              aria-label="Search gifts"
             />
             {focused && suggestions.length > 0 && (
               <div className="search-dropdown">
@@ -137,13 +161,14 @@ export default function Header() {
         <div className="mobile-drawer" onClick={() => setDrawer(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-head">
-              <b className="brand-fallback">GREY<span>OCA</span></b>
+              <b className="brand-fallback">preeti<span>&amp;you</span></b>
               <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
             </div>
             <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>
-              <input className="input" placeholder="Search products" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input className="input" placeholder="Search gifts, frames, hampers" value={query} onChange={(e) => setQuery(e.target.value)} />
             </form>
             <Link to="/" onClick={() => setDrawer(false)}>Home</Link>
+            <Link to="/shop" onClick={() => setDrawer(false)}>Shop All Gifts</Link>
             {tree.map((root) => (
               <div key={root.id}>
                 <Link to={`/shop?category=${root.slug}`} onClick={() => setDrawer(false)}>{root.name}</Link>
@@ -155,10 +180,11 @@ export default function Header() {
               </div>
             ))}
             <div className="divider" />
+            <Link to="/categories" onClick={() => setDrawer(false)}><Sparkles size={13} /> Browse Categories</Link>
             <Link to="/wishlist" onClick={() => setDrawer(false)}><Heart size={13} /> Wishlist</Link>
             <Link to="/cart" onClick={() => setDrawer(false)}><ShoppingBag size={13} /> Bag</Link>
             <Link to={user ? '/account' : '/login'} onClick={() => setDrawer(false)}><User size={13} /> {user ? 'My Account' : 'Login'}</Link>
-            <Link to="/shop?sort=discount" onClick={() => setDrawer(false)}><Tag size={13} /> Offers</Link>
+            <Link to="/shop?sort=discount" onClick={() => setDrawer(false)}><Tag size={13} /> Best Deals</Link>
           </div>
         </div>
       )}

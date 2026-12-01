@@ -24,12 +24,12 @@ export const remove = (key) => {
 };
 
 export const KEYS = {
-  cart: 'greyoca.cart',
-  cartId: 'greyoca.shopifyCartId',
-  wishlist: 'greyoca.wishlist',
-  user: 'greyoca.user',
-  token: 'greyoca.customerToken',
-  orders: 'greyoca.orders',
-  recent: 'greyoca.recentlyViewed',
-  coupon: 'greyoca.coupon',
+  cart: 'preetiandyou.cart',
+  cartId: 'preetiandyou.shopifyCartId',
+  wishlist: 'preetiandyou.wishlist',
+  user: 'preetiandyou.user',
+  token: 'preetiandyou.customerToken',
+  orders: 'preetiandyou.orders',
+  recent: 'preetiandyou.recentlyViewed',
+  coupon: 'preetiandyou.coupon',
 };

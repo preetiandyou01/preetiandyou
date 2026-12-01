@@ -26,7 +26,7 @@ export const slugify = (value = '') =>
     .replace(/^-|-$/g, '');
 
 export const orderId = () =>
-  `GRY${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 90 + 10)}`;
+  `PAY${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 90 + 10)}`;
 
 export const formatDate = (value) => {
   if (!value) return '—';

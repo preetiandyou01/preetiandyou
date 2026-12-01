@@ -165,7 +165,7 @@ for (const [index, product] of products.entries()) {
       title: product.title,
       handle: product.handle,
       body_html: product.description || '',
-      vendor: product.brand || 'Greyoca',
+      vendor: product.brand || 'Preeti & You',
       product_type: product.type || '',
       tags: [...new Set(tags)].join(', '),
       status: 'active',

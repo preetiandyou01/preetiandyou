@@ -85,7 +85,7 @@ for (const product of seed.products) {
       product.handle,
       product.title,
       body,
-      product.brand || 'Greyoca',
+      product.brand || 'Preeti & You',
       product.type || '',
       tagField,
       'TRUE',
@@ -141,7 +141,7 @@ for (const category of seed.categories) {
   collectionRows.push(row([
     category.slug,
     category.name,
-    `${count} products migrated from Greyoca`,
+    `${count} products for Preeti & You`,
     `Product tag is cat-${category.slug}`,
     'best-selling',
   ]));

@@ -1,251 +1,28 @@
 {
   "categories": [
-    {
-      "id": 1,
-      "name": "Women",
-      "slug": "women",
-      "parentId": null
-    },
-    {
-      "id": 2,
-      "name": "Men",
-      "slug": "men",
-      "parentId": null
-    },
-    {
-      "id": 3,
-      "name": "Accessories",
-      "slug": "accessories",
-      "parentId": null
-    },
-    {
-      "id": 4,
-      "name": "Jackets",
-      "slug": "jackets",
-      "parentId": null
-    },
-    {
-      "id": 5,
-      "name": "Top Wear",
-      "slug": "top-wear",
-      "parentId": 1
-    },
-    {
-      "id": 6,
-      "name": "All Topwear",
-      "slug": "all-topwear",
-      "parentId": 5
-    },
-    {
-      "id": 7,
-      "name": "Party Wear Tops",
-      "slug": "party-wear-tops",
-      "parentId": 5
-    },
-    {
-      "id": 8,
-      "name": "All T-Shirts",
-      "slug": "all-t-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 9,
-      "name": "Oversized T-Shirts",
-      "slug": "oversized-t-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 10,
-      "name": "Printed T-Shirts",
-      "slug": "printed-t-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 11,
-      "name": "Plain T-Shirts",
-      "slug": "plain-t-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 12,
-      "name": "All Shirts",
-      "slug": "all-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 13,
-      "name": "Full Sleeve Shirts",
-      "slug": "full-sleeve-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 14,
-      "name": "Half Sleeve Shirts",
-      "slug": "half-sleeve-shirts",
-      "parentId": 5
-    },
-    {
-      "id": 15,
-      "name": "Bottomwear",
-      "slug": "bottomwear",
-      "parentId": 1
-    },
-    {
-      "id": 16,
-      "name": "Jeans",
-      "slug": "jeans",
-      "parentId": 15
-    },
-    {
-      "id": 17,
-      "name": "All Bottomwear",
-      "slug": "all-bottomwear",
-      "parentId": 15
-    },
-    {
-      "id": 18,
-      "name": "Korean Pants",
-      "slug": "korean-pants",
-      "parentId": 15
-    },
-    {
-      "id": 19,
-      "name": "Trousers",
-      "slug": "trousers",
-      "parentId": 15
-    },
-    {
-      "id": 20,
-      "name": "Shorts",
-      "slug": "shorts",
-      "parentId": 15
-    },
-    {
-      "id": 21,
-      "name": "Long Skirts",
-      "slug": "long-skirts",
-      "parentId": 15
-    },
-    {
-      "id": 22,
-      "name": "Short Skirts",
-      "slug": "short-skirts",
-      "parentId": 15
-    },
-    {
-      "id": 23,
-      "name": "Dresses",
-      "slug": "dresses",
-      "parentId": 1
-    },
-    {
-      "id": 24,
-      "name": "Co-ord Sets",
-      "slug": "co-ord-sets",
-      "parentId": 23
-    },
-    {
-      "id": 25,
-      "name": "Party Wear Dress",
-      "slug": "party-wear-dress",
-      "parentId": 23
-    },
-    {
-      "id": 26,
-      "name": "Long Dress",
-      "slug": "long-dress",
-      "parentId": 23
-    },
-    {
-      "id": 27,
-      "name": "Short Dress",
-      "slug": "short-dress",
-      "parentId": 23
-    },
-    {
-      "id": 28,
-      "name": "Dungaree",
-      "slug": "dungaree",
-      "parentId": 23
-    },
-    {
-      "id": 29,
-      "name": "Bags",
-      "slug": "bags",
-      "parentId": 3
-    },
-    {
-      "id": 30,
-      "name": "Sunglasses",
-      "slug": "sunglasses",
-      "parentId": 3
-    },
-    {
-      "id": 31,
-      "name": "Sunglasses Cover",
-      "slug": "sunglasses-cover",
-      "parentId": 3
-    },
-    {
-      "id": 32,
-      "name": "Bag Charms",
-      "slug": "bag-charms",
-      "parentId": 3
-    },
-    {
-      "id": 33,
-      "name": "Bracelets",
-      "slug": "bracelets",
-      "parentId": 3
-    },
-    {
-      "id": 34,
-      "name": "Ring",
-      "slug": "ring",
-      "parentId": 3
-    },
-    {
-      "id": 35,
-      "name": "Necklace",
-      "slug": "necklace",
-      "parentId": 3
-    },
-    {
-      "id": 36,
-      "name": "Earrings",
-      "slug": "earrings",
-      "parentId": 3
-    },
-    {
-      "id": 37,
-      "name": "Mini Fan",
-      "slug": "mini-fan",
-      "parentId": 3
-    },
-    {
-      "id": 38,
-      "name": "Mini Fans",
-      "slug": "mini-fans",
-      "parentId": 37
-    },
-    {
-      "id": 39,
-      "name": "Mini Fan 2.0",
-      "slug": "mini-fan-2-0",
-      "parentId": 37
-    },
-    {
-      "id": 40,
-      "name": "Glittering Fan",
-      "slug": "glittering-fan",
-      "parentId": 37
-    },
-    {
-      "id": 46,
-      "name": "Jewellery",
-      "slug": "jewellery",
-      "parentId": 16
-    }
+    { "id": 1, "name": "By Recipient", "slug": "by-recipient", "parentId": null },
+    { "id": 2, "name": "By Occasion", "slug": "by-occasion", "parentId": null },
+    { "id": 3, "name": "By Gift Type", "slug": "by-gift-type", "parentId": null },
+    { "id": 4, "name": "Budget", "slug": "budget", "parentId": null },
+
+    { "id": 101, "name": "Gifts for Her", "slug": "gifts-for-her", "parentId": 1 },
+    { "id": 102, "name": "Gifts for Him", "slug": "gifts-for-him", "parentId": 1 },
+    { "id": 103, "name": "Gifts for Couples", "slug": "gifts-for-couples", "parentId": 1 },
+    { "id": 104, "name": "Friendship Gifts", "slug": "friendship-gifts", "parentId": 1 },
+
+    { "id": 201, "name": "Birthday Gifts", "slug": "birthday-gifts", "parentId": 2 },
+    { "id": 202, "name": "Anniversary Gifts", "slug": "anniversary-gifts", "parentId": 2 },
+    { "id": 203, "name": "Festive Gifts", "slug": "festive-gifts", "parentId": 2 },
+    { "id": 204, "name": "Thank You Gifts", "slug": "thank-you-gifts", "parentId": 2 },
+    { "id": 205, "name": "Surprise Gifts", "slug": "surprise-gifts", "parentId": 2 },
+
+    { "id": 301, "name": "Photo Frames", "slug": "photo-frames", "parentId": 3 },
+    { "id": 302, "name": "Personalised Gifts", "slug": "personalised-gifts", "parentId": 3 },
+    { "id": 303, "name": "Gift Hampers", "slug": "gift-hampers", "parentId": 3 },
+    { "id": 304, "name": "Jewellery & Accessories", "slug": "jewellery-accessories", "parentId": 3 },
+    { "id": 305, "name": "Cards & Keepsakes", "slug": "cards-keepsakes", "parentId": 3 },
+
+    { "id": 401, "name": "Under ₹299 Gifts", "slug": "under-299-gifts", "parentId": 4 }
   ],
   "products": []
 }

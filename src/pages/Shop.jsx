@@ -4,6 +4,7 @@ import { SlidersHorizontal, X, Search as SearchIcon } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
 import { BreadcrumbAndTitle } from '../components/Common';
+import { slugify } from '../lib/format';
 
 const SORTS = {
   default: 'Recommended',
@@ -15,10 +16,10 @@ const SORTS = {
 };
 
 const PRICE_BANDS = [
-  { label: 'Under ₹799', test: (p) => p.price < 800 },
-  { label: '₹799 – ₹1,499', test: (p) => p.price >= 800 && p.price <= 1499 },
-  { label: '₹1,500 – ₹2,499', test: (p) => p.price >= 1500 && p.price <= 2499 },
-  { label: '₹2,500 & above', test: (p) => p.price >= 2500 },
+  { label: 'Under ₹299', test: (p) => p.price <= 299 },
+  { label: '₹300 – ₹599', test: (p) => p.price >= 300 && p.price <= 599 },
+  { label: '₹600 – ₹999', test: (p) => p.price >= 600 && p.price <= 999 },
+  { label: '₹1,000 & above', test: (p) => p.price >= 1000 },
 ];
 
 function FilterGroup({ title, items, filterKey, filters, toggleFilter }) {
@@ -37,7 +38,8 @@ function FilterGroup({ title, items, filterKey, filters, toggleFilter }) {
 }
 
 function descendantIds(categories, slug) {
-  const root = categories.find((c) => c.slug === slug || c.name.toLowerCase() === slug);
+  const normalized = slug.toLowerCase();
+  const root = categories.find((c) => c.slug === normalized || c.name.toLowerCase() === normalized);
   if (!root) return null;
   const ids = new Set([root.id]);
   let changed = true;
@@ -56,7 +58,7 @@ function descendantIds(categories, slug) {
 export default function Shop() {
   const { products, categories, loading, searchProducts } = useStore();
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState({ size: [], color: [], type: [], gender: [], price: [], discount: 0 });
+  const [filters, setFilters] = useState({ size: [], color: [], type: [], price: [], discount: 0 });
   const [filterOpen, setFilterOpen] = useState(false);
   const [visible, setVisible] = useState(24);
 
@@ -66,27 +68,43 @@ export default function Shop() {
   const section = params.get('section') || '';
 
   const categoryName = categories.find((c) => c.slug === category)?.name;
-  const title = search ? `Results for “${search}”` : categoryName || section.replace(/-/g, ' ') || 'All Products';
+  const title = search ? `Results for “${search}”` : categoryName || section.replace(/-/g, ' ') || 'All Gifts';
 
   const base = useMemo(() => {
     let list = products;
     if (category) {
-      const ids = descendantIds(categories, category);
-      list = list.filter((p) =>
-        (ids && (ids.has(p.categoryId) || p.categoryIds?.some((id) => ids.has(id)))) ||
-        (p.tags || []).some((tag) => String(tag).toLowerCase() === category.toLowerCase()) ||
-        p.productType?.toLowerCase() === category.toLowerCase()
-      );
+      const catSlug = category.toLowerCase();
+      const ids = descendantIds(categories, catSlug);
+      const slugs = new Set([catSlug]);
+      if (ids) {
+        categories.forEach((c) => {
+          if (ids.has(c.id)) slugs.add(c.slug.toLowerCase());
+        });
+      }
+      list = list.filter((p) => {
+        if (slugs.has('under-299-gifts') && p.price > 0 && p.price <= 299) return true;
+        if (ids && (ids.has(p.categoryId) || p.categoryIds?.some((id) => ids.has(id)))) return true;
+        const productTags = (p.tags || []).map((tag) => String(tag).trim().toLowerCase());
+        const typeSlug = slugify(p.productType || '');
+        if (typeSlug && slugs.has(typeSlug)) return true;
+        return [...slugs].some((s) => productTags.includes(s) || productTags.includes(`cat-${s}`));
+      });
     }
     if (section) {
+      const sec = section.toLowerCase();
+      const secUnderscore = sec.replace(/-/g, '_');
       list = list.filter((p) =>
-        `${p.homepageSection || ''} ${(p.tags || []).join(' ')}`.toLowerCase().includes(section.replace(/-/g, '_'))
+        `${p.homepageSection || ''} ${(p.tags || []).join(' ')}`.toLowerCase().includes(secUnderscore) ||
+        `${p.homepageSection || ''} ${(p.tags || []).join(' ')}`.toLowerCase().includes(sec)
       );
     }
     if (search) {
       const found = new Set(searchProducts(search).map((p) => p.id));
       const q = search.toLowerCase();
-      list = list.filter((p) => found.has(p.id) || p.title.toLowerCase().includes(q));
+      list = list.filter((p) =>
+        found.has(p.id) ||
+        [p.title, p.description, p.productType, p.vendor, ...(p.tags || [])].join(' ').toLowerCase().includes(q)
+      );
     }
     if (params.get('discount')) {
       const min = Number(params.get('discount'));
@@ -101,7 +119,6 @@ export default function Shop() {
       size: uniq(base.flatMap((p) => (p.variants || []).map((v) => v.options?.Size).filter((s) => s && s !== 'Free'))),
       color: uniq(base.map((p) => p.color).filter(Boolean)),
       type: uniq(base.map((p) => p.productType).filter(Boolean)),
-      gender: uniq(base.map((p) => p.gender).filter(Boolean)),
     };
   }, [base]);
 
@@ -111,7 +128,6 @@ export default function Shop() {
       if (filters.size.length && !filters.size.some((s) => sizes.includes(s))) return false;
       if (filters.color.length && !filters.color.includes(p.color)) return false;
       if (filters.type.length && !filters.type.includes(p.productType)) return false;
-      if (filters.gender.length && !filters.gender.includes(p.gender)) return false;
       if (filters.price.length && !filters.price.some((band) => PRICE_BANDS.find((b) => b.label === band)?.test(p))) return false;
       if (filters.discount) {
         const off = p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : Number(p.discount || 0);
@@ -142,7 +158,7 @@ export default function Shop() {
     ),
   ];
 
-  const clearAll = () => setFilters({ size: [], color: [], type: [], gender: [], price: [], discount: 0 });
+  const clearAll = () => setFilters({ size: [], color: [], type: [], price: [], discount: 0 });
   const clearParam = (key) => {
     const next = new URLSearchParams(params);
     next.delete(key);
@@ -154,7 +170,7 @@ export default function Shop() {
       <BreadcrumbAndTitle
         items={categoryName ? [{ label: categoryName }] : search ? [{ label: 'Search' }] : []}
         title={title}
-        subtitle={`${filtered.length} product${filtered.length === 1 ? '' : 's'} found`}
+        subtitle={`${filtered.length} gift${filtered.length === 1 ? '' : 's'} found`}
       />
 
       <div className="shop-toolbar">
@@ -189,12 +205,11 @@ export default function Shop() {
       <div className="shop-layout">
         <aside className={`filter-panel ${filterOpen ? 'open' : ''}`}>
           <div className="filter-head"><h3>Filters</h3><button className="link small" onClick={clearAll}>Clear All</button></div>
-          <FilterGroup title="Category" items={options.type} filterKey="type" filters={filters} toggleFilter={toggleFilter} />
-          <FilterGroup title="Size" items={options.size} filterKey="size" filters={filters} toggleFilter={toggleFilter} />
+          <FilterGroup title="Gift Type" items={options.type} filterKey="type" filters={filters} toggleFilter={toggleFilter} />
+          <FilterGroup title="Option / Size" items={options.size} filterKey="size" filters={filters} toggleFilter={toggleFilter} />
           <FilterGroup title="Colour" items={options.color} filterKey="color" filters={filters} toggleFilter={toggleFilter} />
-          <FilterGroup title="Gender" items={options.gender} filterKey="gender" filters={filters} toggleFilter={toggleFilter} />
           <div className="filter-group">
-            <h4>Price</h4>
+            <h4>Budget</h4>
             {PRICE_BANDS.map((band) => (
               <label className="filter-option" key={band.label}>
                 <input type="checkbox" checked={filters.price.includes(band.label)} onChange={() => toggleFilter('price', band.label)} />
@@ -219,9 +234,12 @@ export default function Shop() {
           {!loading && !filtered.length ? (
             <div className="empty-state">
               <SearchIcon size={40} style={{ color: 'var(--amber)' }} />
-              <h3 style={{ marginTop: 12 }}>No products found</h3>
-              <p>Try adjusting your filters or search for something else.</p>
-              <button className="btn btn-primary" onClick={() => { clearAll(); setParams(new URLSearchParams()); }}>Clear Filters</button>
+              <h3 style={{ marginTop: 12 }}>No gifts found here yet</h3>
+              <p>Try clearing your filters, or DM ‘GIFT’ on WhatsApp to customize something special.</p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" onClick={() => { clearAll(); setParams(new URLSearchParams()); }}>View All Gifts</button>
+                <a className="btn btn-outline" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">Customize on WhatsApp</a>
+              </div>
             </div>
           ) : (
             <>
