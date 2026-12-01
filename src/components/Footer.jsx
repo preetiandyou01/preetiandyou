@@ -66,7 +66,7 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Link to="/" className="footer-logo" aria-label="Preeti & You home">
-              Preeti <span>&amp; You</span>
+              Preeti &amp; You
             </Link>
             <p>
               Where Every Gift Tells a Story. Personalized gifts for your people — photo frames,
@@ -78,7 +78,7 @@ export default function Footer() {
               <span><MapPin size={14} /> Delhi NCR, India</span>
             </div>
             <div className="socials">
-              <a href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer" aria-label="Instagram @digntag.in" title="@digntag.in">
+              <a href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer" aria-label="Instagram @preetiandyou" title="@preetiandyou">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -143,7 +143,7 @@ export default function Footer() {
         <div className="footer-bottom">
           <span>© {YEAR} Preeti &amp; You. All rights reserved.</span>
           <div className="footer-bottom-links">
-            <a href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">@digntag.in</a>
+            <a href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">@preetiandyou</a>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms &amp; Conditions</Link>
             <Link to="/contact">Contact Us</Link>

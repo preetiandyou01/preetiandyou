@@ -589,7 +589,7 @@
 }
 
 .auth-illustration h2 {
-  color: var(--primary-light);
+  color: var(--primary);
   font-size: 30px;
   margin-bottom: 12px;
 }

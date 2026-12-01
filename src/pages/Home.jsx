@@ -236,8 +236,8 @@ export default function Home() {
                 <a className="btn btn-primary" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">
                   <MessageCircle size={15} /> DM ‘GIFT’ on WhatsApp
                 </a>
-                <a className="btn btn-outline" href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">
-                  Follow @digntag.in
+                <a className="btn btn-outline" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">
+                  Follow @preetiandyou
                 </a>
               </div>
             </div>
@@ -261,7 +261,7 @@ export default function Home() {
         <div className="container">
           <div className="smile-banner">
             <div>
-              <span className="badge badge-dark" style={{ marginBottom: 12 }}>Delhi NCR, India · @digntag.in</span>
+              <span className="badge badge-dark" style={{ marginBottom: 12 }}>Delhi NCR, India · @preetiandyou</span>
               <h2>Let&apos;s Make Someone Smile!</h2>
               <p>Looking for a special gift or want to customize something unique? We would love to help you find the perfect gift.</p>
             </div>
@@ -270,7 +270,7 @@ export default function Home() {
               <a className="btn hero-btn-secondary" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">
                 <MessageCircle size={15} /> WhatsApp Us
               </a>
-              <a className="btn hero-btn-secondary" href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">
+              <a className="btn hero-btn-secondary" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">
                 Follow Us on Instagram
               </a>
             </div>

@@ -58,10 +58,11 @@
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.04em;
+  color: var(--primary);
 }
 
-.brand-fallback span {
-  color: var(--primary);
+.brand:hover .brand-fallback {
+  color: var(--primary-dark);
 }
 
 .main-nav {
@@ -999,16 +1000,12 @@
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #FFFFFF;
+  color: var(--primary);
   margin-bottom: 12px;
 }
 
-.footer-logo span {
-  color: #FF6386;
-}
-
 .footer-logo:hover {
-  color: #FFFFFF;
+  color: var(--primary-light);
 }
 
 .footer-brand p {

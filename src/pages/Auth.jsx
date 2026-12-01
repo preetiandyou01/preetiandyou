@@ -8,7 +8,7 @@ function AuthShell({ title, subtitle, children }) {
     <div className="auth-wrap">
       <div className="two-col-auth">
         <div className="auth-illustration">
-          <h2>Preeti <span style={{ color: '#fff' }}>&amp; You</span></h2>
+          <h2>Preeti &amp; You</h2>
           <p>Where Every Gift Tells a Story. Personalized photo frames, curated gift hampers &amp; keepsakes made for your people.</p>
           <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#ddd' }}>
             <span>✦ 2 design options</span><span>✦ Free delivery ₹499+</span><span>✦ Under ₹299 picks</span>

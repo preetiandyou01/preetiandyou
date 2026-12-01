@@ -61,7 +61,7 @@ export default function Header() {
           </button>
 
           <Link to="/" className="brand" aria-label="Preeti & You home">
-            <span className="brand-fallback">preeti<span>&amp;you</span></span>
+            <span className="brand-fallback">preeti&amp;you</span>
           </Link>
 
           <nav className="main-nav" aria-label="Main navigation">
@@ -161,7 +161,7 @@ export default function Header() {
         <div className="mobile-drawer" onClick={() => setDrawer(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-head">
-              <b className="brand-fallback">preeti<span>&amp;you</span></b>
+              <b className="brand-fallback">preeti&amp;you</b>
               <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
             </div>
             <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>

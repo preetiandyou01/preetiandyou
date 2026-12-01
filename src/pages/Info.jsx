@@ -60,7 +60,7 @@ export function About() {
         Looking for a special gift or want to customize something unique? Reach us at{' '}
         <a className="link" href="mailto:preetiandyou01@gmail.com">preetiandyou01@gmail.com</a>, DM <b>‘GIFT’</b> on WhatsApp at{' '}
         <a className="link" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">+91 73037 57736</a>, or follow us on Instagram{' '}
-        <a className="link" href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">@digntag.in</a>.
+        <a className="link" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">@preetiandyou</a>.
       </p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
         <Link className="btn btn-primary" to="/shop">Shop Now <ArrowRight size={14} /></Link>
@@ -94,13 +94,13 @@ export function Contact() {
         <div className="contact-tile">
           <MapPin size={20} style={{ color: 'var(--primary-dark)' }} />
           <b>Location &amp; Social</b>
-          <span>Delhi NCR, India · Instagram: <a className="link" href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">@digntag.in</a></span>
+          <span>Delhi NCR, India · Instagram: <a className="link" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">@preetiandyou</a></span>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 24 }}>
         <a className="btn btn-primary" href="mailto:preetiandyou01@gmail.com">Contact Us</a>
         <a className="btn btn-outline" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp Us</a>
-        <a className="btn btn-outline" href="https://www.instagram.com/digntag.in" target="_blank" rel="noreferrer">Follow Us on Instagram</a>
+        <a className="btn btn-outline" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">Follow Us on Instagram</a>
       </div>
       <h2>Business hours</h2>
       <p><Clock size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Monday – Saturday, 10:00 AM – 7:00 PM IST</p>
@@ -215,7 +215,7 @@ export function Hiring() {
     <InfoPage title="Careers at Preeti & You" eyebrow="Join the Team">
       <p>We&apos;re a creative gifting studio based in Delhi NCR that loves thoughtful design, celebrations and making people smile.</p>
       <h2>Open roles</h2>
-      <ul><li>Gift &amp; Frame Designer — personalized layouts and keepsakes</li><li>Hamper Curation &amp; Packaging Specialist</li><li>Customer Experience Specialist — WhatsApp custom orders &amp; support</li><li>Social Media &amp; Content Creator (@digntag.in)</li></ul>
+      <ul><li>Gift &amp; Frame Designer — personalized layouts and keepsakes</li><li>Hamper Curation &amp; Packaging Specialist</li><li>Customer Experience Specialist — WhatsApp custom orders &amp; support</li><li>Social Media &amp; Content Creator (@preetiandyou)</li></ul>
       <p>Send your portfolio and a short note to <a className="link" href="mailto:preetiandyou01@gmail.com?subject=Careers%20at%20Preeti%20%26%20You">preetiandyou01@gmail.com</a> with the role in the subject line.</p>
     </InfoPage>
   );
