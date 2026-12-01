@@ -86,7 +86,7 @@ export default function Header() {
 
             <div className="header-brand-wrap">
               <Link to="/" className="brand" aria-label="Preeti & You home">
-                <span className="brand-fallback">preeti&amp;you</span>
+                <span className="brand-fallback">Preeti&amp;you</span>
               </Link>
               {!isShopify && products.length > 0 && (
                 <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
