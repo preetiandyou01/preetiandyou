@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
 import { BreadcrumbAndTitle } from '../components/Common';
 import { slugify } from '../lib/format';
+import { Seo, itemListSchema, breadcrumbSchema } from '../lib/seo';
 
 const SORTS = {
   default: 'Recommended',
@@ -165,8 +166,21 @@ export default function Shop() {
     setParams(next);
   };
 
+  const seoName = categoryName || 'All Gifts';
+  const seoPath = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
+
   return (
     <div className="container">
+      <Seo
+        title={search ? `Search: ${search}` : `${seoName} Online at ₹299`}
+        description={`Shop ${seoName.toLowerCase()} online at Preeti & You. ${filtered.length ? `${filtered.length} gifts ` : 'Gifts '}including photo frames, polaroids, hampers and jewellery, with free delivery across India.`}
+        path={seoPath}
+        noindex={Boolean(search || section)}
+        schema={[
+          filtered.length ? itemListSchema(filtered, seoName) : null,
+          breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, ...(categoryName ? [{ name: categoryName, path: seoPath }] : [])]),
+        ]}
+      />
       <BreadcrumbAndTitle
         items={categoryName ? [{ label: categoryName }] : search ? [{ label: 'Search' }] : []}
         title={title}

@@ -4,10 +4,12 @@ import { Mail, Phone, MessageCircle, MapPin, Clock, PackageCheck, Truck, Chevron
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { slugify } from '../lib/format';
+import { Seo, STORE_FAQS, faqSchema, breadcrumbSchema } from '../lib/seo';
 
-function InfoPage({ title, eyebrow, children, hero = true }) {
+function InfoPage({ title, eyebrow, children, hero = true, description, schema, noindex }) {
   return (
     <div className="container">
+      <Seo title={title} description={description || `${title} — ${eyebrow || 'Preeti & You'}. Personalised gifts, photo frames, hampers and jewellery with free delivery across India.`} noindex={noindex} schema={schema} />
       <Breadcrumbs items={[{ label: title }]} />
       {hero && (
         <div className="info-hero">
@@ -25,7 +27,7 @@ function InfoPage({ title, eyebrow, children, hero = true }) {
 
 export function About() {
   return (
-    <InfoPage title="Our Story – About Preeti & You" eyebrow="Where Every Gift Tells a Story">
+    <InfoPage title="Our Story – About Preeti & You" eyebrow="Where Every Gift Tells a Story" description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.">
       <p>At Preeti &amp; You, we believe that every gift carries a feeling, every surprise creates a memory, and every little gesture tells a beautiful story.</p>
       <p>We started with a simple thought – making gifting more personal, beautiful and meaningful.</p>
       <p>From personalized photo frames to thoughtfully curated gift hampers and trendy jewellery, we bring together everything you need to make your loved ones feel special.</p>
@@ -111,20 +113,14 @@ export function Contact() {
 }
 
 const faqs = [
-  ['How do I personalize my frame or gift?', 'We offer 2 design options for personalized gifts. Place your order or DM ‘GIFT’ on WhatsApp at +91 73037 57736 with your photos, names or message and we will share a preview before finalizing.'],
-  ['What is the delivery time?', 'Orders are usually delivered within 4–7 business days across India. Customised gifts may take 1–2 extra days for preparation.'],
-  ['Is delivery free?', 'Yes, delivery is free on every order. There is no minimum order value.'],
-  ['Do you have gifts under ₹299?', 'Yes! Explore our Under ₹299 Gifts collection for affordable keepsakes, cards, jewellery and thoughtful surprises.'],
-  ['How do I return or exchange a product?', 'Uncustomized items can be returned or exchanged within 14 days of delivery in unused, original packaging. Personalized items are eligible for replacement if damaged in transit.'],
-  ['Can I cancel my order?', 'You can cancel an order before it is customized or shipped. Contact our support team on WhatsApp (+91 73037 57736) with your order number.'],
-  ['What payment methods do you accept?', 'When connected to Shopify, checkout supports credit/debit cards, UPI, NetBanking, wallets and other methods enabled on our store.'],
-  ['How do I use a coupon code?', 'Enter your coupon code on the cart page or at Shopify checkout. NEW100 gives you ₹100 off your first order.'],
+  ...STORE_FAQS,
+  ['Can I cancel my order?', 'You can cancel an order before it is customised or shipped. Message us on WhatsApp (+91 73037 57736) with your order number.'],
 ];
 
 export function FAQ() {
   const [open, setOpen] = useState(0);
   return (
-    <InfoPage title="Frequently Asked Questions" eyebrow="Quick Answers">
+    <InfoPage title="Frequently Asked Questions" eyebrow="Quick Answers" description="Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment." schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }])]}>
       <p>Everything you need to know about gifting with Preeti &amp; You. Can&apos;t find your answer? <Link className="link" to="/contact">Get in touch</Link>.</p>
       <div style={{ marginTop: 24 }}>
         {faqs.map(([question, answer], index) => (
@@ -140,7 +136,7 @@ export function FAQ() {
 
 export function TrackOrder() {
   return (
-    <InfoPage title="Track Your Order" eyebrow="Order Tracking">
+    <InfoPage noindex title="Track Your Order" eyebrow="Order Tracking">
       <p>Once your gift is packed and shipped, we share a tracking link by email and WhatsApp. You can also use the steps below to check your delivery status.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, margin: '24px 0' }}>
         <div className="card card-body"><PackageCheck size={22} style={{ color: 'var(--amber-dark)' }} /><h3 style={{ fontSize: 14, margin: '10px 0 6px' }}>1. Order Placed &amp; Crafted</h3><p className="small text-muted">We confirm your order and prepare your gift with care.</p></div>
@@ -170,7 +166,7 @@ export function ReturnOrder() {
 
 export function CancelOrder() {
   return (
-    <InfoPage title="Cancel Order" eyebrow="Order Help">
+    <InfoPage noindex title="Cancel Order" eyebrow="Order Help">
       <p>Orders can be cancelled before they are customized or shipped. Once dispatched, uncustomized items can instead be returned under our return policy after delivery.</p>
       <h2>How to cancel</h2>
       <p>Message us on WhatsApp or email <a className="link" href="mailto:preetiandyou01@gmail.com">preetiandyou01@gmail.com</a> with your order number. Our team will confirm the cancellation and initiate a refund to your original payment method.</p>
@@ -264,6 +260,7 @@ export function Categories() {
 
   return (
     <div className="container">
+      <Seo title="Gift Categories" description="Browse Preeti & You gifts by recipient, occasion, gift type and budget: photo frames, hampers, jewellery and gifts under ₹299." />
       <Breadcrumbs items={[{ label: 'Categories' }]} />
       <div className="page-head">
         <h1>Browse Gift Categories</h1>
@@ -310,6 +307,7 @@ export function Categories() {
 export function NotFound() {
   return (
     <div className="container">
+      <Seo title="Page not found" noindex />
       <div className="empty-state" style={{ padding: '100px 20px' }}>
         <div style={{ fontSize: 60, fontWeight: 800, color: 'var(--amber)' }}>404</div>
         <h3>We couldn&apos;t find that page</h3>

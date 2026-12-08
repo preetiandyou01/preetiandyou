@@ -14,19 +14,23 @@ export default function ProductCard({ product, showQuickAdd = true }) {
     : Number(product.discount || 0);
   const image = product.images?.[0] || placeholder;
   const second = product.images?.[1];
-  const hasSizes = (product.variants?.length || 0) > 1;
-  const trending = product.isTrending || product.homepageSection?.includes('best_sellers');
-  const rating = Math.min(5, Math.max(0, Number(product.rating) || 4.8));
-  const filledStars = Math.round(rating);
-  const badge = trending ? 'Trending 🔥' : off > 0 ? `${off}% OFF` : '';
+  const hasChoices = (product.variants?.length || 0) > 1;
+  const soldOut = product.available === false;
+  const stockLeft = Math.min(...(product.variants || []).map((v) => v.quantityAvailable).filter((n) => Number.isFinite(n) && n > 0));
+  const lowStock = Number.isFinite(stockLeft) && stockLeft <= 5;
+  // Only real review data is shown; no made-up ratings.
+  const rating = Number(product.rating) || 0;
+  const reviews = Number(product.reviewCount) || 0;
+  const badge = soldOut ? 'Sold out' : off > 0 ? `${off}% OFF` : product.isTrending ? 'Trending 🔥' : '';
 
   return (
-    <article className="product-card">
+    <article className={`product-card ${soldOut ? 'is-soldout' : ''}`}>
       <Link to={`/products/${product.handle}`} aria-label={product.title} className="pc-image-link">
         <div className="pc-image-wrap">
-          <img src={image} alt={product.title} loading="lazy" />
+          <img src={image} alt={product.title} loading="lazy" width="400" height="500" />
           {second && <img className="pc-hover-img" src={second} alt="" loading="lazy" />}
-          {badge && <span className="pc-badge">{badge}</span>}
+          {badge && <span className={`pc-badge ${soldOut ? 'pc-badge-muted' : ''}`}>{badge}</span>}
+          {lowStock && !soldOut && <span className="pc-stock">Only {stockLeft} left</span>}
         </div>
       </Link>
       <button
@@ -39,33 +43,33 @@ export default function ProductCard({ product, showQuickAdd = true }) {
       </button>
       <div className="pc-body">
         <Link to={`/products/${product.handle}`} className="pc-title">{product.title}</Link>
-        <div className="pc-stars" aria-label={`Rated ${rating.toFixed(1)} out of 5 stars`} title={`${rating.toFixed(1)} out of 5`}>
-          {[0, 1, 2, 3, 4].map((index) => (
-            <Star
-              key={index}
-              size={14}
-              strokeWidth={1.5}
-              fill={index < filledStars ? 'currentColor' : 'none'}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
+        {rating > 0 && (
+          <div className="pc-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+            <Star size={12} fill="currentColor" aria-hidden="true" /> {rating.toFixed(1)}
+            {reviews > 0 && <span>({reviews})</span>}
+          </div>
+        )}
         <div className="pc-price-row">
           <span className="pc-price">₹{Math.round(product.price).toLocaleString('en-IN')}</span>
-          {product.compareAtPrice && (
-            <span className="price-old">₹{Math.round(product.compareAtPrice).toLocaleString('en-IN')}</span>
+          {product.compareAtPrice > product.price && (
+            <>
+              <span className="price-old">₹{Math.round(product.compareAtPrice).toLocaleString('en-IN')}</span>
+              <span className="pc-off">{off}% off</span>
+            </>
           )}
         </div>
+        <div className="pc-meta">Free delivery</div>
         {showQuickAdd && (
           <button
             className="pc-add"
+            disabled={soldOut}
             onClick={() =>
-              hasSizes
+              hasChoices
                 ? navigate(`/products/${product.handle}`)
                 : addToCart(product, product.variants?.[0], 1)
             }
           >
-            <ShoppingBag size={15} /> Add to Cart
+            <ShoppingBag size={15} /> {soldOut ? 'Sold out' : hasChoices ? 'Choose options' : 'Add to Cart'}
           </button>
         )}
       </div>

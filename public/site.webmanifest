@@ -1,0 +1,13 @@
+{
+  "name": "Preeti & You",
+  "short_name": "Preeti & You",
+  "description": "Personalised gifts, photo frames, hampers and jewellery with free delivery across India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FA5B56",
+  "icons": [
+    { "src": "/images/brand/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/brand/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

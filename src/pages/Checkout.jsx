@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Check, CreditCard, Wallet, Banknote, Smartphone, Lock, ArrowLeft, MapPin, Plus } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs, EmptyState } from '../components/Common';
+import { Seo } from '../lib/seo';
 
 const methods = [
   { id: 'card', label: 'Credit / Debit Card', icon: <CreditCard size={18} /> },
@@ -70,6 +71,7 @@ export default function Checkout() {
 
   return (
     <div className="container">
+      <Seo title="Checkout" noindex />
       <Breadcrumbs items={[{ label: 'Checkout' }]} />
       <div className="steps">
         <div className={`step ${step === 1 ? 'active' : 'done'}`}><span>1</span> Address</div>

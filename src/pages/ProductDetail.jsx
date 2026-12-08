@@ -1,12 +1,13 @@
 /* eslint-disable react/set-state-in-effect -- view state must reset when the :handle route param changes */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Star, Share2, MessageCircle } from 'lucide-react';
+import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Share2, MessageCircle, BadgeCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
+import { Seo, productSchema, breadcrumbSchema } from '../lib/seo';
 
 function Accordion({ title, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -61,6 +62,7 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="container">
+        <Seo title="Gift not found" noindex />
         <div className="empty-state">
           <h3>Gift not found</h3>
           <p>This product may no longer be available.</p>
@@ -90,8 +92,29 @@ export default function ProductDetail() {
     ['SKU', variant?.sku || product.sku],
   ].filter(([, value]) => value);
 
+  const crumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Shop', path: '/shop' },
+    ...(product.productType && categorySlug ? [{ name: product.productType, path: `/shop?category=${categorySlug}` }] : []),
+    { name: product.title, path: `/products/${product.handle}` },
+  ];
+  const summary = String(product.description || '').replace(/s+/g, ' ').trim();
+  const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
+  const buyNow = async () => {
+    await addToCart(product, variant, 1);
+    navigate('/checkout');
+  };
+
   return (
-    <div className="container">
+    <div className="container pdp-page">
+      <Seo
+        title={`${product.title} – ₹${Math.round(displayPrice)}`}
+        description={metaDescription}
+        image={images[0]}
+        type="product"
+        path={`/products/${product.handle}`}
+        schema={[productSchema(product, { price: displayPrice, available: variant?.available ?? product.available, sku: variant?.sku }), breadcrumbSchema(crumbs)]}
+      />
       <Breadcrumbs items={[
         { label: 'Shop Gifts', to: '/shop' },
         ...(product.productType ? [{ label: product.productType, to: categorySlug ? `/shop?category=${categorySlug}` : '/shop' }] : []),
@@ -103,12 +126,12 @@ export default function ProductDetail() {
           <div className="pdp-thumbs">
             {images.map((image, index) => (
               <button className={`pdp-thumb ${index === imageIndex ? 'active' : ''}`} key={`${image}-${index}`} onClick={() => setImageIndex(index)}>
-                <img src={image} alt={`${product.title} view ${index + 1}`} />
+                <img src={image} alt={`${product.title} view ${index + 1}`} loading="lazy" />
               </button>
             ))}
           </div>
           <div className="pdp-main-img">
-            <img src={images[imageIndex]} alt={product.title} />
+            <img src={images[imageIndex]} alt={product.title} fetchPriority="high" />
           </div>
         </div>
 
@@ -126,10 +149,11 @@ export default function ProductDetail() {
           </div>
           <p className="pdp-tax">Inclusive of all taxes · Free delivery on all orders</p>
 
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
-            <span className="stars"><Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /></span>
-            <span className="small text-muted">Thoughtfully crafted by Preeti &amp; You</span>
-          </div>
+          <ul className="pdp-chips">
+            <li><Truck size={14} /> Free delivery</li>
+            <li><BadgeCheck size={14} /> Ready to gift</li>
+            <li><ShieldCheck size={14} /> Secure checkout</li>
+          </ul>
 
           {Object.entries(product.options || {}).map(([name, values]) => (
             <div className="pdp-option" key={name}>
@@ -171,10 +195,7 @@ export default function ProductDetail() {
             }} title="Share"><Share2 size={16} /></button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <button className="btn btn-dark" disabled={!variant?.available} onClick={async () => {
-              await addToCart(product, variant, 1);
-              navigate('/checkout');
-            }}>Buy Now</button>
+            <button className="btn btn-dark" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
             <a
               className="btn btn-outline"
               href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I want to customize: ${product.title}`)}`}
@@ -213,6 +234,15 @@ export default function ProductDetail() {
             </Accordion>
           </div>
         </div>
+      </div>
+
+      <div className="pdp-sticky" role="region" aria-label="Quick buy">
+        <div className="pdp-sticky-price">
+          <b>₹{Math.round(displayPrice).toLocaleString('en-IN')}</b>
+          <small>Free delivery</small>
+        </div>
+        <button className="btn btn-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>Add to Cart</button>
+        <button className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
       </div>
 
       {similar.length > 0 && (
