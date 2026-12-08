@@ -179,7 +179,7 @@ export default function ProductDetail() {
           {!product.available && <p className="form-error">This item is currently out of stock.</p>}
 
           <div className="pdp-actions">
-            <button className="btn btn-primary" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>
+            <button className="btn btn-primary btn-cart" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>
               <ShoppingBag size={17} /> Add to Bag
             </button>
             <button className={`btn btn-outline ${saved ? 'text-amber' : ''}`} onClick={() => toggleWishlist(product)} title="Save to wishlist">
@@ -241,7 +241,7 @@ export default function ProductDetail() {
           <b>₹{Math.round(displayPrice).toLocaleString('en-IN')}</b>
           <small>Free delivery</small>
         </div>
-        <button className="btn btn-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>Add to Cart</button>
+        <button className="btn btn-outline btn-cart-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>Add to Cart</button>
         <button className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
       </div>
 

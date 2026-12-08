@@ -1092,3 +1092,10 @@ body { color: var(--ink); }
 }
 .reel-card:hover .reel-link, .reel-link:focus-visible { opacity: 1; transform: none; }
 @media (hover: none) { .reel-link { opacity: 1; transform: none; } }
+
+/* Add to Cart buttons use the logo coral */
+.pc-add, .btn-cart { background: var(--brand); color: #fff; box-shadow: 0 8px 18px rgba(250, 91, 86, 0.28); }
+.pc-add:hover, .btn-cart:hover { background: var(--primary-dark); color: #fff; }
+.pc-add:disabled, .btn-cart:disabled { background: #d9cfcd; box-shadow: none; }
+.btn-cart-outline { border-color: var(--brand); color: var(--brand); }
+.btn-cart-outline:hover { background: var(--brand); color: #fff; }
