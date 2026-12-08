@@ -793,3 +793,80 @@ body { color: var(--ink); }
 .hero2-sticker b { font-size: 25px; }
 @media (max-width: 1100px) { .hero2-sticker { right: -12px; } }
 @media (max-width: 900px) { .hero2-sticker { display: none; } }
+
+/* =====================================================================
+   Hero collage: real product photos as tilted polaroids
+   ===================================================================== */
+.hero-collage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, auto);
+  gap: 16px;
+  padding: 10px 6px;
+}
+.polaroid {
+  position: relative;
+  display: block;
+  background: #fff;
+  padding: 10px 10px 12px;
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(43, 26, 26, 0.18);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  z-index: 1;
+}
+.polaroid:hover { transform: translateY(-6px) rotate(0deg) scale(1.03); box-shadow: 0 26px 54px rgba(43, 26, 26, 0.24); z-index: 5; color: var(--ink); }
+.polaroid-img { display: block; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--cream); }
+.polaroid-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.polaroid-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 8px; }
+.polaroid-caption b {
+  font-family: var(--script);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.polaroid-caption small { font-weight: 800; font-size: 13px; color: var(--primary-dark); flex: 0 0 auto; }
+
+/* 5 photos: big one top-left, two on the right, two across the bottom */
+.hero-collage-5 .polaroid-1 { grid-column: 1 / 4; grid-row: 1; transform: rotate(-3deg); }
+.hero-collage-5 .polaroid-2 { grid-column: 4 / 7; grid-row: 1; transform: rotate(2.5deg) translateY(18px); }
+.hero-collage-5 .polaroid-3 { grid-column: 1 / 3; grid-row: 2; transform: rotate(2deg) translateY(-6px); }
+.hero-collage-5 .polaroid-4 { grid-column: 3 / 5; grid-row: 2; transform: rotate(-2deg) translateY(10px); }
+.hero-collage-5 .polaroid-5 { grid-column: 5 / 7; grid-row: 2; transform: rotate(3deg) translateY(-2px); }
+.hero-collage-5 .polaroid-3 .polaroid-caption b,
+.hero-collage-5 .polaroid-4 .polaroid-caption b,
+.hero-collage-5 .polaroid-5 .polaroid-caption b { font-size: 16px; }
+/* fewer photos: simple tilted grid */
+.hero-collage:not(.hero-collage-5) { grid-template-columns: repeat(2, 1fr); }
+.hero-collage:not(.hero-collage-5) .polaroid:nth-child(odd) { transform: rotate(-2.5deg); }
+.hero-collage:not(.hero-collage-5) .polaroid:nth-child(even) { transform: rotate(2.5deg) translateY(14px); }
+
+.collage-tape {
+  position: absolute;
+  z-index: 6;
+  width: 90px; height: 26px;
+  background: rgba(255, 214, 200, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+.collage-tape-1 { top: 0; left: 18%; transform: rotate(-8deg); }
+.collage-tape-2 { top: 6px; right: 14%; transform: rotate(10deg); background: rgba(253, 231, 243, 0.92); }
+.collage-heart { position: absolute; z-index: 6; right: -6px; bottom: 34%; transform: rotate(14deg); }
+
+@media (max-width: 600px) {
+  .hero-collage { gap: 10px; padding: 6px 2px; }
+  .polaroid { padding: 6px 6px 8px; border-radius: 8px; }
+  .polaroid-caption { margin-top: 5px; }
+  .polaroid-caption b { font-size: 15px; }
+  .polaroid-caption small { font-size: 11px; }
+  .hero-collage-5 .polaroid-3 .polaroid-caption b,
+  .hero-collage-5 .polaroid-4 .polaroid-caption b,
+  .hero-collage-5 .polaroid-5 .polaroid-caption b { font-size: 13px; }
+  .hero-collage-5 .polaroid-3 .polaroid-caption small,
+  .hero-collage-5 .polaroid-4 .polaroid-caption small,
+  .hero-collage-5 .polaroid-5 .polaroid-caption small { display: none; }
+  .collage-tape { width: 64px; height: 20px; }
+}
+@media (max-width: 600px) { .collage-heart { display: none; } }

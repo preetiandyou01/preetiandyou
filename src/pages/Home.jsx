@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Gift, Heart, Sparkles, Camera, ShieldCheck, Truck, MessageCircle, ArrowRight, BadgeIndianRupee, ChevronDown,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { useSiteImages } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import { Sparkle, HeartDoodle, Squiggle, GiftBox, Confetti } from '../components/Decor';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 
-const HERO_SLOTS = ['home.hero', 'home.hero2', 'home.hero3'];
-const HERO_ALT = 'Preeti & You personalised gifts: photo frames, jewellery and gift hampers';
 
 // Each tile borrows a real product photo from its category, so the row is never empty.
 const categoryTiles = [
@@ -46,17 +43,7 @@ const whyItems = [
   { icon: MessageCircle, title: 'Real people on WhatsApp', text: `Questions before or after you order? Message us at ${SITE.phone}.` },
 ];
 
-function Hero({ slides, picks }) {
-  const [active, setActive] = useState(0);
-  const count = slides.length;
-
-  useEffect(() => {
-    if (count < 2) return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 5000);
-    return () => window.clearInterval(timer);
-  }, [count]);
-
+function Hero({ picks }) {
   return (
     <section className="hero2">
       <span className="hero2-blob hero2-blob-1" aria-hidden="true" />
@@ -82,32 +69,24 @@ function Hero({ slides, picks }) {
 
         <div className="hero2-visual">
           <Confetti />
-          <div className="hero2-frame">
-            {count > 0 ? slides.map((src, index) => (
-              <img
-                key={src}
-                src={src}
-                alt={index === 0 ? HERO_ALT : ''}
-                className={index === active % count ? 'is-active' : ''}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                width="1376"
-                height="768"
-              />
-            )) : <div className="hero2-empty"><GiftBox size={140} /></div>}
-          </div>
-          {picks.length > 0 && (
-            <div className="hero2-chips">
-            {picks.map((p, index) => (
-              <Link key={p.id} to={`/products/${p.handle}`} className={`hero2-chip hero2-chip-${index + 1}`}>
-                <img src={p.images?.[0]} alt="" loading="lazy" />
-                <span>
-                  <b>{p.title}</b>
-                  <small>₹{Math.round(p.price)} · Free delivery</small>
-                </span>
-              </Link>
-            ))}
+          {picks.length ? (
+            <div className={`hero-collage hero-collage-${picks.length}`}>
+              {picks.map((p, index) => (
+                <Link key={p.id} to={`/products/${p.handle}`} className={`polaroid polaroid-${index + 1}`}>
+                  <span className="polaroid-img">
+                    <img src={p.images?.[0]} alt={p.title} fetchPriority={index === 0 ? 'high' : undefined} loading={index === 0 ? undefined : 'lazy'} />
+                  </span>
+                  <span className="polaroid-caption">
+                    <b>{p.title}</b>
+                    <small>₹{Math.round(p.price)}</small>
+                  </span>
+                </Link>
+              ))}
+              <span className="collage-tape collage-tape-1" aria-hidden="true" />
+              <span className="collage-tape collage-tape-2" aria-hidden="true" />
+              <HeartDoodle size={34} color="#FA5B56" className="collage-heart" />
             </div>
-          )}
+          ) : <div className="hero2-empty"><GiftBox size={140} /></div>}
         </div>
       </div>
     </section>
@@ -137,9 +116,6 @@ const isAddOn = (p) => /add-on|gift wrapping/.test(textOf(p));
 
 export default function Home() {
   const { products, loading } = useStore();
-  const { images } = useSiteImages();
-  const heroSlides = HERO_SLOTS.map((key) => images[key]).filter(Boolean);
-
   const shelves = useMemo(() => {
     const sellable = products.filter((p) => !isAddOn(p));
     const sorted = [...sellable].sort((a, b) => Number(b.available !== false) - Number(a.available !== false));
@@ -162,7 +138,13 @@ export default function Home() {
     });
   }, [shelves]);
 
-  const heroPicks = [shelves.jewellery[0], shelves.frames.find((p) => p.images?.[0] && p.available !== false && p.price <= 299)].filter((p) => p?.images?.[0]);
+  const heroPicks = useMemo(() => {
+    const ok = (p) => p?.images?.[0] && p.available !== false && p.price <= 299;
+    // The first word wins, so list the preferred product first.
+    const first = (...words) => words.map((w) => shelves.all.find((p) => ok(p) && textOf(p).includes(w))).find(Boolean);
+    const picks = [first('hamper'), first('wall mount', 'collage'), first('pendant', 'necklace'), first('polaroid'), first('bracelet')].filter(Boolean);
+    return [...new Map(picks.map((p) => [p.id, p])).values()];
+  }, [shelves]);
 
   const schema = [faqSchema(STORE_FAQS.slice(0, 6)), shelves.all.length ? itemListSchema(shelves.all, 'Bestselling gifts') : null];
 
@@ -174,7 +156,7 @@ export default function Home() {
         schema={schema}
       />
 
-      <Hero slides={heroSlides} picks={heroPicks} />
+      <Hero picks={heroPicks} />
 
       {/* Category bubbles */}
       <section className="section-sm home-cats" aria-labelledby="home-cats-title">
