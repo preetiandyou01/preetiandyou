@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, VolumeX } from 'lucide-react';
 import data from '../data/instagram-reels.json';
 
 const INSTAGRAM = 'https://www.instagram.com/preetiandyou';
@@ -10,6 +10,7 @@ function VideoReel({ reel }) {
   useEffect(() => {
     const node = ref.current;
     if (!node || !('IntersectionObserver' in window)) return undefined;
+    node.muted = true;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) node.play().catch(() => {});
       else node.pause();
@@ -18,7 +19,15 @@ function VideoReel({ reel }) {
     return () => io.disconnect();
   }, []);
   return (
-    <video ref={ref} className="reel-video" src={reel.video} poster={reel.poster} muted loop playsInline preload="metadata" aria-label="Preeti & You reel" />
+    <>
+      <video ref={ref} className="reel-video" src={reel.video} poster={reel.poster} muted loop playsInline preload="metadata" aria-label="Preeti & You reel" />
+      <span className="reel-muted" aria-hidden="true"><VolumeX size={14} /></span>
+      {reel.id && (
+        <a className="reel-link" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">
+          <Play size={14} /> Watch on Instagram
+        </a>
+      )}
+    </>
   );
 }
 
