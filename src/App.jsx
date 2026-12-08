@@ -13,7 +13,7 @@ import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import Orders from './pages/Orders';
 import Invoice from './pages/Invoice';
-import { Login, Register, ForgotPassword } from './pages/Auth';
+import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
 import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
 import {
   About, Contact, FAQ, TrackOrder, ReturnOrder, CancelOrder, Terms, Privacy,
@@ -36,6 +36,7 @@ const router = createBrowserRouter([
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
       { path: '/forgot-password', element: <ForgotPassword /> },
+      { path: '/account/reset/:id/:token', element: <ResetPassword /> },
       {
         path: '/account',
         element: <ProtectedRoute><AccountLayout /></ProtectedRoute>,
