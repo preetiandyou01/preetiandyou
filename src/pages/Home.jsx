@@ -7,7 +7,7 @@ import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
-import { SectionHead } from '../components/Common';
+import { Sparkle, HeartDoodle, Squiggle, GiftBox, Confetti } from '../components/Decor';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 
 const HERO_SLOTS = ['home.hero', 'home.hero2', 'home.hero3'];
@@ -109,6 +109,24 @@ function HeroCarousel({ slides }) {
   );
 }
 
+function FancyHead({ kicker, title, description, action, actionLabel = 'View all' }) {
+  return (
+    <div className="fancy-head">
+      <div>
+        {kicker && <span className="script-kicker">{kicker}</span>}
+        <h2 className="section-title fancy-title">
+          {title}
+          <Squiggle color="#FA5B56" />
+        </h2>
+        {description && <p className="section-desc">{description}</p>}
+      </div>
+      {action && <Link className="view-all" to={action}>{actionLabel} <ArrowRight size={15} /></Link>}
+    </div>
+  );
+}
+
+const occasionColors = ['#FFE4E1', '#FDE7F3', '#EDE7FF', '#E3F4EC', '#FFF1D6', '#E2F1FB'];
+
 const textOf = (p) => `${p.productType || ''} ${p.title || ''} ${(p.tags || []).join(' ')} ${p.homepageSection || ''}`.toLowerCase();
 const isAddOn = (p) => /add-on|gift wrapping/.test(textOf(p));
 
@@ -149,12 +167,30 @@ export default function Home() {
         schema={schema}
       />
 
-      <HeroCarousel slides={heroSlides} />
+      <section className="hero-wrap">
+        <HeroCarousel slides={heroSlides} />
+        <div className="container hero-card-wrap">
+          <div className="hero-card">
+            <Confetti />
+            <span className="script-kicker">{SITE.tagline}</span>
+            <h1>Personalised Gifts, Photo Frames &amp; Jewellery at <span className="price-pop">₹299</span></h1>
+            <p>Thoughtful gifts for birthdays, anniversaries, Rakhi and just-because moments. Free delivery on every order across India.</p>
+            <div className="hero-card-cta">
+              <Link className="btn btn-primary btn-lg" to="/shop">Shop All Gifts <ArrowRight size={16} /></Link>
+              <a className="btn btn-outline btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Customise</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Category bubbles */}
       <section className="section-sm home-cats" aria-labelledby="home-cats-title">
         <div className="container">
-          <h2 id="home-cats-title" className="sr-only">Shop by category</h2>
+          <div className="cats-title">
+            <Sparkle size={16} color="#FA5B56" />
+            <h2 id="home-cats-title">Shop by Category</h2>
+            <Sparkle size={16} color="#FA5B56" />
+          </div>
           <div className="cat-bubbles">
             {tiles.map((tile) => (
               <Link className="cat-bubble" to={tile.link} key={tile.name}>
@@ -164,21 +200,6 @@ export default function Home() {
                 <span className="cat-bubble-name">{tile.name}</span>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Main heading and promise */}
-      <section className="home-intro">
-        <div className="container home-intro-inner">
-          <div>
-            <span className="eyebrow">Preeti &amp; You · {SITE.tagline}</span>
-            <h1>Personalised Gifts, Photo Frames &amp; Jewellery at ₹299</h1>
-            <p>Thoughtful gifts for birthdays, anniversaries, Rakhi and just-because moments. Free delivery on every order across India.</p>
-          </div>
-          <div className="home-intro-cta">
-            <Link className="btn btn-primary btn-lg" to="/shop">Shop All Gifts <ArrowRight size={16} /></Link>
-            <a className="btn btn-outline btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Customise on WhatsApp</a>
           </div>
         </div>
       </section>
@@ -199,16 +220,35 @@ export default function Home() {
       {shelves.all.length > 0 && (
         <section className="section">
           <div className="container">
-            <SectionHead title="Bestsellers 🔥" description="Our most-loved gifts right now" action="/shop" actionLabel="View all" />
+            <FancyHead kicker="Most loved" title="Bestsellers" description="Our most-loved gifts right now" action="/shop" />
             <ProductRow products={shelves.all.slice(0, 12)} />
           </div>
         </section>
       )}
 
+      <section className="section-sm">
+        <div className="container">
+          <Link to="/shop" className="offer-banner">
+            <Confetti light />
+            <div className="offer-tag" aria-hidden="true">
+              <span>Every gift</span>
+              <b>₹299</b>
+            </div>
+            <div className="offer-copy">
+              <span className="script-kicker light">Gifting made easy</span>
+              <h2>One price. Free delivery. Zero stress.</h2>
+              <p>Jewellery, photo frames, polaroids and hampers — all at ₹299 with free delivery anywhere in India.</p>
+              <span className="btn btn-light btn-lg">Shop the ₹299 Store <ArrowRight size={16} /></span>
+            </div>
+            <GiftBox size={150} className="offer-gift" />
+          </Link>
+        </div>
+      </section>
+
       {shelves.jewellery.length > 0 && (
         <section className="section section-tint">
           <div className="container">
-            <SectionHead title="Trendy Jewellery" description="Pendants, bracelets and sets she will wear every day" action="/shop?category=jewellery-accessories" actionLabel="View all" />
+            <FancyHead kicker="For her" title="Trendy Jewellery" description="Pendants, bracelets and sets she will wear every day" action="/shop?category=jewellery-accessories" />
             <ProductRow products={shelves.jewellery} />
           </div>
         </section>
@@ -218,6 +258,7 @@ export default function Home() {
       <section className="section-sm">
         <div className="container">
           <div className="personalise-banner">
+            <Confetti light />
             <div className="personalise-copy">
               <span className="eyebrow eyebrow-light">Make it personal</span>
               <h2>Turn your favourite photos into a gift they will keep forever</h2>
@@ -237,7 +278,7 @@ export default function Home() {
       {shelves.frames.length > 0 && (
         <section className="section">
           <div className="container">
-            <SectionHead title="Photo Frames & Polaroids" description="Custom collage frames, wall sets and polaroid prints" action="/shop?category=photo-frames" actionLabel="View all" />
+            <FancyHead kicker="Your memories" title="Photo Frames & Polaroids" description="Custom collage frames, wall sets and polaroid prints" action="/shop?category=photo-frames" />
             <ProductRow products={shelves.frames} />
           </div>
         </section>
@@ -246,7 +287,7 @@ export default function Home() {
       {shelves.hampers.length > 0 && (
         <section className="section section-tint">
           <div className="container">
-            <SectionHead title="Gift Hampers" description="Ready-to-gift boxes for every celebration" action="/shop?category=gift-hampers" actionLabel="View all" />
+            <FancyHead kicker="Ready to gift" title="Gift Hampers" description="Ready-to-gift boxes for every celebration" action="/shop?category=gift-hampers" />
             <ProductRow products={shelves.hampers} />
           </div>
         </section>
@@ -255,10 +296,10 @@ export default function Home() {
       {/* Occasions */}
       <section className="section">
         <div className="container">
-          <SectionHead title="Shop by Occasion" description="Find the right gift for the moment" action="/categories" actionLabel="All categories" />
+          <FancyHead kicker="Every moment" title="Shop by Occasion" description="Find the right gift for the moment" action="/categories" actionLabel="All categories" />
           <div className="occasion-tiles">
-            {occasions.map((item) => (
-              <Link className="occasion-tile" to={item.link} key={item.name}>
+            {occasions.map((item, index) => (
+              <Link className="occasion-tile" to={item.link} key={item.name} style={{ '--tile': occasionColors[index % occasionColors.length] }}>
                 <span className="occasion-emoji" aria-hidden="true">{item.emoji}</span>
                 <b>{item.name}</b>
                 <small>{item.desc}</small>
@@ -271,7 +312,7 @@ export default function Home() {
       {shelves.all.length > 12 && (
         <section className="section section-tint">
           <div className="container">
-            <SectionHead title="All Gifts" description="Everything in the Preeti & You collection" action="/shop" actionLabel="Shop all" />
+            <FancyHead kicker="The full collection" title="All Gifts" description="Everything in the Preeti & You collection" action="/shop" actionLabel="Shop all" />
             <div className="product-grid">
               {shelves.all.slice(12, 24).map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
@@ -282,7 +323,7 @@ export default function Home() {
       {/* Why us */}
       <section className="section">
         <div className="container">
-          <SectionHead title="Why shop with Preeti & You?" description="Because the best gifts are not just given, they are felt" action="/about" actionLabel="Our story" />
+          <FancyHead kicker="Made with love" title="Why Preeti & You?" description="Because the best gifts are not just given, they are felt" action="/about" actionLabel="Our story" />
           <div className="why-cards">
             {whyItems.map(({ icon: Icon, title, text }) => (
               <div className="why-card" key={title}>
@@ -332,9 +373,32 @@ export default function Home() {
         </div>
       </section>
 
+      {shelves.all.length >= 4 && (
+        <section className="section-sm">
+          <div className="container">
+            <div className="insta-strip">
+              <div className="insta-copy">
+                <HeartDoodle size={30} color="#FA5B56" />
+                <h2>Follow our gifting moments</h2>
+                <p>New gifts, behind-the-scenes and gift ideas on Instagram.</p>
+                <a className="btn btn-insta" href={SITE.instagram} target="_blank" rel="noreferrer">@preetiandyou</a>
+              </div>
+              <div className="insta-grid">
+                {shelves.all.slice(0, 6).map((p) => (
+                  <Link key={p.id} to={`/products/${p.handle}`} className="insta-tile" aria-label={p.title}>
+                    <img src={p.images?.[0]} alt="" loading="lazy" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="section-sm">
         <div className="container">
           <div className="smile-banner">
+            <Confetti light />
             <div>
               <h2>Let&apos;s make someone smile!</h2>
               <p>Need help choosing, or want something custom? We reply on WhatsApp.</p>
