@@ -1073,3 +1073,22 @@ body { color: var(--ink); }
   .reels-actions .btn { flex: 1; }
 }
 @media (max-width: 600px) { .vibe-copy b { font-size: 19px; } .vibe-1 .vibe-copy b { font-size: 24px; } .vibe-copy small { font-size: 12px; } }
+
+/* self-hosted reels */
+.reel-card { position: relative; background: #000; }
+.reel-muted {
+  position: absolute; top: 12px; right: 12px;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.5); color: #fff;
+}
+.reel-link {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); color: var(--ink);
+  font-size: 13px; font-weight: 700;
+  opacity: 0; transform: translateY(6px); transition: 0.2s ease;
+}
+.reel-card:hover .reel-link, .reel-link:focus-visible { opacity: 1; transform: none; }
+@media (hover: none) { .reel-link { opacity: 1; transform: none; } }

@@ -1,13 +1,37 @@
 {
   "_note": "Reels shown on the home page. Add a reel by pasting its code from the Instagram link (instagram.com/reel/<code>/). To make a reel autoplay muted, put an .mp4 in public/videos/ and set \"video\": \"/videos/<file>.mp4\" (and optionally \"poster\").",
   "reels": [
-    { "id": "DfFkBntTLbT" },
-    { "id": "Dd8akBszddX" },
-    { "id": "DdmYe_hTIhd" },
-    { "id": "DddSYdBsK1A" },
-    { "id": "Dda1POBzIZP" },
-    { "id": "DdYgopfTD03" },
-    { "id": "Dc8nlrizOJk" },
-    { "id": "Dc5vifjz0vH" }
+    {
+      "id": "DfFkBntTLbT",
+      "video": "/videos/reel-DfFkBntTLbT.mp4"
+    },
+    {
+      "id": "Dd8akBszddX",
+      "video": "/videos/reel-Dd8akBszddX.mp4"
+    },
+    {
+      "id": "DdmYe_hTIhd",
+      "video": "/videos/reel-DdmYe_hTIhd.mp4"
+    },
+    {
+      "id": "DddSYdBsK1A",
+      "video": "/videos/reel-DddSYdBsK1A.mp4"
+    },
+    {
+      "id": "Dda1POBzIZP",
+      "video": "/videos/reel-Dda1POBzIZP.mp4"
+    },
+    {
+      "id": "DdYgopfTD03",
+      "video": "/videos/reel-DdYgopfTD03.mp4"
+    },
+    {
+      "id": "Dc8nlrizOJk",
+      "video": "/videos/reel-Dc8nlrizOJk.mp4"
+    },
+    {
+      "id": "Dc5vifjz0vH",
+      "video": "/videos/reel-Dc5vifjz0vH.mp4"
+    }
   ]
 }
