@@ -237,30 +237,57 @@
       ]
     },
     {
-      "handle": "plain-photo-frame",
-      "sku": "PAY-FRM-13",
-      "title": "Plain Photo Frame",
-      "description": "Simple wooden photo frame with glass front and stand-up back. Choose white, black or silver.",
+      "handle": "white-plain-photo-frame",
+      "sku": "PAY-FRM-13-W",
+      "title": "White Plain Photo Frame",
+      "description": "Simple white photo frame with glass front and stand-up back.",
       "price": 299,
       "stock": 25,
       "type": "Photo Frames",
-      "sizes": [
-        "White",
-        "Black",
-        "Silver"
-      ],
       "categoryIds": [
         301,
         401
       ],
       "homepageSection": "photo-frames",
-      "src": [
-        55,
-        60,
-        59,
-        57,
-        58,
-        62
+      "images": [
+        "/images/products/new/plain-photo-frame-1.jpg",
+        "/images/products/new/plain-photo-frame-2.jpg",
+        "/images/products/new/plain-photo-frame-4.jpg",
+        "/images/products/new/plain-photo-frame-6.jpg"
+      ]
+    },
+    {
+      "handle": "silver-plain-photo-frame",
+      "sku": "PAY-FRM-13-S",
+      "title": "Silver Plain Photo Frame",
+      "description": "Simple silver photo frame with glass front and stand-up back.",
+      "price": 299,
+      "stock": 25,
+      "type": "Photo Frames",
+      "categoryIds": [
+        301,
+        401
+      ],
+      "homepageSection": "photo-frames",
+      "images": [
+        "/images/products/new/plain-photo-frame-3.jpg"
+      ]
+    },
+    {
+      "handle": "black-plain-photo-frame",
+      "sku": "PAY-FRM-13-B",
+      "title": "Black Plain Photo Frame",
+      "description": "Simple black photo frame with glass front and stand-up back.",
+      "price": 299,
+      "stock": 25,
+      "type": "Photo Frames",
+      "categoryIds": [
+        301,
+        401
+      ],
+      "homepageSection": "photo-frames",
+      "images": [
+        "/images/products/new/plain-photo-frame-5.jpg"
       ]
     },
     {
@@ -541,9 +568,9 @@
       "optionName": "Design"
     },
     {
-      "handle": "hand-drawn-portrait-sketch",
-      "sku": "PAY-ART-10",
-      "title": "Hand-drawn Portrait Sketch (Single Person)",
+      "handle": "charcoal-saree-portrait-sketch",
+      "sku": "PAY-ART-01",
+      "title": "Charcoal Saree Portrait Sketch",
       "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
       "price": 450,
       "stock": 20,
@@ -558,11 +585,166 @@
       ],
       "homepageSection": "portrait-sketches",
       "images": [
-        "/images/products/new/hand-drawn-portrait-sketch-1.jpg",
-        "/images/products/new/hand-drawn-portrait-sketch-2.jpg",
-        "/images/products/new/hand-drawn-portrait-sketch-3.jpg",
-        "/images/products/new/hand-drawn-portrait-sketch-4.jpg",
-        "/images/products/new/hand-drawn-portrait-sketch-5.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-1.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
+    },
+    {
+      "handle": "eye-portrait-pencil-sketch",
+      "sku": "PAY-ART-02",
+      "title": "Eye Portrait Pencil Sketch",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
+        "/images/products/new/hand-drawn-portrait-sketch-2.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
+    },
+    {
+      "handle": "krishna-pencil-sketch",
+      "sku": "PAY-ART-03",
+      "title": "Krishna Pencil Sketch",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
+        "/images/products/new/hand-drawn-portrait-sketch-3.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
+    },
+    {
+      "handle": "coloured-child-portrait",
+      "sku": "PAY-ART-04",
+      "title": "Coloured Child Portrait",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
+        "/images/products/new/hand-drawn-portrait-sketch-4.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
+    },
+    {
+      "handle": "coloured-girl-portrait-sketch",
+      "sku": "PAY-ART-05",
+      "title": "Coloured Girl Portrait Sketch",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
+        "/images/products/new/hand-drawn-portrait-sketch-5.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
+    },
+    {
+      "handle": "hanuman-ji-line-art-sketch",
+      "sku": "PAY-ART-06",
+      "title": "Hanuman Ji Line Art Sketch",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
         "/images/products/new/hand-drawn-portrait-sketch-6.jpg"
       ],
       "variants": [
