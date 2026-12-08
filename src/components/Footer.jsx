@@ -70,7 +70,7 @@ export default function Footer() {
             </Link>
             <p>
               Where Every Gift Tells a Story. Personalized gifts for your people — photo frames,
-              polaroids, gift hampers and trendy jewellery at ₹299, delivered free across India.
+              polaroids, gift hampers and trendy jewellery, delivered free across India.
             </p>
             <div className="footer-contact">
               <a href="tel:+917303757736"><Phone size={14} /> +91 73037 57736</a>

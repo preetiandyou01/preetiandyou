@@ -6,7 +6,7 @@ import { useSiteImages } from '../context/SiteImagesContext';
 
 const announcements = [
   '🚚 Free Delivery on Every Order',
-  '🎁 Gifts at Just ₹299',
+  '🎁 Pocket-friendly Gifts, Big Feels',
   '📸 Personalise with Your Photos — DM ‘GIFT’ on WhatsApp',
   '🔒 100% Secure Checkout',
   '💝 Frames • Hampers • Jewellery • Polaroids',
