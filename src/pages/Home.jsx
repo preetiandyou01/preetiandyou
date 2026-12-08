@@ -46,64 +46,69 @@ const whyItems = [
   { icon: MessageCircle, title: 'Real people on WhatsApp', text: `Questions before or after you order? Message us at ${SITE.phone}.` },
 ];
 
-function HeroCarousel({ slides }) {
+function Hero({ slides, picks }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const count = slides.length;
 
   useEffect(() => {
-    if (count < 2 || paused) return undefined;
+    if (count < 2) return undefined;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 6000);
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 5000);
     return () => window.clearInterval(timer);
-  }, [count, paused]);
-
-  if (!count) return null;
-  const current = Math.min(active, count - 1);
-
-  if (count === 1) {
-    return (
-      <section className="hero">
-        <Link to="/shop" aria-label="Shop all gifts">
-          <img className="hero-banner-img" src={slides[0]} alt={HERO_ALT} fetchPriority="high" />
-        </Link>
-      </section>
-    );
-  }
-
-  const go = (step) => setActive((index) => (Math.min(index, count - 1) + step + count) % count);
+  }, [count]);
 
   return (
-    <section
-      className="hero hero-carousel"
-      aria-roledescription="carousel"
-      aria-label="Homepage highlights"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      {slides.map((src, index) => (
-        <div
-          key={index}
-          className={`hero-slide ${index === current ? 'active' : ''}`}
-          style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
-          role="img"
-          aria-label={`Banner ${index + 1} of ${count}: ${HERO_ALT}`}
-          aria-hidden={index !== current}
-        />
-      ))}
-      <button type="button" className="hero-arrow prev" onClick={() => go(-1)} aria-label="Previous banner">‹</button>
-      <button type="button" className="hero-arrow next" onClick={() => go(1)} aria-label="Next banner">›</button>
-      <div className="hero-dots">
-        {slides.map((src, index) => (
-          <button
-            key={index}
-            type="button"
-            className={`hero-dot ${index === current ? 'active' : ''}`}
-            onClick={() => setActive(index)}
-            aria-label={`Show banner ${index + 1}`}
-            aria-current={index === current ? 'true' : undefined}
-          />
-        ))}
+    <section className="hero2">
+      <span className="hero2-blob hero2-blob-1" aria-hidden="true" />
+      <span className="hero2-blob hero2-blob-2" aria-hidden="true" />
+      <div className="container hero2-inner">
+        <div className="hero2-copy">
+          <span className="hero2-pill"><Sparkle size={12} color="#FA5B56" /> New gifts every week</span>
+          <span className="script-kicker">{SITE.tagline}</span>
+          <h1>
+            Gifts that say <span className="hero2-hl">“I love you”</span> — all at <span className="price-pop">₹299</span>
+          </h1>
+          <p>Personalised photo frames, polaroids, jewellery and gift hampers for birthdays, anniversaries and Rakhi. Free delivery on every order across India.</p>
+          <div className="hero2-cta">
+            <Link className="btn btn-primary btn-lg" to="/shop">Shop All Gifts <ArrowRight size={16} /></Link>
+            <a className="btn btn-outline btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Customise on WhatsApp</a>
+          </div>
+          <ul className="hero2-trust">
+            <li><Truck size={16} /> Free delivery</li>
+            <li><Camera size={16} /> Your photos</li>
+            <li><ShieldCheck size={16} /> Secure checkout</li>
+          </ul>
+        </div>
+
+        <div className="hero2-visual">
+          <Confetti />
+          <div className="hero2-frame">
+            {count > 0 ? slides.map((src, index) => (
+              <img
+                key={src}
+                src={src}
+                alt={index === 0 ? HERO_ALT : ''}
+                className={index === active % count ? 'is-active' : ''}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                width="1376"
+                height="768"
+              />
+            )) : <div className="hero2-empty"><GiftBox size={140} /></div>}
+          </div>
+          {picks.length > 0 && (
+            <div className="hero2-chips">
+            {picks.map((p, index) => (
+              <Link key={p.id} to={`/products/${p.handle}`} className={`hero2-chip hero2-chip-${index + 1}`}>
+                <img src={p.images?.[0]} alt="" loading="lazy" />
+                <span>
+                  <b>{p.title}</b>
+                  <small>₹{Math.round(p.price)} · Free delivery</small>
+                </span>
+              </Link>
+            ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -157,6 +162,8 @@ export default function Home() {
     });
   }, [shelves]);
 
+  const heroPicks = [shelves.jewellery[0], shelves.frames.find((p) => p.images?.[0] && p.available !== false && p.price <= 299)].filter((p) => p?.images?.[0]);
+
   const schema = [faqSchema(STORE_FAQS.slice(0, 6)), shelves.all.length ? itemListSchema(shelves.all, 'Bestselling gifts') : null];
 
   return (
@@ -167,21 +174,7 @@ export default function Home() {
         schema={schema}
       />
 
-      <section className="hero-wrap">
-        <HeroCarousel slides={heroSlides} />
-        <div className="container hero-card-wrap">
-          <div className="hero-card">
-            <Confetti />
-            <span className="script-kicker">{SITE.tagline}</span>
-            <h1>Personalised Gifts, Photo Frames &amp; Jewellery at <span className="price-pop">₹299</span></h1>
-            <p>Thoughtful gifts for birthdays, anniversaries, Rakhi and just-because moments. Free delivery on every order across India.</p>
-            <div className="hero-card-cta">
-              <Link className="btn btn-primary btn-lg" to="/shop">Shop All Gifts <ArrowRight size={16} /></Link>
-              <a className="btn btn-outline btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Customise</a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero slides={heroSlides} picks={heroPicks} />
 
       {/* Category bubbles */}
       <section className="section-sm home-cats" aria-labelledby="home-cats-title">
