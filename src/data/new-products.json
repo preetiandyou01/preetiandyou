@@ -1,117 +1,581 @@
 {
   "categories": [
-    { "id": 101, "slug": "gifts-for-her" },
-    { "id": 103, "slug": "gifts-for-couples" },
-    { "id": 104, "slug": "friendship-gifts" },
-    { "id": 201, "slug": "birthday-gifts" },
-    { "id": 202, "slug": "anniversary-gifts" },
-    { "id": 203, "slug": "festive-gifts" },
-    { "id": 301, "slug": "photo-frames" },
-    { "id": 302, "slug": "personalised-gifts" },
-    { "id": 303, "slug": "gift-hampers" },
-    { "id": 304, "slug": "jewellery-accessories" },
-    { "id": 305, "slug": "cards-keepsakes" },
-    { "id": 401, "slug": "under-299-gifts" }
+    {
+      "id": 101,
+      "slug": "gifts-for-her"
+    },
+    {
+      "id": 103,
+      "slug": "gifts-for-couples"
+    },
+    {
+      "id": 104,
+      "slug": "friendship-gifts"
+    },
+    {
+      "id": 201,
+      "slug": "birthday-gifts"
+    },
+    {
+      "id": 202,
+      "slug": "anniversary-gifts"
+    },
+    {
+      "id": 203,
+      "slug": "festive-gifts"
+    },
+    {
+      "id": 301,
+      "slug": "photo-frames"
+    },
+    {
+      "id": 302,
+      "slug": "personalised-gifts"
+    },
+    {
+      "id": 303,
+      "slug": "gift-hampers"
+    },
+    {
+      "id": 304,
+      "slug": "jewellery-accessories"
+    },
+    {
+      "id": 305,
+      "slug": "cards-keepsakes"
+    },
+    {
+      "id": 401,
+      "slug": "under-299-gifts"
+    },
+    {
+      "id": 307,
+      "name": "Portrait Sketches",
+      "slug": "portrait-sketches",
+      "parentId": 3
+    },
+    {
+      "id": 306,
+      "name": "Crochet & Handmade",
+      "slug": "crochet-gifts",
+      "parentId": 3
+    }
   ],
   "products": [
     {
-      "handle": "gold-heart-pendant-necklace", "sku": "PAY-JWL-11", "title": "Gold Heart Pendant Necklace",
+      "handle": "gold-heart-pendant-necklace",
+      "sku": "PAY-JWL-11",
+      "title": "Gold Heart Pendant Necklace",
       "description": "Dainty gold-tone chain with a puffed heart pendant. Comes on a Preeti & You gift card, ready to gift.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [72, 1, 3]
+      "src": [
+        72,
+        1,
+        3
+      ]
     },
     {
-      "handle": "emerald-green-stone-pendant", "sku": "PAY-JWL-12", "title": "Emerald Green Stone Pendant",
+      "handle": "emerald-green-stone-pendant",
+      "sku": "PAY-JWL-12",
+      "title": "Emerald Green Stone Pendant",
       "description": "Gold-tone chain with a round emerald-green stone pendant. Comes on a Preeti & You gift card.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [70]
+      "src": [
+        70
+      ]
     },
     {
-      "handle": "flower-charm-pendant-necklace", "sku": "PAY-JWL-13", "title": "Flower Charm Pendant Necklace",
+      "handle": "flower-charm-pendant-necklace",
+      "sku": "PAY-JWL-13",
+      "title": "Flower Charm Pendant Necklace",
       "description": "Gold-tone chain with a flower charm pendant. Comes on a Preeti & You gift card.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [71, 73]
+      "src": [
+        71,
+        73
+      ]
     },
     {
-      "handle": "bow-necklace-earrings-set", "sku": "PAY-JWL-14", "title": "Bow Necklace & Earrings Set",
+      "handle": "bow-necklace-earrings-set",
+      "sku": "PAY-JWL-14",
+      "title": "Bow Necklace & Earrings Set",
       "description": "White enamel bow pendant necklace with matching bow earrings. Comes on a Preeti & You gift card.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        104,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [69]
+      "src": [
+        69
+      ]
     },
     {
-      "handle": "multicolour-crystal-vine-bracelet", "sku": "PAY-JWL-15", "title": "Multicolour Crystal Vine Bracelet",
+      "handle": "multicolour-crystal-vine-bracelet",
+      "sku": "PAY-JWL-15",
+      "title": "Multicolour Crystal Vine Bracelet",
       "description": "Gold-tone vine bracelet set with green, pink and red crystals. Comes on a Preeti & You gift card.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        104,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [75, 74, 76, 77]
+      "src": [
+        75,
+        74,
+        76,
+        77
+      ]
     },
     {
-      "handle": "star-charm-bracelet", "sku": "PAY-JWL-16", "title": "Star Charm Bracelet",
+      "handle": "star-charm-bracelet",
+      "sku": "PAY-JWL-16",
+      "title": "Star Charm Bracelet",
       "description": "Delicate gold-tone bracelet with black star charms. Comes on a Preeti & You gift card.",
-      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Jewellery",
+      "categoryIds": [
+        304,
+        101,
+        201,
+        104,
+        401
+      ],
       "homepageSection": "jewellery-accessories",
-      "src": [78]
+      "src": [
+        78
+      ]
     },
     {
-      "handle": "custom-collage-photo-frame", "sku": "PAY-FRM-11", "title": "Custom Collage Photo Frame",
+      "handle": "custom-collage-photo-frame",
+      "sku": "PAY-FRM-11",
+      "title": "Custom Collage Photo Frame",
       "description": "Your photos designed into a personalised collage. Wooden frame, real glass, HD print and premium gift packaging.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
-      "price": 299, "stock": 25, "type": "Photo Frames", "sizes": ["Square 5x5", "A5", "A4"],
-      "categoryIds": [301, 302, 201, 202, 101, 104, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Photo Frames",
+      "sizes": [
+        "Square 5x5",
+        "A5",
+        "A4"
+      ],
+      "categoryIds": [
+        301,
+        302,
+        201,
+        202,
+        101,
+        104,
+        401
+      ],
       "homepageSection": "photo-frames,personalised-gifts",
-      "src": [61, 63, 65]
+      "src": [
+        61,
+        63,
+        65
+      ]
     },
     {
-      "handle": "wall-mount-photo-frame-set-5", "sku": "PAY-FRM-12", "title": "Wall Mount Photo Frame Set (5 pcs)",
+      "handle": "wall-mount-photo-frame-set-5",
+      "sku": "PAY-FRM-12",
+      "title": "Wall Mount Photo Frame Set (5 pcs)",
       "description": "Set of 5 black wall-mount frames with your photos. Premium quality frames, crystal-clear display, easy wall mount.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
-      "price": 299, "stock": 25, "type": "Photo Frames",
-      "categoryIds": [301, 302, 202, 103, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Photo Frames",
+      "categoryIds": [
+        301,
+        302,
+        202,
+        103,
+        401
+      ],
       "homepageSection": "photo-frames,personalised-gifts",
-      "src": [5, 4, 2]
+      "src": [
+        5,
+        4,
+        2
+      ]
     },
     {
-      "handle": "plain-photo-frame", "sku": "PAY-FRM-13", "title": "Plain Photo Frame",
+      "handle": "plain-photo-frame",
+      "sku": "PAY-FRM-13",
+      "title": "Plain Photo Frame",
       "description": "Simple wooden photo frame with glass front and stand-up back. Choose white, black or silver.",
-      "price": 299, "stock": 25, "type": "Photo Frames", "sizes": ["White", "Black", "Silver"],
-      "categoryIds": [301, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Photo Frames",
+      "sizes": [
+        "White",
+        "Black",
+        "Silver"
+      ],
+      "categoryIds": [
+        301,
+        401
+      ],
       "homepageSection": "photo-frames",
-      "src": [55, 60, 59, 57, 58, 62]
+      "src": [
+        55,
+        60,
+        59,
+        57,
+        58,
+        62
+      ]
     },
     {
-      "handle": "custom-polaroid-prints", "sku": "PAY-PLR-01", "title": "Custom Polaroid Prints",
+      "handle": "custom-polaroid-prints",
+      "sku": "PAY-PLR-01",
+      "title": "Custom Polaroid Prints",
       "description": "Your photos printed as polaroids on 300 GSM art paper.\n\nMini: 2 x 3 in, 35 pictures. Medium: 2 x 3.5 in. Big: 3 x 3.5 in, 20 pictures.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
-      "price": 299, "stock": 25, "type": "Polaroids",
-      "sizes": ["Mini 2x3 (35 pcs)", "Medium 2x3.5", "Big 3x3.5 (20 pcs)"],
-      "categoryIds": [302, 305, 104, 201, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Polaroids",
+      "sizes": [
+        "Mini 2x3 (35 pcs)",
+        "Medium 2x3.5",
+        "Big 3x3.5 (20 pcs)"
+      ],
+      "categoryIds": [
+        302,
+        305,
+        104,
+        201,
+        401
+      ],
       "homepageSection": "personalised-gifts",
-      "src": [42]
+      "src": [
+        42
+      ]
     },
     {
-      "handle": "teddy-accessories-gift-hamper", "sku": "PAY-HMP-11", "title": "Teddy & Accessories Gift Hamper",
+      "handle": "teddy-accessories-gift-hamper",
+      "sku": "PAY-HMP-11",
+      "title": "Teddy & Accessories Gift Hamper",
       "description": "Gift box with a teddy bear, chocolates, earrings, bracelet, scrunchies, hair clips and flowers.",
-      "price": 299, "stock": 25, "type": "Gift Hampers",
-      "categoryIds": [303, 101, 201, 104, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Gift Hampers",
+      "categoryIds": [
+        303,
+        101,
+        201,
+        104,
+        401
+      ],
       "homepageSection": "gift-hampers",
-      "src": [43]
+      "src": [
+        43
+      ]
     },
     {
-      "handle": "raksha-bandhan-gift-hamper", "sku": "PAY-HMP-12", "title": "Raksha Bandhan Gift Hamper",
+      "handle": "raksha-bandhan-gift-hamper",
+      "sku": "PAY-HMP-12",
+      "title": "Raksha Bandhan Gift Hamper",
       "description": "Raksha Bandhan hamper with a greeting card, rakhi, chocolates, earrings and flowers.",
-      "price": 299, "stock": 25, "type": "Gift Hampers",
-      "categoryIds": [303, 203, 401],
+      "price": 299,
+      "stock": 25,
+      "type": "Gift Hampers",
+      "categoryIds": [
+        303,
+        203,
+        401
+      ],
       "homepageSection": "gift-hampers",
-      "src": [47]
+      "src": [
+        47
+      ]
     },
     {
-      "handle": "gift-wrapping", "sku": "PAY-ADD-01", "title": "Gift Wrapping",
+      "handle": "gift-wrapping",
+      "sku": "PAY-ADD-01",
+      "title": "Gift Wrapping",
       "description": "Have your gift wrapped in printed paper with a ribbon bow.",
-      "price": 299, "stock": 100, "type": "Add-ons",
-      "categoryIds": [305, 401],
+      "price": 299,
+      "stock": 100,
+      "type": "Add-ons",
+      "categoryIds": [
+        305,
+        401
+      ],
       "homepageSection": "",
-      "src": [8]
+      "src": [
+        8
+      ]
+    },
+    {
+      "handle": "crochet-red-rose-bouquet",
+      "sku": "PAY-CRO-01",
+      "title": "Crochet Red Rose Bouquet (3 Roses)",
+      "description": "Three handmade crochet red roses wrapped in a bouquet with a satin ribbon. They never wilt, so your love stays in full bloom forever. Perfect for anniversaries, Valentine’s Day or a sweet surprise.",
+      "price": 380,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        103,
+        202
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-red-rose-bouquet-1.jpg",
+        "/images/products/new/crochet-red-rose-bouquet-2.jpg",
+        "/images/products/new/crochet-red-rose-bouquet-3.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-mixed-rose-bouquet",
+      "sku": "PAY-CRO-02",
+      "title": "Crochet Mixed Rose Bouquet",
+      "description": "A big handmade crochet bouquet of red, pink, white and purple roses with baby’s breath, wrapped in soft pink. A forever bouquet for birthdays, anniversaries and big moments.",
+      "price": 999,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        202,
+        201
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-mixed-rose-bouquet-1.jpg",
+        "/images/products/new/crochet-mixed-rose-bouquet-2.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-sunflower-muffler",
+      "sku": "PAY-CRO-03",
+      "title": "Crochet Sunflower Muffler",
+      "description": "Cosy hand-knitted olive green muffler with a crochet sunflower patch. Warm, soft and made by hand, ready to gift this winter.",
+      "price": 1000,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        104
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-sunflower-muffler-1.jpg",
+        "/images/products/new/crochet-sunflower-muffler-2.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-bow-muffler",
+      "sku": "PAY-CRO-04",
+      "title": "Crochet Bow Muffler",
+      "description": "Soft cream hand-knitted muffler with maroon crochet bows and tassel ends. The cutest winter gift for her.",
+      "price": 1000,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        104
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-bow-muffler-1.jpg",
+        "/images/products/new/crochet-bow-muffler-2.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-sunflower-tote-bag",
+      "sku": "PAY-CRO-05",
+      "title": "Crochet Sunflower Tote Bag",
+      "description": "Handmade cream crochet tote bag with a bright sunflower patch. Roomy enough for everyday essentials and made to stand out.",
+      "price": 989,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        104,
+        201
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-sunflower-tote-bag-1.jpg",
+        "/images/products/new/crochet-sunflower-tote-bag-2.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-strawberry-keychain",
+      "sku": "PAY-CRO-06",
+      "title": "Crochet Strawberry Keychain",
+      "description": "A tiny handmade crochet strawberry with a white flower on a keyring. Cute on keys, bags and pouches, and a sweet little gift for your bestie.",
+      "price": 80,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        104,
+        401
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-strawberry-keychain-1.jpg",
+        "/images/products/new/crochet-strawberry-keychain-2.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-sunflower-keychain",
+      "sku": "PAY-CRO-07",
+      "title": "Crochet Sunflower Keychain",
+      "description": "Handmade crochet sunflower with leaves on a loop, for keys or bags. Choose small or big.",
+      "price": 80,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        104,
+        401
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-sunflower-keychain-1.jpg",
+        "/images/products/new/crochet-sunflower-keychain-2.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Small",
+          "price": 80
+        },
+        {
+          "name": "Big",
+          "price": 359
+        }
+      ],
+      "optionName": "Size"
+    },
+    {
+      "handle": "crochet-sunflower-hair-ties",
+      "sku": "PAY-CRO-08",
+      "title": "Crochet Sunflower Hair Ties",
+      "description": "A pair of handmade crochet sunflower hair ties. A cheerful pop of yellow for buns, ponytails and braids.",
+      "price": 130,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        104,
+        401
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-sunflower-hair-ties-1.jpg"
+      ]
+    },
+    {
+      "handle": "crochet-flower-hair-clip",
+      "sku": "PAY-CRO-09",
+      "title": "Crochet Flower Hair Clip",
+      "description": "Handmade crochet hair clip in sunflower or daisy, with green leaves. Light, pretty and perfect for everyday looks.",
+      "price": 60,
+      "stock": 20,
+      "type": "Crochet",
+      "categoryIds": [
+        306,
+        101,
+        104,
+        401
+      ],
+      "homepageSection": "crochet-gifts",
+      "images": [
+        "/images/products/new/crochet-flower-hair-clip-1.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Sunflower",
+          "price": 60
+        },
+        {
+          "name": "Daisy",
+          "price": 60
+        }
+      ],
+      "optionName": "Design"
+    },
+    {
+      "handle": "hand-drawn-portrait-sketch",
+      "sku": "PAY-ART-10",
+      "title": "Hand-drawn Portrait Sketch (Single Person)",
+      "description": "A hand-drawn portrait of one person, made from your photo by our artist. Choose a black and white pencil/charcoal sketch or a coloured portrait. After you order, send the photo on WhatsApp and we share the progress before delivery. A one-of-a-kind gift for birthdays, anniversaries and parents.",
+      "price": 450,
+      "stock": 20,
+      "type": "Portrait Sketch",
+      "categoryIds": [
+        307,
+        302,
+        101,
+        102,
+        201,
+        202
+      ],
+      "homepageSection": "portrait-sketches",
+      "images": [
+        "/images/products/new/hand-drawn-portrait-sketch-1.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-2.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-3.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-4.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-5.jpg",
+        "/images/products/new/hand-drawn-portrait-sketch-6.jpg"
+      ],
+      "variants": [
+        {
+          "name": "Black & White",
+          "price": 450
+        },
+        {
+          "name": "Coloured",
+          "price": 699
+        }
+      ],
+      "optionName": "Style"
     }
   ]
 }

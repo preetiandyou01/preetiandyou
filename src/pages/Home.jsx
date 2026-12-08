@@ -20,6 +20,8 @@ const categoryTiles = [
   { name: 'Jewellery', link: '/shop?category=jewellery-accessories', match: ['jewellery'] },
   { name: 'Photo Frames', link: '/shop?category=photo-frames', match: ['wall mount', 'plain photo frame', 'frame'] },
   { name: 'Polaroids', link: '/shop?category=personalised-gifts', match: ['polaroid'] },
+  { name: 'Crochet', link: '/shop?category=crochet-gifts', match: ['rose bouquet', 'crochet'] },
+  { name: 'Sketches', link: '/shop?category=portrait-sketches', match: ['portrait sketch', 'sketch'] },
   { name: 'Gift Hampers', link: '/shop?category=gift-hampers', match: ['hamper'] },
   { name: 'Gifts for Her', link: '/shop?category=gifts-for-her', match: ['bracelet', 'necklace'] },
   { name: 'Budget Picks', link: '/shop?sort=price_low', match: ['set', 'pendant'] },
@@ -160,6 +162,8 @@ export default function Home() {
       jewellery: by('jewellery', 'necklace', 'bracelet', 'pendant', 'earring'),
       frames: by('frame', 'polaroid'),
       hampers: by('hamper'),
+      crochet: by('crochet'),
+      sketches: by('sketch', 'portrait'),
     };
   }, [products]);
 
@@ -336,6 +340,24 @@ export default function Home() {
           <div className="container">
             <FancyHead kicker="ready to gift" title="Gift Hampers" description="Ready-to-gift boxes for every celebration" action="/shop?category=gift-hampers" />
             <ProductRow products={shelves.hampers} />
+          </div>
+        </section>
+      )}
+
+      {shelves.crochet.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <FancyHead kicker="handmade with love" title="Crochet Corner 🧶" description="Forever flowers, mufflers, bags and cute keychains, made by hand" action="/shop?category=crochet-gifts" />
+            <ProductRow products={shelves.crochet} />
+          </div>
+        </section>
+      )}
+
+      {shelves.sketches.length > 0 && (
+        <section className="section section-tint">
+          <div className="container">
+            <FancyHead kicker="art from your photo" title="Hand-drawn Portraits ✏️" description="Send one photo, get a sketch they will keep forever" action="/shop?category=portrait-sketches" />
+            <ProductRow products={shelves.sketches} />
           </div>
         </section>
       )}
