@@ -5,11 +5,11 @@ import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 
 const announcements = [
-  'Free Delivery on All Orders.',
-  '2 Design Options on Personalised Gifts.',
-  'DM ‘GIFT’ on WhatsApp +91 73037 57736.',
-  'Thoughtful Gifts Under ₹299 Available.',
-  'Frames • Gift Hampers • Jewellery • Keepsakes.',
+  '🚚 Free Delivery on Every Order',
+  '🎁 Gifts at Just ₹299',
+  '📸 Personalise with Your Photos — DM ‘GIFT’ on WhatsApp',
+  '🔒 100% Secure Checkout',
+  '💝 Frames • Hampers • Jewellery • Polaroids',
 ];
 
 function buildTree(categories) {
@@ -88,8 +88,8 @@ export default function Header() {
             </button>
 
             <div className="header-brand-wrap">
-              <Link to="/" className="brand" aria-label="Preetiandyou home">
-                {logo ? <img src={logo} alt="Preetiandyou" /> : <span className="brand-fallback">Preetiandyou</span>}
+              <Link to="/" className="brand" aria-label="Preeti & You home">
+                {logo ? <img src={logo} alt="Preeti & You" width="132" height="82" /> : <span className="brand-fallback">Preeti &amp; You</span>}
               </Link>
               {!isShopify && products.length > 0 && (
                 <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
@@ -102,7 +102,7 @@ export default function Header() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setFocused(true)}
-                placeholder='Search "Photo Frames"'
+                placeholder='Search "pendant", "photo frame", "hamper"'
                 aria-label="Search gifts"
               />
               <button type="submit" className="search-submit" aria-label="Search">
@@ -185,9 +185,10 @@ export default function Header() {
                 </div>
               );
             })}
+            <NavLink to="/shop?category=jewellery-accessories" className="nav-link">Jewellery</NavLink>
+            <NavLink to="/shop?category=photo-frames" className="nav-link">Photo Frames</NavLink>
             <NavLink to="/shop?category=gift-hampers" className="nav-link">Gift Hampers</NavLink>
-            <NavLink to="/shop?category=under-299-gifts" className="nav-link">Under ₹299</NavLink>
-            <NavLink to="/shop?sort=discount" className="nav-link">Best Deals</NavLink>
+            <NavLink to="/shop?category=under-299-gifts" className="nav-link nav-hot">Under ₹299</NavLink>
             <NavLink to="/shop" className="nav-link" end>Shop All</NavLink>
           </nav>
         </div>
@@ -198,9 +199,9 @@ export default function Header() {
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-head">
               {logo ? (
-                <img src={logo} alt="Preetiandyou" className="brand-fallback" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+                <img src={logo} alt="Preeti & You" style={{ height: 44, width: 'auto', objectFit: 'contain' }} />
               ) : (
-                <b className="brand-fallback">Preetiandyou</b>
+                <b className="brand-fallback">Preeti &amp; You</b>
               )}
               <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
             </div>

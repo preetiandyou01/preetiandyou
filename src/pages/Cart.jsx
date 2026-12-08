@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag, Lock, Tag, ArrowRight, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs, EmptyState } from '../components/Common';
+import { Seo } from '../lib/seo';
 
 export default function Cart() {
   const { cart, updateQuantity, removeLine, applyCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast } = useStore();
@@ -22,6 +23,7 @@ export default function Cart() {
 
   return (
     <div className="container">
+      <Seo title="Shopping Bag" noindex />
       <Breadcrumbs items={[{ label: 'Shopping Bag' }]} />
       <div className="page-head">
         <h1>Your Shopping Bag <span className="text-muted" style={{ fontSize: 16, fontWeight: 500 }}>({cart.totalQuantity} items)</span></h1>

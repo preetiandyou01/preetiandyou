@@ -66,11 +66,11 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Link to="/" className="footer-logo" aria-label="Preeti & You home">
-              Preeti &amp; You
+              <img src="/images/brand/logo.png" alt="Preeti & You" width="116" height="72" loading="lazy" />
             </Link>
             <p>
               Where Every Gift Tells a Story. Personalized gifts for your people — photo frames,
-              curated gift hampers, trendy jewellery &amp; keepsakes with 2 design options.
+              polaroids, gift hampers and trendy jewellery at ₹299, delivered free across India.
             </p>
             <div className="footer-contact">
               <a href="tel:+917303757736"><Phone size={14} /> +91 73037 57736</a>

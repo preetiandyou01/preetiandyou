@@ -1,46 +1,50 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Gift, Heart, Sparkles, Frame, Gem, Mail,
-  MessageCircle, PackageCheck, ShieldCheck, Truck, Tag, ArrowRight,
+  Gift, Heart, Sparkles, Camera, ShieldCheck, Truck, MessageCircle, ArrowRight, BadgeIndianRupee, ChevronDown,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import { SectionHead } from '../components/Common';
+import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 
-const giftCategories = [
-  { name: 'Photo Frames', label: 'Framed memories · 2 design options', icon: Frame, link: '/shop?category=photo-frames' },
-  { name: 'Personalised Gifts', label: 'Made uniquely for your people', icon: Sparkles, link: '/shop?category=personalised-gifts' },
-  { name: 'Gift Hampers', label: 'Thoughtfully curated boxes', icon: Gift, link: '/shop?category=gift-hampers' },
-  { name: 'Jewellery & Accessories', label: 'Trendy everyday & festive pieces', icon: Gem, link: '/shop?category=jewellery-accessories' },
-  { name: 'Cards & Keepsakes', label: 'Heartfelt notes & tokens', icon: Mail, link: '/shop?category=cards-keepsakes' },
-  { name: 'Gifts for Her', label: 'Special picks she’ll adore', icon: Heart, link: '/shop?category=gifts-for-her' },
-  { name: 'Gifts for Him', label: 'Meaningful finds for him', icon: PackageCheck, link: '/shop?category=gifts-for-him' },
-  { name: 'Under ₹299 Gifts', label: 'Cute & affordable surprises', icon: Tag, link: '/shop?category=under-299-gifts' },
+const HERO_SLOTS = ['home.hero', 'home.hero2', 'home.hero3'];
+const HERO_ALT = 'Preeti & You personalised gifts: photo frames, jewellery and gift hampers';
+
+// Each tile borrows a real product photo from its category, so the row is never empty.
+const categoryTiles = [
+  { name: 'Jewellery', link: '/shop?category=jewellery-accessories', match: ['jewellery'] },
+  { name: 'Photo Frames', link: '/shop?category=photo-frames', match: ['photo frames', 'frame'] },
+  { name: 'Polaroids', link: '/shop?category=personalised-gifts', match: ['polaroid'] },
+  { name: 'Gift Hampers', link: '/shop?category=gift-hampers', match: ['hamper'] },
+  { name: 'Gifts for Her', link: '/shop?category=gifts-for-her', match: ['bracelet', 'necklace'] },
+  { name: 'Under ₹299', link: '/shop?category=under-299-gifts', match: ['set', 'pendant'] },
+];
+
+const usps = [
+  { icon: Truck, title: 'Free Delivery', text: 'On every order, all over India' },
+  { icon: BadgeIndianRupee, title: 'Gifts at ₹299', text: 'Prices include all taxes' },
+  { icon: Camera, title: 'Your Photos, Your Story', text: 'Personalised frames & polaroids' },
+  { icon: ShieldCheck, title: 'Secure Checkout', text: 'Payments protected by Shopify' },
 ];
 
 const occasions = [
-  { name: 'Birthday Gifts', desc: 'Make their special day brighter', link: '/shop?category=birthday-gifts' },
-  { name: 'Anniversary Gifts', desc: 'Celebrate milestones together', link: '/shop?category=anniversary-gifts' },
-  { name: 'Gifts for Couples', desc: 'Matching keepsakes & hampers', link: '/shop?category=gifts-for-couples' },
-  { name: 'Friendship Gifts', desc: 'For your forever people', link: '/shop?category=friendship-gifts' },
-  { name: 'Festive Gifts', desc: 'Rakhi, Diwali & celebrations', link: '/shop?category=festive-gifts' },
-  { name: 'Thank You Gifts', desc: 'Show appreciation meaningfully', link: '/shop?category=thank-you-gifts' },
-  { name: 'Surprise Gifts', desc: 'Just because moments matter', link: '/shop?category=surprise-gifts' },
+  { name: 'Birthday', desc: 'Make their day brighter', link: '/shop?category=birthday-gifts', emoji: '🎂' },
+  { name: 'Anniversary', desc: 'Celebrate your story', link: '/shop?category=anniversary-gifts', emoji: '💞' },
+  { name: 'Couples', desc: 'Matching keepsakes', link: '/shop?category=gifts-for-couples', emoji: '👩‍❤️‍👨' },
+  { name: 'Friendship', desc: 'For your forever people', link: '/shop?category=friendship-gifts', emoji: '🤝' },
+  { name: 'Rakhi & Festive', desc: 'Hampers for celebrations', link: '/shop?category=festive-gifts', emoji: '🪔' },
+  { name: 'Just Because', desc: 'Little surprises', link: '/shop?category=under-299-gifts', emoji: '🎁' },
 ];
 
 const whyItems = [
-  { icon: Heart, title: 'Made With Love', text: 'Every gift is selected with care.' },
-  { icon: Sparkles, title: 'Personalized Touch', text: 'Make your gifts unique and memorable.' },
-  { icon: Gift, title: 'Beautiful Packaging', text: 'Premium presentation for every special moment.' },
-  { icon: ShieldCheck, title: 'Affordable Luxury', text: 'Beautiful gifting without overspending.' },
-  { icon: Truck, title: 'Perfect For Every Occasion', text: 'Birthdays, anniversaries, festivals and surprises.' },
+  { icon: Heart, title: 'Made with love', text: 'Every gift is checked and packed with care before it ships.' },
+  { icon: Sparkles, title: 'Personal touch', text: 'Add your photos, names or a note. You get 2 design options to choose from.' },
+  { icon: Gift, title: 'Ready to gift', text: 'Neatly packed so it is ready to hand over the moment it arrives.' },
+  { icon: MessageCircle, title: 'Real people on WhatsApp', text: `Questions before or after you order? Message us at ${SITE.phone}.` },
 ];
-
-const HERO_SLOTS = ['home.hero', 'home.hero2', 'home.hero3'];
-const HERO_ALT = 'Preeti & You personalized gifts, photo frames, jewellery and gift hampers';
 
 function HeroCarousel({ slides }) {
   const [active, setActive] = useState(0);
@@ -49,20 +53,20 @@ function HeroCarousel({ slides }) {
 
   useEffect(() => {
     if (count < 2 || paused) return undefined;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduceMotion) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
     const timer = window.setInterval(() => setActive((index) => (index + 1) % count), 6000);
     return () => window.clearInterval(timer);
   }, [count, paused]);
 
   if (!count) return null;
-
   const current = Math.min(active, count - 1);
 
   if (count === 1) {
     return (
       <section className="hero">
-        <img className="hero-banner-img" src={slides[0]} alt={HERO_ALT} />
+        <Link to="/shop" aria-label="Shop all gifts">
+          <img className="hero-banner-img" src={slides[0]} alt={HERO_ALT} fetchPriority="high" />
+        </Link>
       </section>
     );
   }
@@ -76,8 +80,6 @@ function HeroCarousel({ slides }) {
       aria-label="Homepage highlights"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
       {slides.map((src, index) => (
         <div
@@ -107,178 +109,239 @@ function HeroCarousel({ slides }) {
   );
 }
 
-function matchesTag(product, needle) {
-  const haystack = `${product.homepageSection || ''} ${product.productType || ''} ${(product.tags || []).join(' ')}`.toLowerCase();
-  return haystack.includes(needle.toLowerCase());
-}
+const textOf = (p) => `${p.productType || ''} ${p.title || ''} ${(p.tags || []).join(' ')} ${p.homepageSection || ''}`.toLowerCase();
+const isAddOn = (p) => /add-on|gift wrapping/.test(textOf(p));
 
 export default function Home() {
   const { products, loading } = useStore();
   const { images } = useSiteImages();
   const heroSlides = HERO_SLOTS.map((key) => images[key]).filter(Boolean);
-  const [tab, setTab] = useState('all');
-  const [visible, setVisible] = useState(12);
 
-  const grouped = useMemo(() => ({
-    all: products,
-    frames: products.filter((p) => matchesTag(p, 'photo-frames') || matchesTag(p, 'frame')),
-    hampers: products.filter((p) => matchesTag(p, 'gift-hampers') || matchesTag(p, 'hamper')),
-    under299: products.filter((p) => p.price > 0 && p.price <= 299),
-  }), [products]);
+  const shelves = useMemo(() => {
+    const sellable = products.filter((p) => !isAddOn(p));
+    const sorted = [...sellable].sort((a, b) => Number(b.available !== false) - Number(a.available !== false));
+    const by = (...words) => sorted.filter((p) => words.some((w) => textOf(p).includes(w)));
+    return {
+      all: sorted,
+      jewellery: by('jewellery', 'necklace', 'bracelet', 'pendant', 'earring'),
+      frames: by('frame', 'polaroid'),
+      hampers: by('hamper'),
+    };
+  }, [products]);
 
-  const tabProducts = (grouped[tab]?.length ? grouped[tab] : products).slice(0, 12);
+  const tiles = useMemo(() => {
+    const used = new Set();
+    return categoryTiles.map((tile) => {
+      const pick = shelves.all.find((p) => p.images?.[0] && !used.has(p.id) && tile.match.some((w) => textOf(p).includes(w)))
+        || shelves.all.find((p) => p.images?.[0] && !used.has(p.id));
+      if (pick) used.add(pick.id);
+      return { ...tile, image: pick?.images?.[0] };
+    });
+  }, [shelves]);
+
+  const schema = [faqSchema(STORE_FAQS.slice(0, 6)), shelves.all.length ? itemListSchema(shelves.all, 'Bestselling gifts') : null];
 
   return (
     <>
-      {/* Hero */}
+      <Seo
+        path="/"
+        description="Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery at ₹299 with free delivery across India."
+        schema={schema}
+      />
+
       <HeroCarousel slides={heroSlides} />
 
-      {/* Promo strip */}
-      <div className="promo-strip">
-        <div className="container promo-strip-inner">
-          <span>💝 <b>Frames • Hampers • Keepsakes</b></span>
-          <span className="hide-md">|</span>
-          <span className="hide-md"><b>2 Design Options</b> on personalized gifts</span>
-          <span className="hide-md">|</span>
-          <span>DM <b>‘GIFT’</b> on WhatsApp: <b>+91 73037 57736</b></span>
-        </div>
-      </div>
-
-      {/* Shop by Category */}
-      <section className="section" style={{ background: '#FFFFFF' }}>
+      {/* Category bubbles */}
+      <section className="section-sm home-cats" aria-labelledby="home-cats-title">
         <div className="container">
-          <SectionHead
-            title="Shop by Gift Category"
-            description="Find the perfect gift for every person and every occasion"
-            action="/categories"
-            actionLabel="Browse Categories"
-          />
-          <div className="gift-cat-grid">
-            {giftCategories.map(({ name, label, icon: Icon, link }) => (
-              <Link className="gift-cat-card" to={link} key={name}>
-                <span className="gift-cat-icon" aria-hidden="true"><Icon size={22} /></span>
-                <div>
-                  <h3>{name}</h3>
-                  <p>{label}</p>
-                </div>
-                <ArrowRight className="gift-cat-arrow" size={16} />
+          <h2 id="home-cats-title" className="sr-only">Shop by category</h2>
+          <div className="cat-bubbles">
+            {tiles.map((tile) => (
+              <Link className="cat-bubble" to={tile.link} key={tile.name}>
+                <span className="cat-bubble-img">
+                  {tile.image ? <img src={tile.image} alt="" loading="lazy" width="96" height="96" /> : <Gift size={28} />}
+                </span>
+                <span className="cat-bubble-name">{tile.name}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Gifts */}
-      {products.length > 0 && (
-        <section className="section" style={{ background: 'rgba(233, 219, 228, 0.45)' }}>
-          <div className="container">
-            <SectionHead title="Featured Gifts" description="Personalized photo frames, hampers, jewellery & keepsakes" action="/shop" actionLabel="Shop All Gifts" />
-            <div className="tabs" style={{ marginBottom: 22 }}>
-              {[
-                ['all', 'All Gifts'],
-                ['frames', 'Photo Frames'],
-                ['hampers', 'Gift Hampers'],
-                ['under299', 'Under ₹299'],
-              ].map(([key, label]) => (
-                <button className={`tab-btn ${tab === key ? 'active' : ''}`} key={key} onClick={() => setTab(key)}>{label}</button>
-              ))}
+      {/* Main heading and promise */}
+      <section className="home-intro">
+        <div className="container home-intro-inner">
+          <div>
+            <span className="eyebrow">Preeti &amp; You · {SITE.tagline}</span>
+            <h1>Personalised Gifts, Photo Frames &amp; Jewellery at ₹299</h1>
+            <p>Thoughtful gifts for birthdays, anniversaries, Rakhi and just-because moments. Free delivery on every order across India.</p>
+          </div>
+          <div className="home-intro-cta">
+            <Link className="btn btn-primary btn-lg" to="/shop">Shop All Gifts <ArrowRight size={16} /></Link>
+            <a className="btn btn-outline btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Customise on WhatsApp</a>
+          </div>
+        </div>
+      </section>
+
+      <div className="usp-strip">
+        <div className="container usp-grid">
+          {usps.map(({ icon: Icon, title, text }) => (
+            <div className="usp" key={title}>
+              <span className="usp-icon" aria-hidden="true"><Icon size={20} /></span>
+              <span><b>{title}</b><small>{text}</small></span>
             </div>
-            <ProductRow products={tabProducts} />
+          ))}
+        </div>
+      </div>
+
+      {loading && !products.length && <div className="container"><div className="spinner" /></div>}
+
+      {shelves.all.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <SectionHead title="Bestsellers 🔥" description="Our most-loved gifts right now" action="/shop" actionLabel="View all" />
+            <ProductRow products={shelves.all.slice(0, 12)} />
           </div>
         </section>
       )}
 
-      {/* Gifts For Every Occasion */}
-      <section className="section" style={{ background: 'rgba(224, 193, 169, 0.2)' }}>
+      {shelves.jewellery.length > 0 && (
+        <section className="section section-tint">
+          <div className="container">
+            <SectionHead title="Trendy Jewellery" description="Pendants, bracelets and sets she will wear every day" action="/shop?category=jewellery-accessories" actionLabel="View all" />
+            <ProductRow products={shelves.jewellery} />
+          </div>
+        </section>
+      )}
+
+      {/* Personalise banner */}
+      <section className="section-sm">
         <div className="container">
-          <SectionHead
-            title="Gifts For Every Occasion"
-            description="Every occasion deserves a special celebration — make someone's ordinary day extraordinary"
-            action="/shop"
-            actionLabel="Shop All Gifts"
-          />
-          <div className="occasion-grid">
+          <div className="personalise-banner">
+            <div className="personalise-copy">
+              <span className="eyebrow eyebrow-light">Make it personal</span>
+              <h2>Turn your favourite photos into a gift they will keep forever</h2>
+              <p>Order a collage frame, wall frame set or polaroids, then send us your photos on WhatsApp. We share 2 design options before we print.</p>
+              <div className="personalise-actions">
+                <Link className="btn btn-light btn-lg" to="/shop?category=photo-frames">Shop Photo Gifts</Link>
+                <a className="btn btn-ghost-light btn-lg" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> DM ‘GIFT’</a>
+              </div>
+            </div>
+            <div className="personalise-pics" aria-hidden="true">
+              {shelves.frames.slice(0, 3).map((p) => <img key={p.id} src={p.images?.[0]} alt="" loading="lazy" />)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {shelves.frames.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <SectionHead title="Photo Frames & Polaroids" description="Custom collage frames, wall sets and polaroid prints" action="/shop?category=photo-frames" actionLabel="View all" />
+            <ProductRow products={shelves.frames} />
+          </div>
+        </section>
+      )}
+
+      {shelves.hampers.length > 0 && (
+        <section className="section section-tint">
+          <div className="container">
+            <SectionHead title="Gift Hampers" description="Ready-to-gift boxes for every celebration" action="/shop?category=gift-hampers" actionLabel="View all" />
+            <ProductRow products={shelves.hampers} />
+          </div>
+        </section>
+      )}
+
+      {/* Occasions */}
+      <section className="section">
+        <div className="container">
+          <SectionHead title="Shop by Occasion" description="Find the right gift for the moment" action="/categories" actionLabel="All categories" />
+          <div className="occasion-tiles">
             {occasions.map((item) => (
-              <Link className="occasion-card" to={item.link} key={item.name}>
+              <Link className="occasion-tile" to={item.link} key={item.name}>
+                <span className="occasion-emoji" aria-hidden="true">{item.emoji}</span>
                 <b>{item.name}</b>
-                <span>{item.desc}</span>
+                <small>{item.desc}</small>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Why Preeti & You */}
-      <section className="section" style={{ background: '#FFFFFF' }}>
+      {shelves.all.length > 12 && (
+        <section className="section section-tint">
+          <div className="container">
+            <SectionHead title="All Gifts" description="Everything in the Preeti & You collection" action="/shop" actionLabel="Shop all" />
+            <div className="product-grid">
+              {shelves.all.slice(12, 24).map((product) => <ProductCard key={product.id} product={product} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Why us */}
+      <section className="section">
         <div className="container">
-          <SectionHead
-            title="Why Preeti & You?"
-            description="Because the best gifts aren't just given, they're felt — your happiness is our favourite gift!"
-            action="/about"
-            actionLabel="Our Story"
-          />
-          <div className="why-grid">
+          <SectionHead title="Why shop with Preeti & You?" description="Because the best gifts are not just given, they are felt" action="/about" actionLabel="Our story" />
+          <div className="why-cards">
             {whyItems.map(({ icon: Icon, title, text }) => (
-              <div className="value-card" key={title}>
-                <span className="value-icon"><Icon size={19} /></span>
-                <span><b>{title}</b><span>{text}</span></span>
+              <div className="why-card" key={title}>
+                <span className="why-icon"><Icon size={20} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* All Products */}
-      <section className="section" style={{ background: 'rgba(233, 219, 228, 0.35)' }}>
-        <div className="container">
-          <SectionHead title="Explore Our Collection" description="Curated gifts from Preeti & You" action="/shop" actionLabel="Shop All Gifts" />
-          {loading && <div className="spinner" />}
-          {!loading && products.length === 0 ? (
-            <div className="empty-state" style={{ border: '1px solid var(--line)' }}>
-              <Gift size={38} style={{ color: 'var(--primary)' }} />
-              <h3 style={{ marginTop: 12 }}>Custom Gifts Ready to Order</h3>
-              <p>Our online catalogue is being updated. DM ‘GIFT’ on WhatsApp to customize frames, hampers &amp; keepsakes with 2 design options.</p>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                <a className="btn btn-primary" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">
-                  <MessageCircle size={15} /> DM ‘GIFT’ on WhatsApp
-                </a>
-                <a className="btn btn-outline" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">
-                  Follow @preetiandyou
-                </a>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="product-grid">
-                {products.slice(0, visible).map((product) => <ProductCard key={product.id} product={product} />)}
-              </div>
-              {visible < products.length && (
-                <div className="text-center" style={{ marginTop: 28 }}>
-                  <button className="btn btn-outline" onClick={() => setVisible((v) => v + 12)}>Load More Gifts</button>
-                </div>
-              )}
-            </>
-          )}
+      {/* FAQ: answers for shoppers, search snippets and AI assistants */}
+      <section className="section section-tint" aria-labelledby="home-faq-title">
+        <div className="container home-faq">
+          <div className="home-faq-head">
+            <h2 id="home-faq-title" className="section-title">Gifting questions, answered</h2>
+            <p className="section-desc">Still unsure? <a className="link" href={SITE.whatsapp} target="_blank" rel="noreferrer">Ask us on WhatsApp</a> or read the <Link className="link" to="/faq">full FAQ</Link>.</p>
+          </div>
+          <div className="faq-list">
+            {STORE_FAQS.slice(0, 6).map(([question, answer], index) => (
+              <details className="faq-details" key={question} open={index === 0}>
+                <summary>{question}<ChevronDown size={16} aria-hidden="true" /></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Let's Make Someone Smile CTA */}
+      {/* About text for search engines and AI answers */}
+      <section className="section-sm">
+        <div className="container seo-copy">
+          <h2>Online gift shop for personalised gifts in India</h2>
+          <p>
+            <b>Preeti &amp; You</b> is an online gift store based in {SITE.area} that delivers across India. We make
+            personalised gifts such as <Link to="/shop?category=photo-frames">custom collage photo frames</Link>, wall-mount
+            frame sets and <Link to="/shop?category=personalised-gifts">custom polaroid prints</Link>, along with
+            <Link to="/shop?category=gift-hampers"> gift hampers</Link> and <Link to="/shop?category=jewellery-accessories">trendy jewellery</Link> like
+            gold heart pendants, charm bracelets and necklace-and-earring sets.
+          </p>
+          <p>
+            Most gifts cost ₹299 including taxes, and delivery is free on every order. They suit birthdays, anniversaries,
+            Raksha Bandhan, friendship days and surprises for her, him or couples. To personalise an order, message
+            ‘GIFT’ on WhatsApp at {SITE.phone}.
+          </p>
+        </div>
+      </section>
+
       <section className="section-sm">
         <div className="container">
           <div className="smile-banner">
             <div>
-              <span className="badge badge-dark" style={{ marginBottom: 12 }}>Delhi NCR, India · @preetiandyou</span>
-              <h2>Let&apos;s Make Someone Smile!</h2>
-              <p>Looking for a special gift or want to customize something unique? We would love to help you find the perfect gift.</p>
+              <h2>Let&apos;s make someone smile!</h2>
+              <p>Need help choosing, or want something custom? We reply on WhatsApp.</p>
             </div>
             <div className="smile-actions">
-              <Link className="btn btn-primary" to="/contact">Contact Us</Link>
-              <a className="btn hero-btn-secondary" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">
-                <MessageCircle size={15} /> WhatsApp Us
-              </a>
-              <a className="btn hero-btn-secondary" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">
-                Follow Us on Instagram
-              </a>
+              <a className="btn btn-primary" href={SITE.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp Us</a>
+              <a className="btn hero-btn-secondary" href={SITE.instagram} target="_blank" rel="noreferrer">Instagram @preetiandyou</a>
             </div>
           </div>
         </div>

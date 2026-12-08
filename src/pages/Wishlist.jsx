@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
 import { Breadcrumbs, EmptyState } from '../components/Common';
+import { Seo } from '../lib/seo';
 
 export default function Wishlist() {
   const { wishlist, getProduct } = useStore();
@@ -10,6 +11,7 @@ export default function Wishlist() {
 
   return (
     <div className="container">
+      <Seo title="Wishlist" noindex />
       <Breadcrumbs items={[{ label: 'Wishlist' }]} />
       <div className="page-head">
         <h1>My Wishlist</h1>

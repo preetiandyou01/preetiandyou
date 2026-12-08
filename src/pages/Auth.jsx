@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { Seo } from '../lib/seo';
 
 function AuthShell({ title, subtitle, children }) {
   return (
@@ -15,6 +16,7 @@ function AuthShell({ title, subtitle, children }) {
           </div>
         </div>
         <div className="auth-card">
+          <Seo title={title} noindex />
           <h1>{title}</h1>
           <p>{subtitle}</p>
           {children}
