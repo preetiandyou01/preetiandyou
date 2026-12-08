@@ -53,7 +53,9 @@ export default function Cart() {
                   </Link>
                   <div className="cart-line-info">
                     <Link to={`/products/${line.handle || ''}`} className="cart-line-title">{line.title}</Link>
-                    {line.variantTitle && <div className="cart-line-variant">Size: {line.variantTitle}</div>}
+                    {line.options?.length > 0
+                      ? <div className="cart-line-variant">{line.options.map((o) => `${o.name}: ${o.value}`).join(' · ')}</div>
+                      : line.variantTitle && line.variantTitle !== 'Default Title' && <div className="cart-line-variant">{line.variantTitle}</div>}
                     <div className="qty-control">
                       <button onClick={() => updateQuantity(line.id, line.quantity - 1)} aria-label="Decrease quantity">−</button>
                       <span>{line.quantity}</span>
@@ -79,14 +81,14 @@ export default function Cart() {
             <h3 style={{ fontSize: 16, marginBottom: 14 }}>Price Details</h3>
             <div className="summary-row"><span>Subtotal ({cart.totalQuantity} items)</span><b>₹{Math.round(cart.subtotal).toLocaleString('en-IN')}</b></div>
             {cart.discount > 0 && <div className="summary-row text-amber"><span>Coupon discount</span><b>− ₹{Math.round(cart.discount).toLocaleString('en-IN')}</b></div>}
-            <div className="summary-row"><span>Delivery fee</span><b>{cart.shipping === 0 ? <span className="text-amber">FREE</span> : `₹${Math.round(cart.shipping)}`}</b></div>
-            <div className="summary-row total"><span>Total Amount</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
+            <div className="summary-row"><span>Delivery fee</span><b>{isShopify ? <span className="text-muted">Calculated at checkout</span> : cart.shipping === 0 ? <span className="text-amber">FREE</span> : `₹${Math.round(cart.shipping)}`}</b></div>
+            <div className="summary-row total"><span>{isShopify ? 'Subtotal before delivery' : 'Total Amount'}</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
 
             <div className="coupon-row">
               <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" />
               <button className="btn btn-outline btn-sm" onClick={() => applyCoupon(code)}>Apply</button>
             </div>
-            <p className="small text-muted">Try <b>NEW100</b> for ₹100 off. {isShopify ? 'Shopify discount codes also work.' : ''}</p>
+            {!isShopify && <p className="small text-muted">Try <b>NEW100</b> for ₹100 off.</p>}
 
             <button className="btn btn-primary btn-block" style={{ marginTop: 18 }} onClick={checkout}>
               <Lock size={15} /> Proceed to Checkout <ArrowRight size={15} />
