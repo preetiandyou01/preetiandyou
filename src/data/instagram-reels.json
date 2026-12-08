@@ -1,0 +1,13 @@
+{
+  "_note": "Reels shown on the home page. Add a reel by pasting its code from the Instagram link (instagram.com/reel/<code>/). To make a reel autoplay muted, put an .mp4 in public/videos/ and set \"video\": \"/videos/<file>.mp4\" (and optionally \"poster\").",
+  "reels": [
+    { "id": "DfFkBntTLbT" },
+    { "id": "Dd8akBszddX" },
+    { "id": "DdmYe_hTIhd" },
+    { "id": "DddSYdBsK1A" },
+    { "id": "Dda1POBzIZP" },
+    { "id": "DdYgopfTD03" },
+    { "id": "Dc8nlrizOJk" },
+    { "id": "Dc5vifjz0vH" }
+  ]
+}

@@ -86,7 +86,7 @@ function localProducts() {
 
 const FAQS = [
   ['What does Preeti & You sell?', 'Personalised gifts online in India: custom collage and wall photo frames, custom polaroid prints, gift hampers and trendy jewellery such as pendant necklaces, charm bracelets and earring sets.'],
-  ['How much do gifts cost?', 'Most gifts are priced at ₹299 including all taxes.'],
+  ['How much do gifts cost?', 'Gifts are pocket-friendly. The current price is shown on each product page and includes all taxes; delivery is always free.'],
   ['Is delivery free?', 'Yes. Delivery is free on every order across India, with no minimum order value.'],
   ['How long does delivery take?', 'Usually 4–7 business days anywhere in India. Personalised gifts may take 1–2 extra days to prepare.'],
   ['Can I personalise a gift?', `Yes. After ordering, send your photos, names or message on WhatsApp at ${PHONE} (DM ‘GIFT’). Personalised gifts come with 2 design options.`],
@@ -195,7 +195,7 @@ async function main() {
 
   write('/shop', page(template, {
     url: '/shop',
-    title: 'Shop All Gifts Online at ₹299 | Preeti & You',
+    title: 'Shop All Gifts Online – Free Delivery | Preeti & You',
     description: 'Shop personalised photo frames, polaroids, gift hampers and jewellery at Preeti & You. Free delivery on every order across India.',
     schema: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'All gifts', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) }],
     body: `<h1>Shop All Gifts</h1><ul>${products.map(card).join('')}</ul>`,
@@ -213,7 +213,7 @@ async function main() {
     url: '/about',
     title: 'Our Story – About Preeti & You',
     description: 'Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.',
-    body: `<h1>About Preeti &amp; You</h1><p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, polaroids, gift hampers and jewellery, mostly at ₹299, with free delivery across India. WhatsApp: ${PHONE}.</p>`,
+    body: `<h1>About Preeti &amp; You</h1><p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, polaroids, gift hampers and jewellery, with free delivery across India. WhatsApp: ${PHONE}.</p>`,
   }));
 
   const today = new Date().toISOString().slice(0, 10);
@@ -237,12 +237,12 @@ ${urls.map(([u, priority, lastmod]) => {
 
   const llms = `# Preeti & You
 
-> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, gift hampers and trendy jewellery, mostly at ₹299 including taxes, with free delivery on every order across India.
+> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, gift hampers and trendy jewellery at pocket-friendly prices (taxes included), with free delivery on every order across India.
 
 ## Key facts
 - Website: ${SITE}
 - Based in: Delhi NCR, India. Ships across India.
-- Prices: most gifts ₹299 (INR), taxes included.
+- Prices: pocket-friendly, in INR, taxes included. Current prices are listed below and on each product page.
 - Delivery: free on every order, usually 4–7 business days.
 - Personalisation: send photos, names or a message on WhatsApp ${PHONE} (DM "GIFT"); 2 design options are shared before printing.
 - Returns: items that are not personalised can be returned or exchanged within 14 days; damaged personalised items are replaced.

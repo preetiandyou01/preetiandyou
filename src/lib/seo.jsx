@@ -138,11 +138,11 @@ export const itemListSchema = (products, name) => ({
 /* Questions shoppers and AI assistants ask most often. Shown on the home and FAQ pages. */
 export const STORE_FAQS = [
   ['What does Preeti & You sell?', 'Preeti & You sells personalised gifts online in India: custom collage and wall photo frames, custom polaroid prints, gift hampers (teddy, Raksha Bandhan), and trendy jewellery such as pendant necklaces, charm bracelets and earring sets.'],
-  ['How much do gifts cost at Preeti & You?', 'Most gifts are priced at ₹299, including jewellery, photo frames, polaroids and hampers. Prices include all taxes.'],
+  ['How much do gifts cost at Preeti & You?', 'Gifts are pocket-friendly. The current price is shown on each product page and includes all taxes, and delivery is always free.'],
   ['Is delivery free?', 'Yes. Delivery is free on every order across India, with no minimum order value.'],
   ['How long does delivery take?', 'Orders are usually delivered within 4–7 business days anywhere in India. Personalised gifts may take 1–2 extra days to prepare.'],
   ['Can I personalise a gift with my own photos or names?', 'Yes. After ordering, send your photos, names or message on WhatsApp at +91 73037 57736 (DM ‘GIFT’). Personalised gifts come with 2 design options to choose from.'],
-  ['Which gift is best for a birthday or anniversary?', 'For birthdays, a custom collage photo frame, a gold heart pendant or a teddy gift hamper are popular. For anniversaries, the wall-mount photo frame set and custom polaroids work well. All are ₹299 with free delivery.'],
+  ['Which gift is best for a birthday or anniversary?', 'For birthdays, a custom collage photo frame, a gold heart pendant or a teddy gift hamper are popular. For anniversaries, the wall-mount photo frame set and custom polaroids work well. All come with free delivery.'],
   ['Can I return or exchange a gift?', 'Items that are not personalised can be returned or exchanged within 14 days if unused and in original packaging. Personalised items are replaced if they arrive damaged.'],
   ['How do I pay?', 'Checkout is secured by Shopify. You enter your delivery address first and then pay online.'],
 ];
