@@ -11,7 +11,7 @@ function AuthShell({ title, subtitle, children }) {
           <h2>Preeti &amp; You</h2>
           <p>Where Every Gift Tells a Story. Personalized photo frames, curated gift hampers &amp; keepsakes made for your people.</p>
           <div style={{ display: 'flex', gap: 18, marginTop: 22, fontSize: 11, color: '#ddd' }}>
-            <span>✦ 2 design options</span><span>✦ Free delivery ₹499+</span><span>✦ Under ₹299 picks</span>
+            <span>✦ 2 design options</span><span>✦ Free delivery on all orders</span><span>✦ Under ₹299 picks</span>
           </div>
         </div>
         <div className="auth-card">

@@ -17,6 +17,9 @@ export const isShopifyConfigured = Boolean(
 
 const endpoint = `https://${DOMAIN}/api/${VERSION}/graphql.json`;
 
+// Shopify gives single-variant products a placeholder option (Title: Default Title); hide it.
+const realOptions = (selected) => (selected || []).filter((o) => o.value !== 'Default Title');
+
 async function graphql(query, variables = {}, { token = TOKEN } = {}) {
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -112,7 +115,7 @@ export function normalizeProduct(node) {
     price: Number(v.price?.amount || 0),
     compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice.amount) : null,
     image: v.image?.url || null,
-    options: Object.fromEntries((v.selectedOptions || []).map((o) => [o.name, o.value])),
+    options: Object.fromEntries(realOptions(v.selectedOptions).map((o) => [o.name, o.value])),
   }));
 
   const optionNames = [...new Set(variants.flatMap((v) => Object.keys(v.options)))];
@@ -161,7 +164,7 @@ export function normalizeCart(data) {
       variantTitle: line.merchandise?.title,
       handle: line.merchandise?.product?.handle,
       image: line.merchandise?.image?.url || '',
-      options: line.merchandise?.selectedOptions || [],
+      options: realOptions(line.merchandise?.selectedOptions),
     })),
   };
 }
