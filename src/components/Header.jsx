@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles, LogOut, Package, LogIn, UserPlus } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 
@@ -25,7 +25,9 @@ function buildTree(categories) {
 }
 
 export default function Header() {
-  const { categories, products, cart, wishlist, user, searchProducts, isShopify } = useStore();
+  const { categories, products, cart, wishlist, user, searchProducts, isShopify, logout } = useStore();
+  const firstName = (user?.firstName || user?.displayName || user?.email?.split('@')[0] || '').split(' ')[0];
+  const signOut = async () => { setDrawer(false); await logout(); navigate('/'); };
   const { images } = useSiteImages();
   const logo = images['brand.logo'];
   const [query, setQuery] = useState('');
@@ -122,9 +124,27 @@ export default function Header() {
             </form>
 
             <div className="header-actions">
-              <Link to={user ? '/account' : '/login'} className="icon-btn" title={user ? 'My account' : 'Login'} aria-label={user ? 'My account' : 'Login'}>
-                <User size={21} strokeWidth={1.75} />
-              </Link>
+              {user ? (
+                <div className="acct-menu">
+                  <Link to="/account" className="acct-btn" aria-label="My account">
+                    <span className="acct-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
+                    <span className="acct-label"><small>Hi,</small>{firstName || 'Account'}</span>
+                    <ChevronDown size={14} className="acct-caret" />
+                  </Link>
+                  <div className="acct-dropdown" role="menu">
+                    <div className="acct-dropdown-head"><b>{user.displayName || firstName}</b><small>{user.email}</small></div>
+                    <Link to="/account" role="menuitem"><User size={15} /> My Account</Link>
+                    <Link to="/account/orders" role="menuitem"><Package size={15} /> My Orders</Link>
+                    <Link to="/wishlist" role="menuitem"><Heart size={15} /> Wishlist</Link>
+                    <button type="button" role="menuitem" className="acct-logout" onClick={signOut}><LogOut size={15} /> Logout</button>
+                  </div>
+                </div>
+              ) : (
+                <Link to="/login" className="acct-btn acct-login" aria-label="Login or sign up">
+                  <User size={19} strokeWidth={1.9} />
+                  <span className="acct-label"><small>Hello,</small>Login</span>
+                </Link>
+              )}
               <Link to="/wishlist" className="icon-btn" title="Wishlist" aria-label="Wishlist">
                 <Heart size={21} strokeWidth={1.75} />
                 {wishlist.length > 0 && <span className="count-badge">{wishlist.length}</span>}
@@ -210,6 +230,19 @@ export default function Header() {
             <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>
               <input className="input" placeholder='Search "Photo Frames"' value={query} onChange={(e) => setQuery(e.target.value)} />
             </form>
+            {user ? (
+              <div className="drawer-acct">
+                <span className="acct-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
+                <span><small>Logged in as</small><b>{firstName || user.email}</b></span>
+                <Link to="/account" onClick={() => setDrawer(false)} className="drawer-acct-link">My Account</Link>
+                <button type="button" className="drawer-logout" onClick={signOut}><LogOut size={14} /> Logout</button>
+              </div>
+            ) : (
+              <div className="drawer-auth">
+                <Link to="/login" className="btn btn-primary btn-sm" onClick={() => setDrawer(false)}><LogIn size={14} /> Login</Link>
+                <Link to="/register" className="btn btn-outline btn-sm" onClick={() => setDrawer(false)}><UserPlus size={14} /> Sign up</Link>
+              </div>
+            )}
             <Link to="/" onClick={() => setDrawer(false)}>Home</Link>
             <Link to="/shop" onClick={() => setDrawer(false)}>Shop All Gifts</Link>
             {tree.map((root) => (
@@ -226,7 +259,6 @@ export default function Header() {
             <Link to="/categories" onClick={() => setDrawer(false)}><Sparkles size={13} /> Browse Categories</Link>
             <Link to="/wishlist" onClick={() => setDrawer(false)}><Heart size={13} /> Wishlist</Link>
             <Link to="/cart" onClick={() => setDrawer(false)}><ShoppingBag size={13} /> Bag</Link>
-            <Link to={user ? '/account' : '/login'} onClick={() => setDrawer(false)}><User size={13} /> {user ? 'My Account' : 'Login'}</Link>
             <Link to="/shop?sort=discount" onClick={() => setDrawer(false)}><Tag size={13} /> Best Deals</Link>
           </div>
         </div>
