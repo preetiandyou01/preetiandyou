@@ -1,9 +1,26 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Trash2, ShoppingBag, Lock, Tag, ArrowRight, Truck } from 'lucide-react';
+import { Heart, Trash2, ShoppingBag, Lock, ArrowRight, Truck, MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
+
+const WHATSAPP = '917303757736';
+
+// Online payments are not set up yet: checkout saves the order in Shopify with
+// the "Order now, pay on WhatsApp" method, and payment is settled on WhatsApp.
+function whatsappCartLink(cart) {
+  const items = cart.lines
+    .map((line) => {
+      const variant = line.options?.length
+        ? line.options.map((o) => o.value).join(' / ')
+        : line.variantTitle && line.variantTitle !== 'Default Title' ? line.variantTitle : '';
+      return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}`;
+    })
+    .join('\n');
+  const text = `Hi Preeti & You! I want to order:\n${items}\nTotal: ₹${Math.round(cart.total)}`;
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
 
 export default function Cart() {
   const { cart, updateQuantity, removeLine, applyCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast } = useStore();
@@ -90,12 +107,16 @@ export default function Cart() {
             </div>
             {!isShopify && <p className="small text-muted">Try <b>NEW100</b> for ₹100 off.</p>}
 
-            <button className="btn btn-primary btn-block" style={{ marginTop: 18 }} onClick={checkout}>
-              <Lock size={15} /> Proceed to Checkout <ArrowRight size={15} />
+            <div className="wa-order-note">
+              <b>Order now, pay on WhatsApp</b>
+              <span>Place your order with your address. We confirm it on WhatsApp and you pay by UPI or Cash on Delivery.</span>
+            </div>
+            <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={checkout}>
+              <Lock size={15} /> Place Order <ArrowRight size={15} />
             </button>
-            <p className="small text-muted text-center" style={{ marginTop: 12 }}>
-              <Tag size={12} /> Payments are processed securely by Shopify
-            </p>
+            <a className="btn btn-outline btn-block wa-order-btn" href={whatsappCartLink(cart)} target="_blank" rel="noreferrer">
+              <MessageCircle size={15} /> Ask on WhatsApp first
+            </a>
             <Link className="btn btn-ghost btn-block btn-sm" to="/shop">Continue Shopping</Link>
           </aside>
         </div>
