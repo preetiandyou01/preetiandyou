@@ -1,28 +1,131 @@
 {
   "categories": [
-    { "id": 1, "name": "By Recipient", "slug": "by-recipient", "parentId": null },
-    { "id": 2, "name": "By Occasion", "slug": "by-occasion", "parentId": null },
-    { "id": 3, "name": "By Gift Type", "slug": "by-gift-type", "parentId": null },
-    { "id": 4, "name": "Budget", "slug": "budget", "parentId": null },
-
-    { "id": 101, "name": "Gifts for Her", "slug": "gifts-for-her", "parentId": 1 },
-    { "id": 102, "name": "Gifts for Him", "slug": "gifts-for-him", "parentId": 1 },
-    { "id": 103, "name": "Gifts for Couples", "slug": "gifts-for-couples", "parentId": 1 },
-    { "id": 104, "name": "Friendship Gifts", "slug": "friendship-gifts", "parentId": 1 },
-
-    { "id": 201, "name": "Birthday Gifts", "slug": "birthday-gifts", "parentId": 2 },
-    { "id": 202, "name": "Anniversary Gifts", "slug": "anniversary-gifts", "parentId": 2 },
-    { "id": 203, "name": "Festive Gifts", "slug": "festive-gifts", "parentId": 2 },
-    { "id": 204, "name": "Thank You Gifts", "slug": "thank-you-gifts", "parentId": 2 },
-    { "id": 205, "name": "Surprise Gifts", "slug": "surprise-gifts", "parentId": 2 },
-
-    { "id": 301, "name": "Photo Frames", "slug": "photo-frames", "parentId": 3 },
-    { "id": 302, "name": "Personalised Gifts", "slug": "personalised-gifts", "parentId": 3 },
-    { "id": 303, "name": "Gift Hampers", "slug": "gift-hampers", "parentId": 3 },
-    { "id": 304, "name": "Jewellery & Accessories", "slug": "jewellery-accessories", "parentId": 3 },
-    { "id": 305, "name": "Cards & Keepsakes", "slug": "cards-keepsakes", "parentId": 3 },
-
-    { "id": 401, "name": "Under ₹299 Gifts", "slug": "under-299-gifts", "parentId": 4 }
+    {
+      "id": 1,
+      "name": "By Recipient",
+      "slug": "by-recipient",
+      "parentId": null
+    },
+    {
+      "id": 2,
+      "name": "By Occasion",
+      "slug": "by-occasion",
+      "parentId": null
+    },
+    {
+      "id": 3,
+      "name": "By Gift Type",
+      "slug": "by-gift-type",
+      "parentId": null
+    },
+    {
+      "id": 4,
+      "name": "Budget",
+      "slug": "budget",
+      "parentId": null
+    },
+    {
+      "id": 101,
+      "name": "Gifts for Her",
+      "slug": "gifts-for-her",
+      "parentId": 1
+    },
+    {
+      "id": 102,
+      "name": "Gifts for Him",
+      "slug": "gifts-for-him",
+      "parentId": 1
+    },
+    {
+      "id": 103,
+      "name": "Gifts for Couples",
+      "slug": "gifts-for-couples",
+      "parentId": 1
+    },
+    {
+      "id": 104,
+      "name": "Friendship Gifts",
+      "slug": "friendship-gifts",
+      "parentId": 1
+    },
+    {
+      "id": 201,
+      "name": "Birthday Gifts",
+      "slug": "birthday-gifts",
+      "parentId": 2
+    },
+    {
+      "id": 202,
+      "name": "Anniversary Gifts",
+      "slug": "anniversary-gifts",
+      "parentId": 2
+    },
+    {
+      "id": 203,
+      "name": "Festive Gifts",
+      "slug": "festive-gifts",
+      "parentId": 2
+    },
+    {
+      "id": 204,
+      "name": "Thank You Gifts",
+      "slug": "thank-you-gifts",
+      "parentId": 2
+    },
+    {
+      "id": 205,
+      "name": "Surprise Gifts",
+      "slug": "surprise-gifts",
+      "parentId": 2
+    },
+    {
+      "id": 301,
+      "name": "Photo Frames",
+      "slug": "photo-frames",
+      "parentId": 3
+    },
+    {
+      "id": 302,
+      "name": "Personalised Gifts",
+      "slug": "personalised-gifts",
+      "parentId": 3
+    },
+    {
+      "id": 303,
+      "name": "Gift Hampers",
+      "slug": "gift-hampers",
+      "parentId": 3
+    },
+    {
+      "id": 304,
+      "name": "Jewellery & Accessories",
+      "slug": "jewellery-accessories",
+      "parentId": 3
+    },
+    {
+      "id": 305,
+      "name": "Cards & Keepsakes",
+      "slug": "cards-keepsakes",
+      "parentId": 3
+    },
+    {
+      "id": 307,
+      "name": "Portrait Sketches",
+      "slug": "portrait-sketches",
+      "parentId": 3
+    },
+    {
+      "id": 306,
+      "name": "Crochet & Handmade",
+      "slug": "crochet-gifts",
+      "parentId": 3
+    },
+    {
+      "id": 401,
+      "name": "Under ₹299 Gifts",
+      "slug": "under-299-gifts",
+      "parentId": 4
+    }
   ],
   "products": [
     {
@@ -35,13 +138,24 @@
       "compareAtPrice": 699,
       "discount": 29,
       "stock": 25,
-      "sizes": ["Design 1 (Classic)", "Design 2 (Floral)"],
+      "sizes": [
+        "Design 1 (Classic)",
+        "Design 2 (Floral)"
+      ],
       "color": "Natural Oak",
       "brand": "Preeti & You",
       "fabric": "Natural Oak Wood & Glass",
       "type": "Photo Frames",
       "categoryId": 301,
-      "categoryIds": [301, 302, 201, 202, 101, 102, 103],
+      "categoryIds": [
+        301,
+        302,
+        201,
+        202,
+        101,
+        102,
+        103
+      ],
       "isTrending": true,
       "homepageSection": "photo-frames,personalised-gifts",
       "images": [
@@ -59,13 +173,24 @@
       "compareAtPrice": 1699,
       "discount": 24,
       "stock": 18,
-      "sizes": ["Design 1 (Classic)", "Design 2 (Signature)"],
+      "sizes": [
+        "Design 1 (Classic)",
+        "Design 2 (Signature)"
+      ],
       "color": "Deep Maroon",
       "brand": "Preeti & You",
       "fabric": "Rigid Keepsake Box & Satin Ribbon",
       "type": "Gift Hampers",
       "categoryId": 303,
-      "categoryIds": [303, 302, 201, 202, 203, 101, 103],
+      "categoryIds": [
+        303,
+        302,
+        201,
+        202,
+        203,
+        101,
+        103
+      ],
       "isTrending": true,
       "homepageSection": "gift-hampers,best_sellers",
       "images": [
@@ -83,13 +208,22 @@
       "compareAtPrice": 549,
       "discount": 27,
       "stock": 30,
-      "sizes": ["Design 1 (Gold)", "Design 2 (With Gift Card)"],
+      "sizes": [
+        "Design 1 (Gold)",
+        "Design 2 (With Gift Card)"
+      ],
       "color": "Gold",
       "brand": "Preeti & You",
       "fabric": "Anti-Tarnish Alloy & Crystal",
       "type": "Jewellery & Accessories",
       "categoryId": 304,
-      "categoryIds": [304, 101, 104, 201, 205],
+      "categoryIds": [
+        304,
+        101,
+        104,
+        201,
+        205
+      ],
       "isTrending": true,
       "homepageSection": "jewellery-accessories",
       "images": [
@@ -107,13 +241,22 @@
       "compareAtPrice": 1299,
       "discount": 23,
       "stock": 20,
-      "sizes": ["Design 1 (Classic)", "Design 2 (Romantic)"],
+      "sizes": [
+        "Design 1 (Classic)",
+        "Design 2 (Romantic)"
+      ],
       "color": "Lavender Blush",
       "brand": "Preeti & You",
       "fabric": "Velvet & Keepsake Board",
       "type": "Personalised Gifts",
       "categoryId": 302,
-      "categoryIds": [302, 303, 103, 202, 205],
+      "categoryIds": [
+        302,
+        303,
+        103,
+        202,
+        205
+      ],
       "isTrending": true,
       "homepageSection": "personalised-gifts,gift-hampers",
       "images": [
@@ -131,13 +274,23 @@
       "compareAtPrice": 1499,
       "discount": 23,
       "stock": 15,
-      "sizes": ["Design 1 (Gold Frame)", "Design 2 (Oak Frame)"],
+      "sizes": [
+        "Design 1 (Gold Frame)",
+        "Design 2 (Oak Frame)"
+      ],
       "color": "Gold",
       "brand": "Preeti & You",
       "fabric": "Woven Basket & Brushed Metal Frame",
       "type": "Photo Frames",
       "categoryId": 301,
-      "categoryIds": [301, 303, 201, 203, 101, 102],
+      "categoryIds": [
+        301,
+        303,
+        201,
+        203,
+        101,
+        102
+      ],
       "isTrending": false,
       "homepageSection": "photo-frames,gift-hampers",
       "images": [
@@ -155,13 +308,24 @@
       "compareAtPrice": 1099,
       "discount": 23,
       "stock": 22,
-      "sizes": ["Design 1 (Classic)", "Design 2 (Floral)"],
+      "sizes": [
+        "Design 1 (Classic)",
+        "Design 2 (Floral)"
+      ],
       "color": "Peach Puff",
       "brand": "Preeti & You",
       "fabric": "Textured Gift Box & Velvet",
       "type": "Gift Hampers",
       "categoryId": 303,
-      "categoryIds": [303, 304, 201, 204, 205, 101, 104],
+      "categoryIds": [
+        303,
+        304,
+        201,
+        204,
+        205,
+        101,
+        104
+      ],
       "isTrending": true,
       "homepageSection": "gift-hampers",
       "images": [
@@ -179,13 +343,23 @@
       "compareAtPrice": 349,
       "discount": 29,
       "stock": 50,
-      "sizes": ["Design 1 (Ivory)", "Design 2 (Blush)"],
+      "sizes": [
+        "Design 1 (Ivory)",
+        "Design 2 (Blush)"
+      ],
       "color": "Ivory",
       "brand": "Preeti & You",
       "fabric": "300 GSM Textured Cardstock",
       "type": "Cards & Keepsakes",
       "categoryId": 305,
-      "categoryIds": [305, 302, 401, 104, 204, 205],
+      "categoryIds": [
+        305,
+        302,
+        401,
+        104,
+        204,
+        205
+      ],
       "isTrending": true,
       "homepageSection": "under-299,cards-keepsakes",
       "images": [
@@ -203,13 +377,24 @@
       "compareAtPrice": 399,
       "discount": 30,
       "stock": 40,
-      "sizes": ["Design 1 (Portrait)", "Design 2 (Landscape)"],
+      "sizes": [
+        "Design 1 (Portrait)",
+        "Design 2 (Landscape)"
+      ],
       "color": "Natural Wood",
       "brand": "Preeti & You",
       "fabric": "Pine Wood & Acrylic",
       "type": "Photo Frames",
       "categoryId": 301,
-      "categoryIds": [301, 305, 401, 101, 102, 104, 204],
+      "categoryIds": [
+        301,
+        305,
+        401,
+        101,
+        102,
+        104,
+        204
+      ],
       "isTrending": false,
       "homepageSection": "under-299,photo-frames",
       "images": [

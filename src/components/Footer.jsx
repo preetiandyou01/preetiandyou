@@ -21,6 +21,8 @@ const byGiftType = [
   ['Photo Frames', '/shop?category=photo-frames'],
   ['Personalised Gifts', '/shop?category=personalised-gifts'],
   ['Gift Hampers', '/shop?category=gift-hampers'],
+  ['Crochet & Handmade', '/shop?category=crochet-gifts'],
+  ['Portrait Sketches', '/shop?category=portrait-sketches'],
   ['Jewellery & Accessories', '/shop?category=jewellery-accessories'],
   ['Cards & Keepsakes', '/shop?category=cards-keepsakes'],
 ];

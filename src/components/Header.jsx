@@ -188,6 +188,8 @@ export default function Header() {
             <NavLink to="/shop?category=jewellery-accessories" className="nav-link">Jewellery</NavLink>
             <NavLink to="/shop?category=photo-frames" className="nav-link">Photo Frames</NavLink>
             <NavLink to="/shop?category=gift-hampers" className="nav-link">Gift Hampers</NavLink>
+            <NavLink to="/shop?category=crochet-gifts" className="nav-link">Crochet</NavLink>
+            <NavLink to="/shop?category=portrait-sketches" className="nav-link">Sketches</NavLink>
             <NavLink to="/shop?category=under-299-gifts" className="nav-link nav-hot">Under ₹299</NavLink>
             <NavLink to="/shop" className="nav-link" end>Shop All</NavLink>
           </nav>
