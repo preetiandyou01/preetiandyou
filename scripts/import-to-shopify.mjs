@@ -13,7 +13,7 @@
  * must be in the same Shopify organisation and the app must be installed).
  * A static SHOPIFY_ADMIN_TOKEN is used as a fallback.
  *
- * Usage:  node scripts/import-to-shopify.mjs [--limit 5] [--skip-images]
+ * Usage:  node scripts/import-to-shopify.mjs [--file src/data/new-products.json] [--limit 5] [--skip-images]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,7 +74,15 @@ const limitArg = args.indexOf('--limit');
 const limit = limitArg >= 0 ? Number(args[limitArg + 1]) : Infinity;
 const skipImages = args.includes('--skip-images');
 
-const seed = JSON.parse(fs.readFileSync(path.join(root, 'src/data/seed.json'), 'utf8'));
+const fileArg = args.indexOf('--file');
+const dataFile = fileArg >= 0 ? args[fileArg + 1] : 'src/data/seed.json';
+const seed = JSON.parse(fs.readFileSync(path.join(root, dataFile), 'utf8'));
+// Products with a "src" list use the resized photos in public/images/products/new/.
+for (const product of seed.products) {
+  if (!product.images && product.src) {
+    product.images = product.src.map((_, i) => `/images/products/new/${product.handle}-${i + 1}.jpg`);
+  }
+}
 
 const api = async (resource, options = {}) => {
   const url = `https://${domain}/admin/api/${version}/${resource}`;

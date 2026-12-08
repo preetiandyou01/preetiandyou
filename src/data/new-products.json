@@ -1,0 +1,117 @@
+{
+  "categories": [
+    { "id": 101, "slug": "gifts-for-her" },
+    { "id": 103, "slug": "gifts-for-couples" },
+    { "id": 104, "slug": "friendship-gifts" },
+    { "id": 201, "slug": "birthday-gifts" },
+    { "id": 202, "slug": "anniversary-gifts" },
+    { "id": 203, "slug": "festive-gifts" },
+    { "id": 301, "slug": "photo-frames" },
+    { "id": 302, "slug": "personalised-gifts" },
+    { "id": 303, "slug": "gift-hampers" },
+    { "id": 304, "slug": "jewellery-accessories" },
+    { "id": 305, "slug": "cards-keepsakes" },
+    { "id": 401, "slug": "under-299-gifts" }
+  ],
+  "products": [
+    {
+      "handle": "gold-heart-pendant-necklace", "sku": "PAY-JWL-11", "title": "Gold Heart Pendant Necklace",
+      "description": "Dainty gold-tone chain with a puffed heart pendant. Comes on a Preeti & You gift card, ready to gift.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [72, 1, 3]
+    },
+    {
+      "handle": "emerald-green-stone-pendant", "sku": "PAY-JWL-12", "title": "Emerald Green Stone Pendant",
+      "description": "Gold-tone chain with a round emerald-green stone pendant. Comes on a Preeti & You gift card.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [70]
+    },
+    {
+      "handle": "flower-charm-pendant-necklace", "sku": "PAY-JWL-13", "title": "Flower Charm Pendant Necklace",
+      "description": "Gold-tone chain with a flower charm pendant. Comes on a Preeti & You gift card.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [71, 73]
+    },
+    {
+      "handle": "bow-necklace-earrings-set", "sku": "PAY-JWL-14", "title": "Bow Necklace & Earrings Set",
+      "description": "White enamel bow pendant necklace with matching bow earrings. Comes on a Preeti & You gift card.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [69]
+    },
+    {
+      "handle": "multicolour-crystal-vine-bracelet", "sku": "PAY-JWL-15", "title": "Multicolour Crystal Vine Bracelet",
+      "description": "Gold-tone vine bracelet set with green, pink and red crystals. Comes on a Preeti & You gift card.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [75, 74, 76, 77]
+    },
+    {
+      "handle": "star-charm-bracelet", "sku": "PAY-JWL-16", "title": "Star Charm Bracelet",
+      "description": "Delicate gold-tone bracelet with black star charms. Comes on a Preeti & You gift card.",
+      "price": 299, "stock": 25, "type": "Jewellery", "categoryIds": [304, 101, 201, 104, 401],
+      "homepageSection": "jewellery-accessories",
+      "src": [78]
+    },
+    {
+      "handle": "custom-collage-photo-frame", "sku": "PAY-FRM-11", "title": "Custom Collage Photo Frame",
+      "description": "Your photos designed into a personalised collage. Wooden frame, real glass, HD print and premium gift packaging.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
+      "price": 299, "stock": 25, "type": "Photo Frames", "sizes": ["Square 5x5", "A5", "A4"],
+      "categoryIds": [301, 302, 201, 202, 101, 104, 401],
+      "homepageSection": "photo-frames,personalised-gifts",
+      "src": [61, 63, 65]
+    },
+    {
+      "handle": "wall-mount-photo-frame-set-5", "sku": "PAY-FRM-12", "title": "Wall Mount Photo Frame Set (5 pcs)",
+      "description": "Set of 5 black wall-mount frames with your photos. Premium quality frames, crystal-clear display, easy wall mount.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
+      "price": 299, "stock": 25, "type": "Photo Frames",
+      "categoryIds": [301, 302, 202, 103, 401],
+      "homepageSection": "photo-frames,personalised-gifts",
+      "src": [5, 4, 2]
+    },
+    {
+      "handle": "plain-photo-frame", "sku": "PAY-FRM-13", "title": "Plain Photo Frame",
+      "description": "Simple wooden photo frame with glass front and stand-up back. Choose white, black or silver.",
+      "price": 299, "stock": 25, "type": "Photo Frames", "sizes": ["White", "Black", "Silver"],
+      "categoryIds": [301, 401],
+      "homepageSection": "photo-frames",
+      "src": [55, 60, 59, 57, 58, 62]
+    },
+    {
+      "handle": "custom-polaroid-prints", "sku": "PAY-PLR-01", "title": "Custom Polaroid Prints",
+      "description": "Your photos printed as polaroids on 300 GSM art paper.\n\nMini: 2 x 3 in, 35 pictures. Medium: 2 x 3.5 in. Big: 3 x 3.5 in, 20 pictures.\n\nSend your photos on WhatsApp (+91 73037 57736) after placing your order.",
+      "price": 299, "stock": 25, "type": "Polaroids",
+      "sizes": ["Mini 2x3 (35 pcs)", "Medium 2x3.5", "Big 3x3.5 (20 pcs)"],
+      "categoryIds": [302, 305, 104, 201, 401],
+      "homepageSection": "personalised-gifts",
+      "src": [42]
+    },
+    {
+      "handle": "teddy-accessories-gift-hamper", "sku": "PAY-HMP-11", "title": "Teddy & Accessories Gift Hamper",
+      "description": "Gift box with a teddy bear, chocolates, earrings, bracelet, scrunchies, hair clips and flowers.",
+      "price": 299, "stock": 25, "type": "Gift Hampers",
+      "categoryIds": [303, 101, 201, 104, 401],
+      "homepageSection": "gift-hampers",
+      "src": [43]
+    },
+    {
+      "handle": "raksha-bandhan-gift-hamper", "sku": "PAY-HMP-12", "title": "Raksha Bandhan Gift Hamper",
+      "description": "Raksha Bandhan hamper with a greeting card, rakhi, chocolates, earrings and flowers.",
+      "price": 299, "stock": 25, "type": "Gift Hampers",
+      "categoryIds": [303, 203, 401],
+      "homepageSection": "gift-hampers",
+      "src": [47]
+    },
+    {
+      "handle": "gift-wrapping", "sku": "PAY-ADD-01", "title": "Gift Wrapping",
+      "description": "Have your gift wrapped in printed paper with a ribbon bow.",
+      "price": 299, "stock": 100, "type": "Add-ons",
+      "categoryIds": [305, 401],
+      "homepageSection": "",
+      "src": [8]
+    }
+  ]
+}
