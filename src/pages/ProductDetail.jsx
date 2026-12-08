@@ -124,7 +124,7 @@ export default function ProductDetail() {
               </>
             )}
           </div>
-          <p className="pdp-tax">Inclusive of all taxes · Free delivery above ₹499 · 2 design options available</p>
+          <p className="pdp-tax">Inclusive of all taxes · Free delivery on all orders</p>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
             <span className="stars"><Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /> <Star size={13} fill="currentColor" /></span>
@@ -185,7 +185,7 @@ export default function ProductDetail() {
             </a>
           </div>
 
-          <div className="pdp-note" style={{ marginTop: 18 }}><Truck size={14} /> Free delivery on orders above ₹499 · Estimated 4–7 days</div>
+          <div className="pdp-note" style={{ marginTop: 18 }}><Truck size={14} /> Free delivery on all orders · Estimated 4–7 days</div>
           <div className="pdp-note"><RefreshCcw size={14} /> Easy returns and exchange within 14 days</div>
           <div className="pdp-note"><ShieldCheck size={14} /> Beautiful gift packaging &amp; secure checkout</div>
 
@@ -209,7 +209,7 @@ export default function ProductDetail() {
               </table>
             </Accordion>
             <Accordion title="Delivery & Returns">
-              Free delivery on orders above ₹499; a flat ₹49 is charged below that. Orders are typically delivered in 4–7 business days. Uncustomized items can be returned or exchanged within 14 days in unused, original condition.
+              Delivery is free on every order. Orders are typically delivered in 4–7 business days. Uncustomized items can be returned or exchanged within 14 days in unused, original condition.
             </Accordion>
           </div>
         </div>

@@ -9,7 +9,6 @@ export default function Cart() {
   const [code, setCode] = useState(couponCode || '');
   const navigate = useNavigate();
 
-  const missing = Math.max(0, 499 - (cart.subtotal - (cart.discount || 0)));
 
   const checkout = () => {
     if (isShopify && cart.checkoutUrl) {
@@ -39,8 +38,7 @@ export default function Cart() {
           <div className="card">
             <div style={{ padding: '14px 16px', background: 'var(--amber-soft)', borderRadius: '12px 12px 0 0', fontSize: 12 }}>
               <Truck size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              {missing > 0 ? <>Add <b>₹{missing}</b> more to get free delivery</> : <b>Yay! You've unlocked free delivery.</b>}
-              <div className="free-ship-bar"><div className="free-ship-fill" style={{ width: `${Math.min(100, ((499 - missing) / 499) * 100)}%` }} /></div>
+              <b>Free delivery on every order.</b>
             </div>
 
             {cart.lines.map((line) => {
@@ -81,8 +79,8 @@ export default function Cart() {
             <h3 style={{ fontSize: 16, marginBottom: 14 }}>Price Details</h3>
             <div className="summary-row"><span>Subtotal ({cart.totalQuantity} items)</span><b>₹{Math.round(cart.subtotal).toLocaleString('en-IN')}</b></div>
             {cart.discount > 0 && <div className="summary-row text-amber"><span>Coupon discount</span><b>− ₹{Math.round(cart.discount).toLocaleString('en-IN')}</b></div>}
-            <div className="summary-row"><span>Delivery fee</span><b>{isShopify ? <span className="text-muted">Calculated at checkout</span> : cart.shipping === 0 ? <span className="text-amber">FREE</span> : `₹${Math.round(cart.shipping)}`}</b></div>
-            <div className="summary-row total"><span>{isShopify ? 'Subtotal before delivery' : 'Total Amount'}</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
+            <div className="summary-row"><span>Delivery fee</span><b><span className="text-amber">FREE</span></b></div>
+            <div className="summary-row total"><span>Total Amount</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
 
             <div className="coupon-row">
               <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" />

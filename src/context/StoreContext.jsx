@@ -7,8 +7,6 @@ import * as shopify from '../lib/shopify';
 
 const StoreContext = createContext(null);
 
-const FREE_SHIPPING_ABOVE = 499;
-const SHIPPING_FEE = 49;
 const COUPONS = { NEW100: { type: 'flat', value: 100 } };
 // Customer accounts always use Shopify when Storefront credentials exist,
 // even when the catalogue is empty and the product grid is in demo mode.
@@ -97,7 +95,7 @@ function recalcLocalCart(lines, couponCode) {
   const coupon = COUPONS[couponCode];
   const discount = coupon ? (coupon.type === 'flat' ? coupon.value : (subtotal * coupon.value) / 100) : 0;
   const discounted = Math.max(0, subtotal - discount);
-  const shipping = discounted >= FREE_SHIPPING_ABOVE || discounted === 0 ? 0 : SHIPPING_FEE;
+  const shipping = 0; // Delivery is free on every order.
   return {
     id: null,
     lines,

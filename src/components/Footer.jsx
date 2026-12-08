@@ -37,7 +37,7 @@ const quickLinks = [
 ];
 
 const trustBadges = [
-  { icon: Truck, title: 'Free Delivery', text: 'On orders above ₹499' },
+  { icon: Truck, title: 'Free Delivery', text: 'On every order' },
   { icon: RefreshCcw, title: '2 Design Options', text: 'Personalized just for you' },
   { icon: ShieldCheck, title: 'Secure Payments', text: '100% protected checkout' },
   { icon: Headphones, title: 'DM ‘GIFT’ to Order', text: 'WhatsApp +91 73037 57736' },

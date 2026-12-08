@@ -113,7 +113,7 @@ export function Contact() {
 const faqs = [
   ['How do I personalize my frame or gift?', 'We offer 2 design options for personalized gifts. Place your order or DM ‘GIFT’ on WhatsApp at +91 73037 57736 with your photos, names or message and we will share a preview before finalizing.'],
   ['What is the delivery time?', 'Orders are usually delivered within 4–7 business days across India. Customised gifts may take 1–2 extra days for preparation.'],
-  ['Is delivery free?', 'Yes, delivery is free on all orders above ₹499. Orders below ₹499 attract a flat ₹49 delivery fee.'],
+  ['Is delivery free?', 'Yes, delivery is free on every order. There is no minimum order value.'],
   ['Do you have gifts under ₹299?', 'Yes! Explore our Under ₹299 Gifts collection for affordable keepsakes, cards, jewellery and thoughtful surprises.'],
   ['How do I return or exchange a product?', 'Uncustomized items can be returned or exchanged within 14 days of delivery in unused, original packaging. Personalized items are eligible for replacement if damaged in transit.'],
   ['Can I cancel my order?', 'You can cancel an order before it is customized or shipped. Contact our support team on WhatsApp (+91 73037 57736) with your order number.'],

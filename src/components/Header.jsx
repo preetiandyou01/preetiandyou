@@ -5,7 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 
 const announcements = [
-  'Free Delivery on Orders Above ₹499.',
+  'Free Delivery on All Orders.',
   '2 Design Options on Personalised Gifts.',
   'DM ‘GIFT’ on WhatsApp +91 73037 57736.',
   'Thoughtful Gifts Under ₹299 Available.',
