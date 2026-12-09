@@ -489,6 +489,17 @@ export function StoreProvider({ children }) {
     if (customerApi) await shopify.customerRecover(email);
   }, []);
 
+  const resetPassword = useCallback(
+    async (id, token, password) => {
+      const access = await shopify.customerResetByUrl(id, token, password);
+      write(KEYS.token, access.accessToken);
+      const customer = await refreshCustomer(access.accessToken);
+      toast('Password updated. You are logged in.');
+      return customer;
+    },
+    [refreshCustomer, toast]
+  );
+
   const updateProfile = useCallback(
     async (input) => {
       const token = read(KEYS.token, null);
@@ -620,6 +631,7 @@ export function StoreProvider({ children }) {
       register,
       logout,
       forgotPassword,
+      resetPassword,
       updateProfile,
       addAddress,
       removeAddress,
@@ -630,7 +642,7 @@ export function StoreProvider({ children }) {
       products, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
       dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart,
       updateQuantity, removeLine, clearCart, applyCoupon, toggleWishlist, login, register,
-      logout, forgotPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
+      logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
     ]
   );
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Seo } from '../lib/seo';
@@ -170,6 +170,53 @@ export function ForgotPassword() {
         </form>
       )}
       <p className="auth-alt"><Link className="link" to="/login"><User size={12} /> Back to Sign In</Link></p>
+    </AuthShell>
+  );
+}
+
+export function ResetPassword() {
+  const { resetPassword } = useStore();
+  const { id, token } = useParams();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    if (password.length < 5) return setError('Password must be at least 5 characters.');
+    if (password !== confirm) return setError('Both passwords must match.');
+    setBusy(true);
+    try {
+      await resetPassword(id, token, password);
+      navigate('/account', { replace: true });
+    } catch (err) {
+      setError(/unidentified|expired|invalid|not found/i.test(err.message) ? 'This reset link has expired or was already used. Please request a new one.' : err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title="Set a new password" subtitle="Choose a new password for your Preeti & You account.">
+      <form onSubmit={submit}>
+        <div className="field">
+          <label>New Password</label>
+          <div style={{ position: 'relative' }}>
+            <input className="input" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
+            <button type="button" className="icon-btn" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)' }}>
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+        <div className="field"><label>Confirm Password</label><input className="input" type={show ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" /></div>
+        {error && <div className="form-error">{error}</div>}
+        <button className="btn btn-primary btn-block" disabled={busy}><Lock size={14} /> {busy ? 'Saving…' : 'Save Password & Login'}</button>
+      </form>
+      <p className="auth-alt"><Link className="link" to="/forgot-password">Link expired? Send a new one</Link></p>
     </AuthShell>
   );
 }

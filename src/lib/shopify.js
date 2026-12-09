@@ -320,6 +320,25 @@ export async function customerLogin(email, password) {
   return result.customerAccessToken;
 }
 
+// The reset email links to the shop's myshopify domain; the Storefront API
+// takes that URL, so rebuild it from the id and token in our own route.
+export async function customerResetByUrl(id, token, password) {
+  const resetUrl = `https://${DOMAIN}/account/reset/${id}/${token}`;
+  const data = await graphql(
+    `mutation Reset($resetUrl: URL!, $password: String!) {
+      customerResetByUrl(resetUrl: $resetUrl, password: $password) {
+        customerAccessToken { accessToken expiresAt }
+        customerUserErrors { code message field }
+      }
+    }`,
+    { resetUrl, password }
+  );
+  const result = data.customerResetByUrl;
+  if (result.customerUserErrors?.length) throw new Error(result.customerUserErrors[0].message);
+  if (!result.customerAccessToken) throw new Error('This reset link has expired. Please request a new one.');
+  return result.customerAccessToken;
+}
+
 export async function customerRegister(input) {
   const data = await graphql(
     `mutation Register($input: CustomerCreateInput!) {
