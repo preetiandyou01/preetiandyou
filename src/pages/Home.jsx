@@ -34,11 +34,13 @@ const usps = [
   { icon: ShieldCheck, title: 'Secure Checkout', text: 'Payments protected by Shopify' },
 ];
 
+// "Pick your vibe": one tile per relationship, each linking to a category that
+// has live products, with a photo of a product that fits that relationship.
 const vibes = [
-  { title: 'Soft girl era', text: 'Dainty pendants & charm bracelets', match: ['bracelet', 'pendant', 'necklace'], link: '/shop?category=jewellery-accessories', tone: 'pink' },
-  { title: 'Memory keeper', text: 'Your pics, framed forever', match: ['wall mount', 'frame'], link: '/shop?category=photo-frames', tone: 'peach' },
-  { title: 'Bestie box', text: 'Hampers that hit different', match: ['teddy', 'hamper'], link: '/shop?category=gift-hampers', tone: 'lilac' },
-  { title: 'Polaroid dump', text: 'Real prints of your camera roll', match: ['polaroid'], link: '/shop?category=personalised-gifts', tone: 'mint' },
+  { title: 'For your person', text: 'Song plaques, love frames, teddy & roses', match: ['teddy & roses', 'song plaque', 'heart collage'], link: '/shop?category=gifts-for-couples', tone: 'pink' },
+  { title: 'For Mom & Papa', text: 'Say thank you with a frame they will keep', match: ['floral mom', 'pyaare papa', 'mom'], link: '/shop?category=thank-you-gifts', tone: 'peach' },
+  { title: 'For your bestie', text: 'BFF frames, film strips & fun hampers', match: ['best friends forever', 'film strip', 'gamer'], link: '/shop?category=friendship-gifts', tone: 'lilac' },
+  { title: 'Made by hand', text: 'Crochet roses, mufflers & keychains', match: ['rose bouquet', 'crochet'], link: '/shop?category=crochet-gifts', tone: 'mint' },
 ];
 
 const occasions = [
@@ -251,11 +253,11 @@ export default function Home() {
         </section>
       )}
 
-      {/* Pick your vibe: bento of real product photos */}
+      {/* Who is it for: bento of real product photos */}
       {vibeTiles.some((v) => v.image) && (
         <section className="section-sm">
           <div className="container">
-            <FancyHead kicker="which one are you?" title="Pick your vibe" description="Gifts sorted by mood, not boring categories" />
+            <FancyHead kicker="not sure what to get?" title="Who is it for?" description="Pick the person, we'll show the gifts that fit" />
             <div className="vibe-bento">
               {vibeTiles.map((v, i) => (
                 <Link key={v.title} to={v.link} className={`vibe-tile vibe-${v.tone} vibe-${i + 1}`}>
