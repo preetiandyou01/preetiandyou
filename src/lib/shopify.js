@@ -269,6 +269,22 @@ export async function setDiscountCodes(cartId, discountCodes) {
   return normalizeCart(data.cartDiscountCodesUpdate);
 }
 
+// Ties the cart to the signed-in customer, so checkout fills in their email
+// and saved addresses instead of asking again.
+export async function setBuyerIdentity(cartId, buyerIdentity) {
+  const data = await graphql(
+    `mutation BuyerIdentity($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+      cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+        cart { ...CartFields } userErrors { message }
+      }
+    } ${CART_FIELDS}`,
+    { cartId, buyerIdentity }
+  );
+  if (data.cartBuyerIdentityUpdate?.userErrors?.length)
+    throw new Error(data.cartBuyerIdentityUpdate.userErrors[0].message);
+  return normalizeCart(data.cartBuyerIdentityUpdate);
+}
+
 /* ------------------------------- customers ------------------------------ */
 
 const CUSTOMER_ADDRESS_FIELDS = `

@@ -15,7 +15,7 @@ const methods = [
 const blankAddress = { fullname: '', mobile: '', flatno: '', area: '', landmark: '', city_district: '', state: '', pincode: '' };
 
 export default function Checkout() {
-  const { cart, user, addAddress, placeDemoOrder, isShopify, toast } = useStore();
+  const { cart, user, addAddress, placeDemoOrder, isShopify, toast, goToCheckout } = useStore();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [addressId, setAddressId] = useState(null);
@@ -27,7 +27,9 @@ export default function Checkout() {
   const addresses = user?.addresses || [];
 
   useEffect(() => {
-    if (isShopify && cart.checkoutUrl) window.location.replace(cart.checkoutUrl);
+    if (isShopify && cart.checkoutUrl) goToCheckout({ replace: true });
+    // Run once per checkout URL, not every time goToCheckout is recreated.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isShopify, cart.checkoutUrl]);
 
   const selectedAddress = addresses.find((a) => a.id === addressId) || addresses[0];

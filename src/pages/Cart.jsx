@@ -23,14 +23,14 @@ function whatsappCartLink(cart) {
 }
 
 export default function Cart() {
-  const { cart, updateQuantity, removeLine, applyCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast } = useStore();
+  const { cart, updateQuantity, removeLine, applyCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast, goToCheckout } = useStore();
   const [code, setCode] = useState(couponCode || '');
   const navigate = useNavigate();
 
 
   const checkout = () => {
     if (isShopify && cart.checkoutUrl) {
-      window.location.href = cart.checkoutUrl;
+      goToCheckout();
     } else if (cart.lines.length) {
       navigate('/checkout');
     } else {
