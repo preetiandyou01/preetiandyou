@@ -164,7 +164,6 @@ async function main() {
   let source = 'shopify';
   try {
     products = await shopifyProducts();
-    if (!products.length) throw new Error('no products');
   } catch (error) {
     console.warn(`prerender-seo: using local product data (${error.message})`);
     products = localProducts();
