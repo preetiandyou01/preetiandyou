@@ -1157,3 +1157,13 @@ body { color: var(--ink); }
   .acct-login { border: 0; color: var(--ink); }
   .acct-dropdown { display: none; }
 }
+
+/* WhatsApp ordering while online payments are off */
+.wa-order-note {
+  margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+  background: #e9f9ef; border: 1px solid #bfe9cf; font-size: 12.5px; line-height: 1.45;
+  display: flex; flex-direction: column; gap: 3px; color: #1d4d31;
+}
+.wa-order-note b { font-size: 13.5px; }
+.wa-order-btn { margin-top: 8px; border-color: #25d366; color: #128c4a; }
+.wa-order-btn:hover { background: #25d366; color: #fff; }
