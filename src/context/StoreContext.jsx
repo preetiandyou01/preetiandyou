@@ -361,6 +361,32 @@ export function StoreProvider({ children }) {
     [cart.id, couponCode, toast, removeLine, dataSource]
   );
 
+  // Sends the shopper to Shopify checkout. When they are signed in, the cart is
+  // first linked to their account so checkout already knows their email.
+  const goToCheckout = useCallback(
+    async ({ replace = false } = {}) => {
+      let url = cart.checkoutUrl;
+      const token = read(KEYS.token, null);
+      if (dataSource === 'shopify' && customerApi && cart.id && token) {
+        try {
+          const next = await shopify.setBuyerIdentity(cart.id, {
+            customerAccessToken: token,
+            ...(user?.email ? { email: user.email } : {}),
+            countryCode: 'IN',
+          });
+          if (next?.checkoutUrl) url = next.checkoutUrl;
+        } catch {
+          // Checkout still works without the link; the shopper just types their email.
+        }
+      }
+      if (!url) return false;
+      if (replace) window.location.replace(url);
+      else window.location.href = url;
+      return true;
+    },
+    [cart.checkoutUrl, cart.id, dataSource, user?.email]
+  );
+
   const clearCart = useCallback(() => {
     setCart(emptyCart());
     remove(KEYS.cartId);
@@ -481,11 +507,20 @@ export function StoreProvider({ children }) {
   const logout = useCallback(async () => {
     const token = read(KEYS.token, null);
     if (token && customerApi) await shopify.customerLogout(token);
+    // Unlink the bag from the account, so the next person on this device
+    // does not see this customer's email at checkout.
+    if (customerApi && cart.id) {
+      try {
+        await shopify.setBuyerIdentity(cart.id, { email: null, customerAccessToken: null, countryCode: 'IN' });
+      } catch {
+        // Not critical: the bag still works.
+      }
+    }
     remove(KEYS.token);
     setUser(null);
     setOrders([]);
     toast('You have been signed out', 'info');
-  }, [toast]);
+  }, [toast, cart.id]);
 
   useEffect(() => write(KEYS.user, user), [user]);
 
@@ -626,6 +661,7 @@ export function StoreProvider({ children }) {
       searchProducts,
       trackView,
       addToCart,
+      goToCheckout,
       updateQuantity,
       removeLine,
       clearCart,
@@ -644,7 +680,7 @@ export function StoreProvider({ children }) {
     }),
     [
       products, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
-      dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart,
+      dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, goToCheckout,
       updateQuantity, removeLine, clearCart, applyCoupon, toggleWishlist, login, register,
       logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
     ]
