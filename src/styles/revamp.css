@@ -1167,3 +1167,22 @@ body { color: var(--ink); }
 .wa-order-note b { font-size: 13.5px; }
 .wa-order-btn { margin-top: 8px; border-color: #25d366; color: #128c4a; }
 .wa-order-btn:hover { background: #25d366; color: #fff; }
+
+/* Product images are square shots: show the whole photo, never crop it. */
+.pc-image-wrap { aspect-ratio: 1 / 1; background: #fff; }
+.pc-image-wrap img { object-fit: contain; }
+.pdp-main-img { aspect-ratio: 1 / 1; max-height: none; background: #fff; }
+.pdp-main-img img { object-fit: contain; }
+.pdp-thumb { aspect-ratio: 1 / 1; background: #fff; }
+.pdp-thumb img { object-fit: contain; }
+
+/* One column (tablet / phone): keep the photo small enough that the title,
+   price and buttons are visible without a long scroll. */
+@media (max-width: 1000px) {
+  .pdp { gap: 20px; }
+  .pdp-gallery { max-width: 560px; width: 100%; margin: 0 auto; }
+  .pdp-main-img { max-height: 58vh; aspect-ratio: auto; height: min(58vh, 520px); }
+}
+@media (max-width: 600px) {
+  .pdp-main-img { height: auto; aspect-ratio: 1 / 1; max-height: none; }
+}
