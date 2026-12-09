@@ -111,7 +111,11 @@ function recalcLocalCart(lines, couponCode) {
 }
 
 export function StoreProvider({ children }) {
-  const [products, setProducts] = useState(() => seed.products.map(normalizeSeedProduct));
+  // With Shopify connected, the catalogue is exactly what Shopify publishes:
+  // no demo products, even when nothing is published.
+  const [products, setProducts] = useState(() =>
+    shopify.isShopifyConfigured ? [] : seed.products.map(normalizeSeedProduct)
+  );
   const [categories] = useState(seed.categories);
   const [loading, setLoading] = useState(shopify.isShopifyConfigured);
   const [cart, setCart] = useState(() => read(KEYS.cart, null) || emptyCart());
@@ -146,7 +150,7 @@ export function StoreProvider({ children }) {
       }
       try {
         const live = await shopify.fetchProducts({ first: 250 });
-        if (!cancelled && live.length) {
+        if (!cancelled) {
           // A cart built from demo products cannot be checked out on Shopify.
           const storedCart = read(KEYS.cart, null);
           if (storedCart?.lines?.some((line) => String(line.id).startsWith('legacy-'))) {
