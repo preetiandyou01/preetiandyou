@@ -2,8 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, Check, Download, Image as ImageIcon,
-  Link2, Lock, LogOut, RotateCcw, Ruler, Trash2, Upload,
+  Link2, Lock, LogOut, Megaphone, RotateCcw, Ruler, Trash2, Upload,
 } from 'lucide-react';
+import SocialStudio from '../components/admin/SocialStudio';
 import { IMAGE_GROUPS, SITE_IMAGE_DEFAULTS, ALL_SLOTS } from '../lib/siteImages';
 import { useSiteImages } from '../context/SiteImagesContext';
 import { fileToImageDataUrl } from '../lib/imageFile';
@@ -11,6 +12,7 @@ import '../styles/admin.css';
 
 const ACCEPTED_URL = /^(https?:\/\/|\/|data:image\/)/i;
 const ADMIN_SESSION_KEY = 'preetiandyou.adminSession';
+const ADMIN_TAB_KEY = 'preetiandyou.adminTab';
 // SHA-256 hash of the admin credentials (email::password) — only the hash ships in the bundle.
 const ADMIN_CREDENTIAL_HASH = '0e791a2b4f5fdf7feb38ea4f99b1adc69b6e7cbf0f057bf4b8d20a0c20765cfa';
 
@@ -30,6 +32,11 @@ export default function Admin() {
   const [loginError, setLoginError] = useState('');
   const [checking, setChecking] = useState(false);
   const importRef = useRef(null);
+  const [tab, setTabState] = useState(() => sessionStorage.getItem(ADMIN_TAB_KEY) || 'images');
+  const setTab = (next) => {
+    sessionStorage.setItem(ADMIN_TAB_KEY, next);
+    setTabState(next);
+  };
 
   const customCount = Object.keys(overrides).length;
 
@@ -147,7 +154,7 @@ export default function Admin() {
         <form className="admin-login-card" onSubmit={signIn}>
           <div className="admin-login-brand"><Lock size={16} /> Preetiandyou</div>
           <h1>Admin sign in</h1>
-          <p>Sign in to manage the storefront images and banners.</p>
+          <p>Sign in to manage storefront images and make Instagram marketing posts, stories and reels.</p>
           <label className="admin-field">
             <span>Email</span>
             <input
@@ -187,21 +194,42 @@ export default function Admin() {
           <div className="admin-title">
             <Link to="/" className="admin-back" aria-label="Back to store"><ArrowLeft size={16} /></Link>
             <div>
-              <b>Site image studio</b>
-              <span>{customCount ? `${customCount} custom image${customCount === 1 ? '' : 's'}` : 'Using site defaults'}</span>
+              <b>{tab === 'social' ? 'Marketing & Social Media' : 'Site image studio'}</b>
+              <span>
+                {tab === 'social'
+                  ? 'Instagram posts, stories & reels'
+                  : customCount ? `${customCount} custom image${customCount === 1 ? '' : 's'}` : 'Using site defaults'}
+              </span>
             </div>
           </div>
           <div className="admin-toolbar">
-            <button className="btn btn-outline btn-sm" onClick={() => importRef.current?.click()}><Upload size={14} /> Import JSON</button>
-            <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importJson} />
-            <button className="btn btn-outline btn-sm" onClick={downloadJson}><Download size={14} /> Export JSON</button>
-            <button className="btn btn-outline btn-sm" onClick={resetEverything} disabled={!customCount}><Trash2 size={14} /> Reset all</button>
+            {tab === 'images' && (
+              <>
+                <button className="btn btn-outline btn-sm" onClick={() => importRef.current?.click()}><Upload size={14} /> Import JSON</button>
+                <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importJson} />
+                <button className="btn btn-outline btn-sm" onClick={downloadJson}><Download size={14} /> Export JSON</button>
+                <button className="btn btn-outline btn-sm" onClick={resetEverything} disabled={!customCount}><Trash2 size={14} /> Reset all</button>
+              </>
+            )}
             <button className="btn btn-outline btn-sm" onClick={signOut}><LogOut size={14} /> Sign out</button>
             <Link to="/" className="btn btn-primary btn-sm">View store</Link>
           </div>
         </div>
+        <nav className="admin-tabs" aria-label="Admin sections">
+          <button type="button" className={tab === 'images' ? 'on' : ''} aria-current={tab === 'images' ? 'page' : undefined} onClick={() => setTab('images')}>
+            <ImageIcon size={15} /> Site images
+          </button>
+          <button type="button" className={tab === 'social' ? 'on' : ''} aria-current={tab === 'social' ? 'page' : undefined} onClick={() => setTab('social')}>
+            <Megaphone size={15} /> Marketing &amp; Social Media
+          </button>
+        </nav>
       </header>
 
+      {tab === 'social' ? (
+        <main className="admin-main admin-main-wide">
+          <SocialStudio />
+        </main>
+      ) : (
       <main className="admin-main">
         <section className="admin-intro">
           <h1>Change images &amp; banners</h1>
@@ -316,6 +344,7 @@ export default function Admin() {
           {customCount ? `${customCount} customised` : 'everything is using the defaults'}
         </footer>
       </main>
+      )}
     </div>
   );
 }

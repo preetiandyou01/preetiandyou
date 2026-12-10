@@ -478,3 +478,503 @@
     margin-left: auto;
   }
 }
+
+/* ---------- Admin section tabs ---------- */
+.admin-tabs {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.admin-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-tabs button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-tabs button.on {
+  background: #f8f3f5;
+  color: var(--secondary);
+}
+
+.admin-main-wide {
+  max-width: 1400px;
+}
+
+/* ---------- Marketing & Social Media studio ---------- */
+.social-studio .admin-intro {
+  margin-bottom: 22px;
+}
+
+.social-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.social-inputs,
+.social-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.social-outputs {
+  position: sticky;
+  top: 132px;
+}
+
+.social-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.social-panel h2 {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.social-panel h2 small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-light);
+}
+
+.social-step {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12.5px;
+}
+
+.social-textarea {
+  height: auto;
+  resize: vertical;
+  min-height: 200px;
+  line-height: 1.5;
+  font-family: inherit;
+}
+
+.social-caption {
+  min-height: 360px;
+}
+
+.social-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.social-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.social-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.social-voice-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.social-voice-info b {
+  overflow-wrap: anywhere;
+}
+
+.social-voice-info audio {
+  width: 100%;
+  height: 36px;
+}
+
+.social-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-light);
+}
+
+.social-search .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.social-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.social-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.social-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.social-chip button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+  padding: 2px;
+}
+
+.social-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.social-product {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+}
+
+.social-product:hover {
+  border-color: var(--primary-light);
+}
+
+.social-product.on {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 46, 116, 0.15);
+}
+
+.social-product img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #faf6f8;
+}
+
+.social-product-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.social-product-price {
+  font-size: 11.5px;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.social-product-tick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+}
+
+.social-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 0;
+}
+
+.social-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.social-tabs button {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.social-tabs button.on {
+  background: var(--secondary);
+  color: #fff;
+}
+
+.social-out-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.social-out-head .admin-hint {
+  margin: 4px 0 0;
+}
+
+.social-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  justify-content: center;
+  color: var(--muted-light);
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.social-creatives {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.social-creatives.story {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.social-creative {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.social-creative figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.social-creative figcaption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.social-canvas-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eee;
+  box-shadow: var(--shadow-sm);
+}
+
+.social-canvas-wrap.post {
+  aspect-ratio: 1;
+}
+
+.social-canvas-wrap.story,
+.social-canvas-wrap.reel {
+  aspect-ratio: 9 / 16;
+}
+
+.social-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.social-canvas-error {
+  position: absolute;
+  inset: auto 8px 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(217, 48, 37, 0.92);
+  color: #fff;
+  font-size: 12px;
+}
+
+.social-reel {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.social-reel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.social-reel-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.social-progress {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  overflow: hidden;
+}
+
+.social-progress div {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--primary);
+  transition: width 0.2s linear;
+}
+
+.social-progress span {
+  position: relative;
+  display: block;
+  text-align: center;
+  line-height: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.social-reel-file {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.social-reel-file video {
+  width: 160px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.social-scenes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-height: 300px;
+  overflow-y: auto;
+  color: var(--muted);
+}
+
+.social-scenes b {
+  color: var(--primary-dark);
+  margin-right: 4px;
+}
+
+.social-howto ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1000px) {
+  .social-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .social-outputs {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .social-row,
+  .social-reel {
+    grid-template-columns: 1fr;
+  }
+
+  .social-reel .social-canvas-wrap {
+    max-width: 300px;
+  }
+}
