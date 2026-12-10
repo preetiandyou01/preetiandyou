@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Gift, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -23,6 +23,36 @@ const GROUPS = [
 const inGroup = (product, slug) => slug === 'all' || (product.tags || []).includes(`item-${slug}`);
 const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const optionLabel = (variant) => Object.values(variant.options || {}).join(' / ');
+const isPhone = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches;
+
+// On phones the occasion boxes sit in one sideways row. Until the shopper
+// touches it, the row glides to the next box every few seconds, so they see
+// there is more than one box to choose from.
+function useAutoGlide(ref, active) {
+  useEffect(() => {
+    const row = ref.current;
+    if (!row || !active || !isPhone()) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    row.addEventListener('pointerdown', stop, { passive: true });
+    row.addEventListener('touchstart', stop, { passive: true });
+    row.addEventListener('wheel', stop, { passive: true });
+    const timer = setInterval(() => {
+      if (stopped || !row.firstElementChild) return;
+      const step = row.firstElementChild.getBoundingClientRect().width + 12;
+      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+      row.scrollTo({ left: atEnd ? 0 : row.scrollLeft + step, behavior: 'smooth' });
+    }, 2600);
+    return () => {
+      clearInterval(timer);
+      row.removeEventListener('pointerdown', stop);
+      row.removeEventListener('touchstart', stop);
+      row.removeEventListener('wheel', stop);
+    };
+  }, [ref, active]);
+}
+
 const hamperCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
 
 function ItemCard({ product, picked, onAdd, onChange }) {
@@ -74,6 +104,8 @@ export default function BuildHamper() {
   const [group, setGroup] = useState('all');
   const [picked, setPicked] = useState({});
   const [adding, setAdding] = useState(false);
+  const occasionRow = useRef(null);
+  useAutoGlide(occasionRow, occasions.length > 1 && !occasionId);
 
   const occasion = occasions.find((v) => v.id === occasionId);
   const items = useMemo(
@@ -149,7 +181,9 @@ export default function BuildHamper() {
         ) : !occasions.length ? (
           <p className="text-muted">Boxes are not available right now. Please message us on WhatsApp.</p>
         ) : (
-          <div className="bh-occasions">
+          <>
+          <p className="bh-swipe-hint">Swipe to see all {occasions.length} boxes →</p>
+          <div className="bh-occasions" ref={occasionRow}>
             {occasions.map((v) => (
               <button
                 key={v.id}
@@ -170,6 +204,7 @@ export default function BuildHamper() {
               </button>
             ))}
           </div>
+          </>
         )}
       </section>
 
@@ -218,7 +253,7 @@ export default function BuildHamper() {
             <p className="small text-muted">No gifts added yet.</p>
           )}
           <div className="small text-muted">{count} of {MAX_ITEMS} gifts</div>
-          <div className="summary-row total"><span>Total</span><span>{money(total)}</span></div>
+          <div className="summary-row total"><span>Total</span><span key={count} className={count ? 'bh-pop' : undefined}>{money(total)}</span></div>
           <button className="btn btn-primary btn-block" disabled={!occasion || !count || adding} onClick={addToBag}>
             <ShoppingBag size={15} /> {adding ? 'Adding…' : 'Add hamper to bag'}
           </button>
