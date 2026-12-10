@@ -87,6 +87,7 @@ const CART_FIELDS = `
         node {
           id
           quantity
+          attributes { key value }
           cost { totalAmount { amount currencyCode } }
           merchandise {
             ... on ProductVariant {
@@ -165,6 +166,7 @@ export function normalizeCart(data) {
       handle: line.merchandise?.product?.handle,
       image: line.merchandise?.image?.url || '',
       options: realOptions(line.merchandise?.selectedOptions),
+      attributes: line.attributes || [],
     })),
   };
 }
@@ -181,6 +183,27 @@ export async function fetchProducts({ first = 100, query, sortKey, reverse } = {
     { first, query, sortKey, reverse }
   );
   return (data.products?.edges || []).map(({ node }) => normalizeProduct(node));
+}
+
+// The Storefront API returns at most 250 products per page, so follow the cursor.
+export async function fetchAllProducts({ query } = {}) {
+  const all = [];
+  let after = null;
+  for (let page = 0; page < 20; page += 1) {
+    const data = await graphql(
+      `query AllProducts($after: String, $query: String) {
+        products(first: 250, after: $after, query: $query) {
+          edges { node { ...ProductFields } }
+          pageInfo { hasNextPage endCursor }
+        }
+      } ${PRODUCT_FIELDS}`,
+      { after, query }
+    );
+    all.push(...(data.products?.edges || []).map(({ node }) => normalizeProduct(node)));
+    if (!data.products?.pageInfo?.hasNextPage) break;
+    after = data.products.pageInfo.endCursor;
+  }
+  return all;
 }
 
 export async function fetchProduct(handle) {

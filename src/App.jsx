@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
+import BuildHamper from './pages/BuildHamper';
 import Wishlist from './pages/Wishlist';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
       { path: '/shop', element: <Shop /> },
       { path: '/products/:handle', element: <ProductDetail /> },
       { path: '/categories', element: <Categories /> },
+      { path: '/build-your-hamper', element: <BuildHamper /> },
       { path: '/cart', element: <Cart /> },
       { path: '/wishlist', element: <Wishlist /> },
       { path: '/checkout', element: <Checkout /> },

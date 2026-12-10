@@ -42,20 +42,29 @@ const slug = (v) => String(v || '').toLowerCase().replace(/&/g, 'and').replace(/
 
 async function shopifyProducts() {
   if (!DOMAIN || !TOKEN) throw new Error('Shopify env not set');
-  const query = `{ products(first: 100) { edges { node {
+  // The Storefront API returns at most 250 products per page, so follow the cursor.
+  const query = `query All($after: String) { products(first: 250, after: $after) { edges { node {
     handle title description productType tags updatedAt availableForSale
     priceRange { minVariantPrice { amount currencyCode } }
     images(first: 6) { edges { node { url altText } } }
     variants(first: 1) { edges { node { sku } } }
-  } } } }`;
-  const res = await fetch(`https://${DOMAIN}/api/${VERSION}/graphql.json`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
-    body: JSON.stringify({ query }),
-  });
-  const json = await res.json();
-  if (!res.ok || json.errors) throw new Error(json.errors?.[0]?.message || `HTTP ${res.status}`);
-  return json.data.products.edges.map(({ node }) => ({
+  } } pageInfo { hasNextPage endCursor } } }`;
+  const edges = [];
+  let after = null;
+  for (let page = 0; page < 20; page += 1) {
+    const res = await fetch(`https://${DOMAIN}/api/${VERSION}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
+      body: JSON.stringify({ query, variables: { after } }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.errors) throw new Error(json.errors?.[0]?.message || `HTTP ${res.status}`);
+    edges.push(...json.data.products.edges);
+    if (!json.data.products.pageInfo.hasNextPage) break;
+    after = json.data.products.pageInfo.endCursor;
+  }
+  return edges.map(({ node }) => ({
+    tags: node.tags || [],
     handle: node.handle,
     title: node.title,
     description: node.description,
@@ -192,12 +201,24 @@ async function main() {
     }));
   }
 
+  // Single items for Build Your Hamper are sold inside a hamper, not on /shop.
+  const isItem = (p) => (p.tags || []).includes('hamper-item');
+  const shopList = products.filter((p) => !isItem(p));
+  const hamperItems = products.filter(isItem);
+
   write('/shop', page(template, {
     url: '/shop',
     title: 'Shop All Gifts Online – Free Delivery | Preeti & You',
     description: 'Shop personalised photo frames, polaroids, gift hampers and jewellery at Preeti & You. Free delivery on every order across India.',
-    schema: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'All gifts', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) }],
-    body: `<h1>Shop All Gifts</h1><ul>${products.map(card).join('')}</ul>`,
+    schema: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'All gifts', itemListElement: shopList.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) }],
+    body: `<h1>Shop All Gifts</h1><ul>${shopList.map(card).join('')}</ul>`,
+  }));
+
+  write('/build-your-hamper', page(template, {
+    url: '/build-your-hamper',
+    title: 'Build Your Own Gift Hamper – Free Delivery | Preeti & You',
+    description: 'Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with jewellery, jhumkas, hair accessories, beauty, chocolates and cards.',
+    body: `<h1>Build Your Own Hamper</h1><p>Step 1: choose an occasion box (Birthday, Love &amp; Anniversary, Sorry, Christmas &amp; New Year). Step 2: add the gifts you like. We pack everything together with lights, a ribbon and your message. Free delivery across India.</p><ul>${hamperItems.map(card).join('')}</ul>`,
   }));
 
   write('/faq', page(template, {
@@ -218,7 +239,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const categories = ['jewellery-accessories', 'photo-frames', 'personalised-gifts', 'gift-hampers', 'gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts', 'under-299-gifts'];
   const urls = [
-    ['/', '1.0', today], ['/shop', '0.9', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/contact', '0.5', today],
+    ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/contact', '0.5', today],
     ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ...categories.map((c) => [`/shop?category=${c}`, '0.7', today]),
     ...products.map((p) => [`/products/${p.handle}`, '0.8', (p.updatedAt || today).slice(0, 10)]),
