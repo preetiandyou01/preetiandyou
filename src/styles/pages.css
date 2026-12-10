@@ -1008,7 +1008,9 @@
   .bh-occasions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bh-layout { grid-template-columns: 1fr; }
   .bh-summary { position: sticky; bottom: 0; top: auto; z-index: 20; margin-top: 16px; box-shadow: 0 -10px 30px rgba(0,0,0,.12); }
-  .bh-summary-list { max-height: 120px; }
+  .bh-summary { padding: 12px 14px; }
+  .bh-summary h3, .bh-summary-list, .bh-summary > p.small, .bh-summary > .summary-row:first-of-type { display: none; }
+  .bh-summary .summary-row.total { margin: 4px 0 8px; padding-top: 0; border-top: 0; }
   .bh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bh-pdp-cta { flex-wrap: wrap; }
 }
