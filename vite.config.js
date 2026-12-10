@@ -1,7 +1,38 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+
+// In `npm run dev`, serve the admin API (/api/admin) the same way Vercel does in production.
+// Server-only keys are read from .env / .env.local (never prefixed with VITE_).
+// Set ADMIN_MOCK_SHOPIFY=1 to try the admin with sample data and no Shopify keys.
+function adminApiDev() {
+  let handler = null
+  return {
+    name: 'admin-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/admin', async (req, res) => {
+        if (!handler) {
+          const { createAdminHandler } = await server.ssrLoadModule('/server/admin/router.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = createMockShopify().fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+            server.config.logger.info('  admin API: using sample Shopify data (ADMIN_MOCK_SHOPIFY=1)')
+          }
+          handler = createAdminHandler({ env, fetchImpl })
+        }
+        req.url = `/api/admin${req.url === '/' ? '' : req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), adminApiDev()],
 })
