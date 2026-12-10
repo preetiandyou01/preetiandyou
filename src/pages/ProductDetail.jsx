@@ -1,8 +1,9 @@
 /* eslint-disable react/set-state-in-effect -- view state must reset when the :handle route param changes */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Share2, MessageCircle, BadgeCheck } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
+import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Share2, MessageCircle, BadgeCheck, Gift } from 'lucide-react';
+import { useStore, isHamperItem } from '../context/StoreContext';
+import { GLOW_BOX_HANDLE } from './BuildHamper';
 import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import { Breadcrumbs, SectionHead } from '../components/Common';
@@ -177,6 +178,17 @@ export default function ProductDetail() {
           ))}
 
           {!product.available && <p className="form-error">This item is currently out of stock.</p>}
+
+          {(isHamperItem(product) || product.handle === GLOW_BOX_HANDLE) && (
+            <Link to="/build-your-hamper" className="bh-pdp-cta">
+              <Gift size={18} />
+              <span>
+                <b>{isHamperItem(product) ? 'Put this inside a hamper' : 'Fill this box with gifts'}</b>
+                <small>Pick an occasion box, then add the gifts you like. We pack it all together.</small>
+              </span>
+              <span className="bh-pdp-go">Build Your Hamper →</span>
+            </Link>
+          )}
 
           <div className="pdp-actions">
             <button className="btn btn-primary btn-cart" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>

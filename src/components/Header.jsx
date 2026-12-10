@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles, LogOut, Package, LogIn, UserPlus } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles, LogOut, Package, LogIn, UserPlus, Gift } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 
@@ -208,6 +208,7 @@ export default function Header() {
             <NavLink to="/shop?category=jewellery-accessories" className="nav-link">Jewellery</NavLink>
             <NavLink to="/shop?category=photo-frames" className="nav-link">Photo Frames</NavLink>
             <NavLink to="/shop?category=gift-hampers" className="nav-link">Gift Hampers</NavLink>
+            <NavLink to="/build-your-hamper" className="nav-link nav-hot">Build Your Hamper</NavLink>
             <NavLink to="/shop?category=crochet-gifts" className="nav-link">Crochet</NavLink>
             <NavLink to="/shop?category=portrait-sketches" className="nav-link">Sketches</NavLink>
             <NavLink to="/shop?category=under-299-gifts" className="nav-link nav-hot">Under ₹299</NavLink>
@@ -245,6 +246,7 @@ export default function Header() {
             )}
             <Link to="/" onClick={() => setDrawer(false)}>Home</Link>
             <Link to="/shop" onClick={() => setDrawer(false)}>Shop All Gifts</Link>
+            <Link to="/build-your-hamper" onClick={() => setDrawer(false)}><Gift size={13} /> Build Your Hamper</Link>
             {tree.map((root) => (
               <div key={root.id}>
                 <Link to={`/shop?category=${root.slug}`} onClick={() => setDrawer(false)}>{root.name}</Link>

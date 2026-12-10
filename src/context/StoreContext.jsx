@@ -110,12 +110,19 @@ function recalcLocalCart(lines, couponCode) {
   };
 }
 
+export const HAMPER_ITEM_TAG = 'hamper-item';
+export const isHamperItem = (p) => (p.tags || []).some((t) => String(t).toLowerCase() === HAMPER_ITEM_TAG);
+
 export function StoreProvider({ children }) {
   // With Shopify connected, the catalogue is exactly what Shopify publishes:
   // no demo products, even when nothing is published.
-  const [products, setProducts] = useState(() =>
+  const [allProducts, setProducts] = useState(() =>
     shopify.isShopifyConfigured ? [] : seed.products.map(normalizeSeedProduct)
   );
+  // Single items for the Build Your Hamper page (tag "hamper-item") are kept
+  // out of the shop, home rows and search; they are only sold inside a hamper.
+  const products = useMemo(() => allProducts.filter((p) => !isHamperItem(p)), [allProducts]);
+  const hamperItems = useMemo(() => allProducts.filter(isHamperItem), [allProducts]);
   const [categories] = useState(seed.categories);
   const [loading, setLoading] = useState(shopify.isShopifyConfigured);
   const [cart, setCart] = useState(() => read(KEYS.cart, null) || emptyCart());
@@ -149,7 +156,7 @@ export function StoreProvider({ children }) {
         return;
       }
       try {
-        const live = await shopify.fetchProducts({ first: 250 });
+        const live = await shopify.fetchAllProducts();
         if (!cancelled) {
           // A cart built from demo products cannot be checked out on Shopify.
           const storedCart = read(KEYS.cart, null);
@@ -225,8 +232,8 @@ export function StoreProvider({ children }) {
   /* ------------------------------- catalogue ----------------------------- */
 
   const getProduct = useCallback(
-    (handleOrId) => products.find((p) => p.handle === handleOrId || String(p.legacyId) === String(handleOrId)),
-    [products]
+    (handleOrId) => allProducts.find((p) => p.handle === handleOrId || String(p.legacyId) === String(handleOrId)),
+    [allProducts]
   );
 
   const getProductAsync = useCallback(
@@ -317,6 +324,55 @@ export function StoreProvider({ children }) {
         return recalcLocalCart(lines, couponCode);
       });
       toast('Added to your bag');
+    },
+    [cart.id, couponCode, toast, dataSource]
+  );
+
+  // Adds a whole hamper: the occasion box plus the items picked for it. Every
+  // line carries a "Hamper" attribute, so the bag, the WhatsApp message and
+  // the Shopify order all show which items go inside which box.
+  const addHamperToCart = useCallback(
+    async (entries, label) => {
+      const picked = entries.filter((e) => e.variant && e.quantity > 0);
+      if (!picked.length) return false;
+      const attributes = [{ key: 'Hamper', value: label }];
+      if (dataSource === 'shopify') {
+        const lines = picked.map((e) => ({ merchandiseId: e.variant.id, quantity: e.quantity, attributes }));
+        try {
+          let next;
+          if (cart.id) {
+            next = await shopify.addLines(cart.id, lines);
+          } else {
+            next = await shopify.createCart(lines, couponCode ? [couponCode] : []);
+            if (next?.id) write(KEYS.cartId, next.id);
+          }
+          if (next) {
+            setCart({ ...next, shipping: 0, discount: 0 });
+            toast('Your hamper is in the bag');
+            return true;
+          }
+        } catch (error) {
+          toast(error.message, 'error');
+        }
+        return false;
+      }
+      setCart((prev) => {
+        const added = picked.map((e) => ({
+          id: `${e.variant.id}-${label}`,
+          variantId: e.variant.id,
+          productId: e.product.id,
+          handle: e.product.handle,
+          title: e.product.title,
+          variantTitle: e.variant.title === 'Default Title' ? '' : e.variant.title,
+          image: e.variant.image || e.product.images?.[0] || '',
+          price: e.variant.price ?? e.product.price,
+          quantity: e.quantity,
+          attributes,
+        }));
+        return recalcLocalCart([...prev.lines, ...added], couponCode);
+      });
+      toast('Your hamper is in the bag');
+      return true;
     },
     [cart.id, couponCode, toast, dataSource]
   );
@@ -642,6 +698,7 @@ export function StoreProvider({ children }) {
   const value = useMemo(
     () => ({
       products,
+      hamperItems,
       categories,
       loading,
       cart,
@@ -661,6 +718,7 @@ export function StoreProvider({ children }) {
       searchProducts,
       trackView,
       addToCart,
+      addHamperToCart,
       goToCheckout,
       updateQuantity,
       removeLine,
@@ -679,8 +737,8 @@ export function StoreProvider({ children }) {
       placeDemoOrder,
     }),
     [
-      products, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
-      dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, goToCheckout,
+      products, hamperItems, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
+      dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, addHamperToCart, goToCheckout,
       updateQuantity, removeLine, clearCart, applyCoupon, toggleWishlist, login, register,
       logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
     ]

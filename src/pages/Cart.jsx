@@ -5,6 +5,9 @@ import { useStore } from '../context/StoreContext';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
 
+// Lines added from Build Your Hamper carry a Hamper attribute naming their box.
+const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
+
 const WHATSAPP = '917303757736';
 
 // Online payments are not set up yet: checkout saves the order in Shopify with
@@ -15,7 +18,8 @@ function whatsappCartLink(cart) {
       const variant = line.options?.length
         ? line.options.map((o) => o.value).join(' / ')
         : line.variantTitle && line.variantTitle !== 'Default Title' ? line.variantTitle : '';
-      return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}`;
+      const hamper = hamperOf(line);
+      return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}${hamper ? ` [${hamper}]` : ''}`;
     })
     .join('\n');
   const text = `Hi Preeti & You! I want to order:\n${items}\nTotal: ₹${Math.round(cart.total)}`;
@@ -73,6 +77,7 @@ export default function Cart() {
                     {line.options?.length > 0
                       ? <div className="cart-line-variant">{line.options.map((o) => `${o.name}: ${o.value}`).join(' · ')}</div>
                       : line.variantTitle && line.variantTitle !== 'Default Title' && <div className="cart-line-variant">{line.variantTitle}</div>}
+                    {hamperOf(line) && <div className="cart-line-hamper">🎁 In {hamperOf(line)}</div>}
                     <div className="qty-control">
                       <button onClick={() => updateQuantity(line.id, line.quantity - 1)} aria-label="Decrease quantity">−</button>
                       <span>{line.quantity}</span>
