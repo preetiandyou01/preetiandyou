@@ -136,7 +136,8 @@ body {
 }
 .header-search .input:focus { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(34, 22, 21, 0.06); }
 .count-badge { background: var(--brand); color: #fff; font-weight: 800; }
-.main-nav { gap: 6px 24px; }
+.main-nav { gap: 6px 18px; }
+@media (max-width: 1320px) { .main-nav { gap: 6px 14px; } .nav-link { font-size: 11.5px; letter-spacing: 0.05em; } }
 .nav-link {
   font-size: 12px;
   font-weight: 700;
