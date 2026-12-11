@@ -1,8 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { Heart, Plus, ShoppingBag, Star } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImage } from '../context/SiteImagesContext';
 import { discountPercent } from '../lib/format';
+
+const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
 export default function ProductCard({ product, showQuickAdd = true }) {
   const { wishlist, toggleWishlist, addToCart } = useStore();
@@ -21,27 +23,45 @@ export default function ProductCard({ product, showQuickAdd = true }) {
   // Only real review data is shown; no made-up ratings.
   const rating = Number(product.rating) || 0;
   const reviews = Number(product.reviewCount) || 0;
-  const badge = soldOut ? 'Sold out' : off > 0 ? `${off}% OFF` : product.isTrending ? 'Trending 🔥' : '';
+  const badge = soldOut
+    ? { text: 'Sold out', tone: 'muted' }
+    : off > 0
+      ? { text: `${off}% off`, tone: 'sale' }
+      : product.isTrending
+        ? { text: 'Bestseller', tone: 'ink' }
+        : null;
+  const quickLabel = soldOut ? 'Sold out' : hasChoices ? 'Choose options' : 'Quick add';
+  const quickAdd = () => (hasChoices ? navigate(`/products/${product.handle}`) : addToCart(product, product.variants?.[0], 1));
 
   return (
-    <article className={`product-card ${soldOut ? 'is-soldout' : ''}`}>
-      <Link to={`/products/${product.handle}`} aria-label={product.title} className="pc-image-link">
-        <div className="pc-image-wrap">
-          <img src={image} alt={product.title} loading="lazy" width="400" height="500" />
-          {second && <img className="pc-hover-img" src={second} alt="" loading="lazy" />}
-          {badge && <span className={`pc-badge ${soldOut ? 'pc-badge-muted' : ''}`}>{badge}</span>}
-          {lowStock && !soldOut && <span className="pc-stock">Only {stockLeft} left</span>}
-        </div>
-      </Link>
-      <button
-        className={`pc-wish ${saved ? 'active' : ''}`}
-        onClick={() => toggleWishlist(product)}
-        aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-        title={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-      >
-        <Heart size={15} fill={saved ? 'currentColor' : 'none'} />
-      </button>
+    <article className={`product-card ${soldOut ? 'is-soldout' : ''} ${second ? 'has-second' : ''}`}>
+      <div className="pc-media">
+        <Link to={`/products/${product.handle}`} aria-label={product.title} className="pc-image-link">
+          <div className="pc-image-wrap">
+            <img className="pc-main-img" src={image} alt={product.title} loading="lazy" width="400" height="500" />
+            {second && <img className="pc-hover-img" src={second} alt="" loading="lazy" />}
+          </div>
+        </Link>
+        {badge && <span className={`pc-badge pc-badge-${badge.tone}`}>{badge.text}</span>}
+        <button
+          type="button"
+          className={`pc-wish ${saved ? 'active' : ''}`}
+          onClick={() => toggleWishlist(product)}
+          aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-pressed={saved}
+          title={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+        >
+          <Heart size={16} strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
+        </button>
+        {showQuickAdd && (
+          <button type="button" className="pc-quick" disabled={soldOut} onClick={quickAdd} aria-label={`${quickLabel}: ${product.title}`}>
+            <span className="pc-quick-text"><ShoppingBag size={15} strokeWidth={1.8} /> {quickLabel}</span>
+            <span className="pc-quick-icon" aria-hidden="true"><Plus size={18} strokeWidth={2} /></span>
+          </button>
+        )}
+      </div>
       <div className="pc-body">
+        {product.productType && <div className="pc-kicker">{product.productType}</div>}
         <Link to={`/products/${product.handle}`} className="pc-title">{product.title}</Link>
         {rating > 0 && (
           <div className="pc-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
@@ -50,28 +70,17 @@ export default function ProductCard({ product, showQuickAdd = true }) {
           </div>
         )}
         <div className="pc-price-row">
-          <span className="pc-price">₹{Math.round(product.price).toLocaleString('en-IN')}</span>
+          <span className="pc-price">{rupees(product.price)}</span>
           {product.compareAtPrice > product.price && (
             <>
-              <span className="price-old">₹{Math.round(product.compareAtPrice).toLocaleString('en-IN')}</span>
+              <span className="price-old">{rupees(product.compareAtPrice)}</span>
               <span className="pc-off">{off}% off</span>
             </>
           )}
         </div>
-        <div className="pc-meta">Free delivery</div>
-        {showQuickAdd && (
-          <button
-            className="pc-add"
-            disabled={soldOut}
-            onClick={() =>
-              hasChoices
-                ? navigate(`/products/${product.handle}`)
-                : addToCart(product, product.variants?.[0], 1)
-            }
-          >
-            <ShoppingBag size={15} /> {soldOut ? 'Sold out' : hasChoices ? 'Choose options' : 'Add to Cart'}
-          </button>
-        )}
+        {lowStock && !soldOut
+          ? <div className="pc-meta pc-meta-alert">Only {stockLeft} left</div>
+          : <div className="pc-meta">Free delivery</div>}
       </div>
     </article>
   );
