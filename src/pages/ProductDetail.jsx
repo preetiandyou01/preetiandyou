@@ -1,7 +1,10 @@
 /* eslint-disable react/set-state-in-effect -- view state must reset when the :handle route param changes */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, Share2, MessageCircle, BadgeCheck, Gift } from 'lucide-react';
+import {
+  Heart, ShoppingBag, Truck, RefreshCcw, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight,
+  Share2, MessageCircle, BadgeCheck, Gift, Minus, Plus, Star,
+} from 'lucide-react';
 import { useStore, isHamperItem } from '../context/StoreContext';
 import { GLOW_BOX_HANDLE } from './BuildHamper';
 import { useSiteImage } from '../context/SiteImagesContext';
@@ -10,12 +13,37 @@ import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
 import { Seo, productSchema, breadcrumbSchema } from '../lib/seo';
 
+const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`;
+
+// Adds business days (Mon–Fri) to a date.
+function addBusinessDays(from, days) {
+  const date = new Date(from);
+  let left = days;
+  while (left > 0) {
+    date.setDate(date.getDate() + 1);
+    const day = date.getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
+  return date;
+}
+
+// "16 – 19 Dec": the 4–7 business-day delivery window from today.
+function deliveryWindow(now = new Date()) {
+  const start = addBusinessDays(now, 4);
+  const end = addBusinessDays(now, 7);
+  const day = (d) => d.toLocaleDateString('en-IN', { day: 'numeric' });
+  const month = (d) => d.toLocaleDateString('en-IN', { month: 'short' });
+  return month(start) === month(end)
+    ? `${day(start)} – ${day(end)} ${month(end)}`
+    : `${day(start)} ${month(start)} – ${day(end)} ${month(end)}`;
+}
+
 function Accordion({ title, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="accordion-item">
-      <button className="accordion-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        {title} <ChevronDown size={15} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+    <div className={`accordion-item ${open ? 'is-open' : ''}`}>
+      <button type="button" className="accordion-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        {title} <ChevronDown size={16} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
       </button>
       {open && <div className="accordion-body">{children}</div>}
     </div>
@@ -31,11 +59,15 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(!product);
   const [imageIndex, setImageIndex] = useState(0);
   const [selected, setSelected] = useState({});
+  const [qty, setQty] = useState(1);
+  const trackRef = useRef(null);
 
   useEffect(() => {
     let active = true;
     setImageIndex(0);
     setSelected({});
+    setQty(1);
+    trackRef.current?.scrollTo({ left: 0 });
     setLoading(true);
     getProductAsync(handle).then((found) => {
       if (!active) return;
@@ -59,6 +91,24 @@ export default function ProductDetail() {
     return exact || product.variants.find((v) => v.available) || product.variants[0];
   }, [product, selected]);
 
+  const eta = useMemo(() => deliveryWindow(), []);
+
+  // The gallery is one swipeable strip; thumbnails and arrows scroll it.
+  const showImage = useCallback((index) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const count = track.children.length;
+    const next = Math.max(0, Math.min(count - 1, index));
+    track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+    setImageIndex(next);
+  }, []);
+
+  const onTrackScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || !track.clientWidth) return;
+    setImageIndex(Math.round(track.scrollLeft / track.clientWidth));
+  }, []);
+
   if (loading) return <div className="container"><div className="spinner" /></div>;
   if (!product) {
     return (
@@ -76,12 +126,16 @@ export default function ProductDetail() {
   const displayPrice = variant?.price ?? product.price;
   const displayCompareAt = variant?.compareAtPrice ?? product.compareAtPrice;
   const saved = wishlist.includes(product.handle);
-  const off = displayCompareAt ? discountPercent(displayPrice, displayCompareAt) : Number(product.discount || 0);
+  const off = displayCompareAt > displayPrice ? discountPercent(displayPrice, displayCompareAt) : 0;
   const images = product.images?.length ? product.images : [placeholder];
   const categorySlug = slugify(product.productType || '') || '';
+  const rating = Number(product.rating) || 0;
+  const reviews = Number(product.reviewCount) || 0;
+  const stockLeft = variant?.quantityAvailable;
+  const lowStock = variant?.available && Number.isFinite(stockLeft) && stockLeft > 0 && stockLeft <= 5;
   const similar = products.filter((p) => p.id !== product.id && (
     p.categoryId === product.categoryId || p.productType === product.productType || p.vendor === product.vendor
-  )).slice(0, 10);
+  )).slice(0, 12);
   const recentlyViewed = recent.filter((h) => h !== product.handle).map((h) => getProduct(h)).filter(Boolean);
 
   const specs = [
@@ -99,10 +153,10 @@ export default function ProductDetail() {
     ...(product.productType && categorySlug ? [{ name: product.productType, path: `/shop?category=${categorySlug}` }] : []),
     { name: product.title, path: `/products/${product.handle}` },
   ];
-  const summary = String(product.description || '').replace(/s+/g, ' ').trim();
+  const summary = String(product.description || '').replace(/\s+/g, ' ').trim();
   const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
   const buyNow = async () => {
-    await addToCart(product, variant, 1);
+    await addToCart(product, variant, qty);
     navigate('/checkout');
   };
 
@@ -123,50 +177,86 @@ export default function ProductDetail() {
       ]} />
 
       <div className="pdp">
-        <div className="pdp-gallery">
-          <div className="pdp-thumbs">
-            {images.map((image, index) => (
-              <button className={`pdp-thumb ${index === imageIndex ? 'active' : ''}`} key={`${image}-${index}`} onClick={() => setImageIndex(index)}>
-                <img src={image} alt={`${product.title} view ${index + 1}`} loading="lazy" />
-              </button>
-            ))}
-          </div>
-          <div className="pdp-main-img">
-            <img src={images[imageIndex]} alt={product.title} fetchPriority="high" />
+        <div className={`pdp-gallery ${images.length > 1 ? '' : 'is-single'}`}>
+          {images.length > 1 && (
+            <div className="pdp-thumbs" aria-label="Product photos">
+              {images.map((image, index) => (
+                <button
+                  type="button"
+                  aria-label={`Show photo ${index + 1}`}
+                  aria-current={index === imageIndex}
+                  className={`pdp-thumb ${index === imageIndex ? 'active' : ''}`}
+                  key={`${image}-${index}`}
+                  onClick={() => showImage(index)}
+                >
+                  <img src={image} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="pdp-stage">
+            <div className="pdp-track" ref={trackRef} onScroll={onTrackScroll}>
+              {images.map((image, index) => (
+                <div className="pdp-main-img" key={`${image}-${index}`}>
+                  <img
+                    src={image}
+                    alt={index === 0 ? product.title : `${product.title} view ${index + 1}`}
+                    fetchPriority={index === 0 ? 'high' : undefined}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </div>
+            {off > 0 && <span className="pdp-stage-badge">{off}% off</span>}
+            {images.length > 1 && (
+              <>
+                <button type="button" className="pdp-nav prev" onClick={() => showImage(imageIndex - 1)} disabled={imageIndex === 0} aria-label="Previous photo"><ChevronLeft size={20} /></button>
+                <button type="button" className="pdp-nav next" onClick={() => showImage(imageIndex + 1)} disabled={imageIndex === images.length - 1} aria-label="Next photo"><ChevronRight size={20} /></button>
+                <div className="pdp-dots" aria-hidden="true">
+                  {images.map((image, index) => <span key={`${image}-dot-${index}`} className={index === imageIndex ? 'active' : ''} />)}
+                </div>
+              </>
+            )}
           </div>
         </div>
 
         <div className="pdp-info">
-          <div className="pdp-brand">{product.vendor || 'Preeti & You'}</div>
+          <div className="pdp-brand">
+            {[product.productType, product.vendor || 'Preeti & You'].filter(Boolean).join(' · ')}
+          </div>
           <h1 className="pdp-title">{product.title}</h1>
+          {rating > 0 && (
+            <div className="pdp-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+              <span className="pdp-stars" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={14} fill={n <= Math.round(rating) ? 'currentColor' : 'none'} />)}
+              </span>
+              {rating.toFixed(1)}{reviews > 0 && <span> · {reviews} reviews</span>}
+            </div>
+          )}
           <div className="pdp-price">
-            ₹{Math.round(displayPrice).toLocaleString('en-IN')}
-            {displayCompareAt && displayCompareAt > displayPrice && (
+            <span className="pdp-price-now">{rupees(displayPrice)}</span>
+            {off > 0 && (
               <>
-                <span className="price-old">₹{Math.round(displayCompareAt).toLocaleString('en-IN')}</span>
-                <span className="badge">{off}% OFF</span>
+                <span className="price-old">{rupees(displayCompareAt)}</span>
+                <span className="pdp-save">Save {rupees(displayCompareAt - displayPrice)} ({off}% off)</span>
               </>
             )}
           </div>
-          <p className="pdp-tax">Inclusive of all taxes · Free delivery on all orders</p>
-
-          <ul className="pdp-chips">
-            <li><Truck size={14} /> Free delivery</li>
-            <li><BadgeCheck size={14} /> Ready to gift</li>
-            <li><ShieldCheck size={14} /> Secure checkout</li>
-          </ul>
+          <p className="pdp-tax">Inclusive of all taxes · Free delivery across India</p>
 
           {Object.entries(product.options || {}).map(([name, values]) => (
             <div className="pdp-option" key={name}>
-              <div className="pdp-option-head"><span>{name}: <b>{selected[name] || values?.[0]}</b></span></div>
+              <div className="pdp-option-head"><span>{name}</span><b>{selected[name] || values?.[0]}</b></div>
               <div className="size-grid">
                 {(values || []).map((value) => {
                   const optionVariant = product.variants.find((v) => Object.entries(selected).every(([k, val]) => k === name || v.options?.[k] === val) && v.options?.[name] === value);
                   return (
                     <button
+                      type="button"
                       key={value}
                       className={`size-btn ${selected[name] === value ? 'active' : ''}`}
                       disabled={optionVariant && !optionVariant.available}
+                      aria-pressed={selected[name] === value}
                       onClick={() => setSelected((prev) => ({ ...prev, [name]: value }))}
                     >
                       {value}
@@ -178,6 +268,7 @@ export default function ProductDetail() {
           ))}
 
           {!product.available && <p className="form-error">This item is currently out of stock.</p>}
+          {lowStock && <p className="pdp-low">Only {stockLeft} left. Order soon.</p>}
 
           {(isHamperItem(product) || product.handle === GLOW_BOX_HANDLE) && (
             <Link to="/build-your-hamper" className="bh-pdp-cta">
@@ -190,37 +281,61 @@ export default function ProductDetail() {
             </Link>
           )}
 
-          <div className="pdp-actions">
-            <button className="btn btn-primary btn-cart" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>
-              <ShoppingBag size={17} /> Add to Bag
-            </button>
-            <button className={`btn btn-outline ${saved ? 'text-amber' : ''}`} onClick={() => toggleWishlist(product)} title="Save to wishlist">
-              <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
-            </button>
-            <button className="btn btn-outline" onClick={async () => {
-              try {
-                await navigator.clipboard?.writeText(window.location.href);
-                toast('Gift link copied');
-              } catch {
-                toast('Unable to copy link', 'error');
-              }
-            }} title="Share"><Share2 size={16} /></button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <button className="btn btn-dark" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
-            <a
-              className="btn btn-outline"
-              href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I want to customize: ${product.title}`)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={15} /> Customize on WhatsApp
-            </a>
+          <div className="pdp-buybox">
+            <div className="pdp-actions">
+              <div className="pdp-qty" role="group" aria-label="Quantity">
+                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity"><Minus size={15} /></button>
+                <span aria-live="polite">{qty}</span>
+                <button type="button" onClick={() => setQty((q) => Math.min(10, q + 1))} disabled={qty >= 10} aria-label="Increase quantity"><Plus size={15} /></button>
+              </div>
+              <button type="button" className="btn btn-primary btn-cart" disabled={!variant?.available} onClick={() => addToCart(product, variant, qty)}>
+                <ShoppingBag size={17} /> Add to Bag
+              </button>
+              <button
+                type="button"
+                className={`btn btn-outline pdp-icon-btn ${saved ? 'is-saved' : ''}`}
+                onClick={() => toggleWishlist(product)}
+                aria-pressed={saved}
+                aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                title="Save to wishlist"
+              >
+                <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
+              </button>
+            </div>
+            <button type="button" className="btn btn-dark pdp-buy" disabled={!variant?.available} onClick={buyNow}>Buy it now</button>
+            <div className="pdp-secondary">
+              <a
+                href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I want to customize: ${product.title}`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={15} /> Customize on WhatsApp
+              </a>
+              <button type="button" onClick={async () => {
+                try {
+                  await navigator.clipboard?.writeText(window.location.href);
+                  toast('Gift link copied');
+                } catch {
+                  toast('Unable to copy link', 'error');
+                }
+              }}><Share2 size={15} /> Share</button>
+            </div>
           </div>
 
-          <div className="pdp-note" style={{ marginTop: 18 }}><Truck size={14} /> Free delivery on all orders · Estimated 4–7 days</div>
-          <div className="pdp-note"><RefreshCcw size={14} /> Easy returns and exchange within 14 days</div>
-          <div className="pdp-note"><ShieldCheck size={14} /> Beautiful gift packaging &amp; secure checkout</div>
+          <div className="pdp-delivery">
+            <Truck size={20} strokeWidth={1.6} />
+            <span>
+              <b>Free delivery · arrives {eta}</b>
+              <small>Usually 4–7 business days across India</small>
+            </span>
+          </div>
+
+          <ul className="pdp-trust">
+            <li><Gift size={18} strokeWidth={1.6} /><span><b>Gift-ready</b><small>Beautifully packed</small></span></li>
+            <li><RefreshCcw size={18} strokeWidth={1.6} /><span><b>Easy returns</b><small>Within 14 days</small></span></li>
+            <li><ShieldCheck size={18} strokeWidth={1.6} /><span><b>Secure checkout</b><small>Safe &amp; private</small></span></li>
+            <li><BadgeCheck size={18} strokeWidth={1.6} /><span><b>2 design options</b><small>Personalise it</small></span></li>
+          </ul>
 
           <div className="pdp-details">
             <Accordion title="Gift Description" defaultOpen>
@@ -250,11 +365,11 @@ export default function ProductDetail() {
 
       <div className="pdp-sticky" role="region" aria-label="Quick buy">
         <div className="pdp-sticky-price">
-          <b>₹{Math.round(displayPrice).toLocaleString('en-IN')}</b>
+          <b>{rupees(displayPrice)}</b>
           <small>Free delivery</small>
         </div>
-        <button className="btn btn-outline btn-cart-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, 1)}>Add to Cart</button>
-        <button className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
+        <button type="button" className="btn btn-outline btn-cart-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, qty)}>Add to Bag</button>
+        <button type="button" className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
       </div>
 
       {similar.length > 0 && (
