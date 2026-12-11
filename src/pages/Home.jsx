@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Gift, Heart, Sparkles, Camera, ShieldCheck, Truck, MessageCircle, ArrowRight, BadgeIndianRupee, ChevronDown,
+  Gift, Heart, Sparkles, Camera, ShieldCheck, Truck, MessageCircle, ArrowRight, ChevronDown,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
@@ -25,13 +25,6 @@ const categoryTiles = [
   { name: 'Gift Hampers', link: '/shop?category=gift-hampers', match: ['hamper'] },
   { name: 'Gifts for Her', link: '/shop?category=gifts-for-her', match: ['bracelet', 'necklace'] },
   { name: 'Budget Picks', link: '/shop?sort=price_low', match: ['set', 'pendant'] },
-];
-
-const usps = [
-  { icon: Truck, title: 'Free Delivery', text: 'Every order, all over India' },
-  { icon: BadgeIndianRupee, title: 'Pocket-friendly', text: 'Prices include all taxes' },
-  { icon: Camera, title: 'Your Photos, Your Story', text: 'Personalised frames & polaroids' },
-  { icon: ShieldCheck, title: 'Secure Checkout', text: 'Payments protected by Shopify' },
 ];
 
 // "Pick your vibe": one tile per relationship, each linking to a category that
@@ -230,17 +223,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <div className="usp-strip">
-        <div className="container usp-grid">
-          {usps.map(({ icon: Icon, title, text }) => (
-            <div className="usp" key={title}>
-              <span className="usp-icon" aria-hidden="true"><Icon size={20} /></span>
-              <span><b>{title}</b><small>{text}</small></span>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {loading && !products.length && <div className="container"><div className="spinner" /></div>}
 
