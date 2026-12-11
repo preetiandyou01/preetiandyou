@@ -136,11 +136,11 @@ body {
 }
 .header-search .input:focus { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(34, 22, 21, 0.06); }
 .count-badge { background: var(--brand); color: #fff; font-weight: 800; }
-.main-nav { gap: 30px; }
+.main-nav { gap: 6px 24px; }
 .nav-link {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink);
   position: relative;
@@ -155,9 +155,10 @@ body {
   transform-origin: left;
   transition: transform 0.3s var(--ease);
 }
-.nav-link:hover::before, .nav-link.active::before, .nav-item:hover .nav-link::before { transform: scaleX(1); }
-.nav-link:hover, .nav-link.active, .nav-item:hover .nav-link { color: var(--ink); }
-.nav-hot { color: var(--brand); }
+.nav-link:hover::before, .nav-item:hover .nav-link::before { transform: scaleX(1); }
+.nav-link, .nav-link.active { color: var(--ink); }
+.nav-link:hover, .nav-item:hover .nav-link { color: var(--ink); }
+.nav-link.nav-hot, .nav-link.nav-hot.active { color: var(--brand); }
 .nav-hot::after { letter-spacing: 0.06em; }
 
 /* ------------------------------- surfaces ---------------------------- */
