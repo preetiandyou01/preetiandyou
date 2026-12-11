@@ -189,7 +189,7 @@ async function ensureExpenseDefinition(gql) {
         name: 'Business expense',
         description: 'Expenses added from the store admin (Kharcha).',
         displayNameKey: 'category',
-        access: { admin: 'MERCHANT_READ_WRITE', storefront: 'NONE' },
+        access: { storefront: 'NONE' },
         fieldDefinitions: [
           { key: 'date', name: 'Date', type: 'date', required: true },
           { key: 'category', name: 'Category', type: 'single_line_text_field', required: true },

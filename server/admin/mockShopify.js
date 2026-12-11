@@ -130,7 +130,11 @@ export function createMockShopify({ now = new Date() } = {}) {
     },
     AdminLocations: () => ({ locations: { nodes: [{ id: 'gid://shopify/Location/1', name: 'Shop' }] } }),
     AdminExpenseDefinition: () => ({ metaobjectDefinitionByType: expenseDefinition }),
-    AdminCreateExpenseDefinition: () => {
+    AdminCreateExpenseDefinition: ({ definition }) => {
+      // Shopify refuses admin access on types that are not app-reserved ($app:...).
+      if (definition?.access?.admin && !String(definition.type).startsWith('$app:')) {
+        return { metaobjectDefinitionCreate: { metaobjectDefinition: null, userErrors: [{ field: ['definition', 'access', 'admin'], message: 'Admin access can only be specified on metaobject definitions that have an app-reserved type.' }] } };
+      }
       expenseDefinition = { id: gid('MetaobjectDefinition') };
       return { metaobjectDefinitionCreate: ok({ metaobjectDefinition: expenseDefinition }) };
     },
