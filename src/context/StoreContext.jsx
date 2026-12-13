@@ -279,6 +279,11 @@ export function StoreProvider({ children }) {
     async (product, variant, quantity = 1) => {
       const chosen = variant || product.variants?.[0];
       if (!chosen) return;
+      // Hamper items are sold only inside a hamper (see addHamperToCart).
+      if (isHamperItem(product)) {
+        toast('This gift goes inside a hamper. Add it from Build Your Hamper.', 'error');
+        return;
+      }
       if (dataSource === 'shopify' && !String(chosen.id).startsWith('legacy-')) {
         try {
           let next;

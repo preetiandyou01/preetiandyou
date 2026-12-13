@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag, Lock, ArrowRight, Truck, MessageCircle } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
+import { useStore, isHamperItem } from '../context/StoreContext';
+import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
 
@@ -32,7 +33,19 @@ export default function Cart() {
   const navigate = useNavigate();
 
 
+  // Hamper items are sold only inside a hamper. If the box was removed from the
+  // bag, its items cannot be ordered on their own.
+  const boxed = new Set(cart.lines.filter((l) => isBox(getProduct(l.handle) || { handle: l.handle })).map(hamperOf).filter(Boolean));
+  const loose = cart.lines.filter((l) => {
+    const p = getProduct(l.handle);
+    return p && isHamperItem(p) && !(hamperOf(l) && boxed.has(hamperOf(l)));
+  });
+
   const checkout = () => {
+    if (loose.length) {
+      toast('Some gifts can only go inside a hamper box. Remove them or build a hamper.', 'error');
+      return;
+    }
     if (isShopify && cart.checkoutUrl) {
       goToCheckout();
     } else if (cart.lines.length) {
@@ -116,7 +129,14 @@ export default function Cart() {
               <b>Order now, pay on WhatsApp</b>
               <span>Place your order with your address. We confirm it on WhatsApp and you pay by UPI or Cash on Delivery.</span>
             </div>
-            <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={checkout}>
+            {loose.length > 0 && (
+              <div className="bh-cart-warn" role="alert">
+                <b>These gifts need a hamper box</b>
+                <span>{loose.map((l) => l.title).join(', ')}. Remove them, or put them in a box on Build Your Hamper.</span>
+                <Link to="/build-your-hamper">Build Your Hamper →</Link>
+              </div>
+            )}
+            <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={checkout} disabled={loose.length > 0}>
               <Lock size={15} /> Place Order <ArrowRight size={15} />
             </button>
             <a className="btn btn-outline btn-block wa-order-btn" href={whatsappCartLink(cart)} target="_blank" rel="noreferrer">

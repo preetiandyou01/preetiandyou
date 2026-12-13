@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, Search as SearchIcon } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
@@ -212,6 +212,7 @@ export default function Shop() {
         <div className="active-chips">
           {category && <button className="chip" onClick={() => clearParam('category')}>{categoryName || category} <X size={12} /></button>}
           {gift && <button className="chip" onClick={() => clearParam('gift')}>{gift.name} <X size={12} /></button>}
+          {gift?.kind === 'recipient' && <Link className="chip chip-link" to={`/build-your-hamper?for=${gift.slug}`}>Build a hamper for {gift.name} →</Link>}
           {search && <button className="chip" onClick={() => clearParam('search')}>“{search}” <X size={12} /></button>}
           {section && <button className="chip" onClick={() => clearParam('section')}>{section} <X size={12} /></button>}
           {activeChips.map(({ key, value }) => (

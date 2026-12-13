@@ -7,6 +7,7 @@ import './styles/pages.css';
 import './styles/revamp.css';
 import './styles/luxe.css';
 import './styles/navbar.css';
+import './styles/hamper.css';
 
 // index.html (and the pre-rendered product pages) carry fallback tags for crawlers
 // that skip JavaScript. Remove them so each page's <Seo /> tags are the only ones.
