@@ -156,3 +156,35 @@
   .mk-join .ar-hero-art { display: none; }
   .mk-page .mk-hero.mk-hero-luxe { padding: 26px 20px; border-radius: 22px; }
 }
+
+/* Artist cards: details from the artist profile. */
+.ar-monogram { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 64px; font-weight: 600; color: #fff; background: linear-gradient(140deg, var(--brand), var(--primary-dark)); }
+.ar-artist-city { display: inline-flex; align-items: center; gap: 4px; }
+.ar-artist-city svg { color: var(--brand); }
+.ar-artist-bio { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ar-artist-insta { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.ar-artist-insta:hover { color: var(--primary-dark); }
+.ar-artist-soon { margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--primary-soft); font-size: 12px; font-weight: 700; color: var(--primary-dark); }
+.ar-artist-link:hover { text-decoration: underline; }
+
+/* Join page: apply section. */
+.ar-apply { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+.ar-apply-side { position: sticky; top: calc(var(--header-h, 72px) + 16px); padding: 26px; border-radius: 24px; background: linear-gradient(160deg, #FFE7E1, var(--blush)); border: 1px solid var(--line); }
+.ar-apply-side h3, .ar-apply-login h3 { margin: 0 0 14px; font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--ink); }
+.ar-apply-side ul { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-soft); }
+.ar-apply-side li { display: flex; gap: 8px; align-items: flex-start; }
+.ar-apply-side li svg { flex: none; margin-top: 2px; color: var(--brand); }
+.ar-apply-side p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.ar-apply-side p a { font-weight: 700; color: var(--primary-dark); text-decoration: underline; }
+.ar-apply-main { display: grid; gap: 12px; min-width: 0; }
+.ar-apply-main .biz-card { border-radius: 24px; padding: 26px; box-shadow: 0 14px 40px rgba(60, 20, 15, .06); }
+.ar-apply-main .biz-form h2 { font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+.ar-apply-login { text-align: center; padding: 40px 28px !important; }
+.ar-apply-login p { max-width: 440px; margin: 0 auto; color: var(--ink-soft); line-height: 1.65; }
+.ar-apply-icon { display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; margin-bottom: 12px; border-radius: 18px; background: var(--primary-soft); color: var(--primary-dark); }
+@media (max-width: 900px) {
+  .ar-apply { grid-template-columns: 1fr; gap: 14px; }
+  .ar-apply-side { position: static; padding: 20px; }
+  .ar-apply-main .biz-card { padding: 20px 16px; }
+  .ar-monogram { font-size: 46px; }
+}

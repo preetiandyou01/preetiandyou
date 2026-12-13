@@ -101,7 +101,7 @@ const isSecure = (req, env) => env.NODE_ENV === 'production' || env.VERCEL === '
 const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
 
 export function createArtistHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
-  const { artist: actions } = createMarketplaceActions({ env, fetchImpl, now });
+  const { artist: actions, directory } = createMarketplaceActions({ env, fetchImpl, now });
   const store = createActions({ env, fetchImpl, ...(now ? { now } : {}) });
   const failed = new Map();
 
@@ -132,6 +132,9 @@ export function createArtistHandler({ env = process.env, fetchImpl = fetch, now 
         const token = createArtistToken({ customerId: customer.id, email: customer.email || '' }, secret);
         return send(res, 200, { ok: true }, { 'Set-Cookie': cookie(token, { secure, maxAge: SESSION_DAYS * 86400 }) });
       }
+
+      // Anyone may read the public artist list (approved artists, public fields only).
+      if (action === 'public.artists') return send(res, 200, await directory(), { 'Cache-Control': 'public, max-age=60, s-maxage=300' });
 
       if (action === 'logout') return send(res, 200, { ok: true }, { 'Set-Cookie': cookie('', { secure, maxAge: 0 }) });
 

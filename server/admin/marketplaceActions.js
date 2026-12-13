@@ -335,5 +335,10 @@ export function createMarketplaceActions(opts = {}) {
     },
   };
 
-  return { admin, artist: artistActions };
+  // Public list for the /artists page: approved artists only, no contact or payout details.
+  const directory = async () => ({
+    artists: (await m.listArtists()).filter((a) => a.status === 'approved').map(publicArtist),
+  });
+
+  return { admin, artist: artistActions, directory };
 }

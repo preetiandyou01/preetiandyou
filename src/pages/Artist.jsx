@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ImagePlus, Package, Palette, Pencil, Plus, Wallet, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ImagePlus, Package, Palette, Pencil, Plus, Sparkles, UserPlus, Wallet, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Seo } from '../lib/seo';
 import { artistApi, connectArtist } from '../lib/artistApi';
 import { inr, shortDate } from '../lib/adminApi';
 import { fileToImageDataUrl } from '../lib/imageFile';
 import { Empty, Loading, Notice } from '../components/admin/BizCommon';
+import { Breadcrumbs } from '../components/Common';
+import { ArtistCrafts, ArtistCta, ArtistFaq, ArtistPerks, ArtistSteps } from '../components/ArtistBlocks';
 import '../styles/admin.css';
 import '../styles/market.css';
 import '../styles/artists.css';
@@ -21,42 +23,86 @@ const REVIEW = {
 const STATUS_LABELS = { new: 'New', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 const EMPTY_PRODUCT = { title: '', description: '', category: '', price: '', compareAtPrice: '', stock: '1', images: [] };
 
-function Intro({ user }) {
+const NEED = ['Your name and a store or brand name', 'Mobile number and city', 'Instagram or portfolio link (if you have one)', 'A UPI ID for payouts'];
+
+function Join({ user, notice, setNotice, onApplied }) {
   return (
-    <>
-      <Seo title="Become an Artist · Sell with Preeti & You" description="Handmade artists: sell your photo frames, sketches, crochet, jewellery and personalised gifts on Preeti & You. Free to join." path="/artist" />
-      <div className="mk-hero mk-hero-luxe mk-join">
-        <div>
+    <div className="ar-page">
+      <Seo title="Become an Artist · Sell with Preeti & You" description="Handmade artists: sell your sketches, crochet, jewellery, paintings and personalised gifts on Preeti & You. Free to join, payouts on UPI." path="/artist" />
+      <div className="container"><Breadcrumbs items={[{ label: 'Our Artists', to: '/artists' }, { label: 'Become an Artist' }]} /></div>
+
+      <header className="container ar-hero">
+        <div className="ar-hero-copy">
           <span className="ar-kicker"><Palette size={14} /> Become an Artist</span>
-          <h1>Apna handmade kaam <em>Preeti &amp; You</em> par becho</h1>
+          <h1>Sell your <em>handmade</em> art with us</h1>
           <p>
-            Photo frames, portrait sketches, crochet, jewellery, cards aur personalised gifts banate ho? Artist account banao,
-            product upload karo. Hamari team approve karegi aur aapka product website par live ho jayega.
+            Make sketches, crochet, jewellery, paintings, cards or personalised gifts? Join the Preeti &amp; You artist family.
+            Send a short form, and once our team approves you, upload your products and start selling across India.
           </p>
           <div className="ar-actions">
             {user ? (
-              <a className="btn btn-primary btn-lg" href="#mk-apply">Form bharo <ArrowRight size={16} /></a>
+              <a className="btn btn-primary btn-lg" href="#mk-apply">Apply now <ArrowRight size={16} /></a>
             ) : (
               <>
-                <Link className="btn btn-primary btn-lg" to="/register?redirect=%2Fartist">Account banao <ArrowRight size={16} /></Link>
-                <Link className="btn ar-btn-ghost btn-lg" to="/login?redirect=%2Fartist">Login karo</Link>
+                <Link className="btn btn-primary btn-lg" to="/register?redirect=%2Fartist">Create account &amp; apply <ArrowRight size={16} /></Link>
+                <Link className="btn ar-btn-ghost btn-lg" to="/login?redirect=%2Fartist">I have an account</Link>
               </>
             )}
           </div>
-          <Link className="mk-more" to="/artists">Hamare artists aur fayde dekho <ArrowRight size={14} /></Link>
+          <ul className="ar-ticks">
+            <li><CheckCircle2 size={15} /> Free to join</li>
+            <li><CheckCircle2 size={15} /> Your name on your products</li>
+            <li><CheckCircle2 size={15} /> Payouts on UPI</li>
+          </ul>
         </div>
         <div className="ar-hero-art" aria-hidden="true">
-          <img className="ar-hero-main" src={ARTIST_PHOTOS.studio} alt="" />
+          <img className="ar-hero-main" src={ARTIST_PHOTOS.studio} alt="" width="560" height="640" />
           <img className="ar-hero-side ar-hero-side-1" src={ARTIST_PHOTOS.sketch} alt="" loading="lazy" />
+          <img className="ar-hero-side ar-hero-side-2" src={ARTIST_PHOTOS.jewel} alt="" loading="lazy" />
+          <span className="ar-hero-badge"><Sparkles size={16} /> Approval in 2–3 days</span>
         </div>
-      </div>
-      <div className="mk-steps">
-        <div><b>1. Join karo</b>Apne customer account se login karke artist form bharo.</div>
-        <div><b>2. Approval</b>Team aapka profile check karke approve karegi.</div>
-        <div><b>3. Product upload</b>Photos, price, stock daalo. Har product approve hone ke baad live hota hai.</div>
-        <div><b>4. Kamai</b>Har sale ka hisaab dashboard par. Commission kat ke payout UPI par.</div>
-      </div>
-    </>
+      </header>
+
+      <ArtistCrafts />
+      <ArtistPerks />
+      <ArtistSteps />
+
+      <section id="mk-apply" className="container ar-section" aria-labelledby="mk-apply-title">
+        <div className="ar-head">
+          <span className="ar-eyebrow">Takes 2 minutes</span>
+          <h2 id="mk-apply-title">Apply to sell</h2>
+        </div>
+        <div className="ar-apply">
+          <aside className="ar-apply-side">
+            <h3>What you need</h3>
+            <ul>{NEED.map((n) => <li key={n}><CheckCircle2 size={16} /> {n}</li>)}</ul>
+            <p>Questions? <a href="https://wa.me/917303757736?text=Hi%2C%20I%20want%20to%20sell%20my%20art%20on%20Preeti%20%26%20You" target="_blank" rel="noreferrer">Chat with us on WhatsApp</a></p>
+            <Link className="mk-more" to="/artists">Meet our artists <ArrowRight size={14} /></Link>
+          </aside>
+          <div className="ar-apply-main">
+            {user ? (
+              <>
+                <Notice notice={notice} onClose={() => setNotice(null)} />
+                <ApplyForm artist={null} onDone={onApplied} setNotice={setNotice} />
+              </>
+            ) : (
+              <div className="biz-card ar-apply-login">
+                <span className="ar-apply-icon"><UserPlus size={24} /></span>
+                <h3>Log in to apply</h3>
+                <p>The artist form uses your Preeti &amp; You account, so you can track your approval, products and earnings in one place.</p>
+                <div className="ar-actions ar-actions-center">
+                  <Link className="btn btn-primary" to="/register?redirect=%2Fartist">Create account</Link>
+                  <Link className="btn ar-btn-ghost" to="/login?redirect=%2Fartist">Log in</Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <ArtistFaq />
+      <ArtistCta to={user ? '#mk-apply' : '/register?redirect=%2Fartist'} label={user ? 'Apply now' : 'Create account & apply'} />
+    </div>
   );
 }
 
@@ -81,7 +127,7 @@ function ApplyForm({ artist, onDone, setNotice }) {
     }
   };
   return (
-    <form id="mk-apply" className="biz-card biz-form" onSubmit={submit}>
+    <form className="biz-card biz-form" onSubmit={submit}>
       <h2>{artist ? 'Form dobara bhejo' : 'Artist banne ka form'}</h2>
       <p className="biz-muted">2 minute ka form. Approval ke baad aap apne products khud upload kar paoge.</p>
       <div className="biz-fields">
@@ -387,7 +433,7 @@ export default function Artist() {
   }, [user, storeLoading, load]);
 
   if (storeLoading) return <div className="mk-page"><Loading /></div>;
-  if (!user) return <div className="mk-page"><Intro user={null} /></div>;
+  if (!user) return <Join user={null} />;
   if (state.loading) return <div className="mk-page"><Loading /></div>;
   if (state.error) {
     return (
@@ -402,16 +448,11 @@ export default function Artist() {
   }
 
   const { artist, categories, maxImages } = state.me;
+  if (!artist) return <Join user={user} notice={notice} setNotice={setNotice} onApplied={load} />;
   return (
     <div className="mk-page">
       <Seo title="Artist dashboard" noindex />
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      {!artist && (
-        <>
-          <Intro user={user} />
-          <ApplyForm artist={null} onDone={load} setNotice={setNotice} />
-        </>
-      )}
       {artist?.status === 'pending' && (
         <div className="mk-hero mk-hero-luxe">
           <span className="ar-kicker"><Palette size={14} /> Approval pending</span>
