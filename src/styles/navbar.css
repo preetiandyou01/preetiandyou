@@ -6,7 +6,7 @@
    ===================================================================== */
 
 :root { --header-h: 76px; }
-@media (max-width: 1239px) { :root { --header-h: 118px; } }
+@media (max-width: 1359px) { :root { --header-h: 118px; } }
 @media (max-width: 900px) { :root { --header-h: 60px; } }
 
 .site-header.nv {
@@ -410,7 +410,7 @@
 
 /* ----------------------------- breakpoints --------------------------- */
 /* Mid widths: links drop to their own centred row under the bar. */
-@media (max-width: 1239px) {
+@media (max-width: 1359px) {
   .nv-bar {
     grid-template-columns: 1fr auto;
     grid-template-areas: 'logo actions' 'links links';
