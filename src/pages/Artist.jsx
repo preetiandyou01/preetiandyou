@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ImagePlus, Package, Palette, Pencil, Plus, Wallet, X } from 'lucide-react';
+import { ArrowRight, ImagePlus, Package, Palette, Pencil, Plus, Wallet, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Seo } from '../lib/seo';
 import { artistApi, connectArtist } from '../lib/artistApi';
@@ -9,6 +9,8 @@ import { fileToImageDataUrl } from '../lib/imageFile';
 import { Empty, Loading, Notice } from '../components/admin/BizCommon';
 import '../styles/admin.css';
 import '../styles/market.css';
+import '../styles/artists.css';
+import { ARTIST_PHOTOS } from '../data/artistPhotos';
 
 const REVIEW = {
   pending: ['Approval pending', 'mk-pending'],
@@ -22,20 +24,30 @@ const EMPTY_PRODUCT = { title: '', description: '', category: '', price: '', com
 function Intro({ user }) {
   return (
     <>
-      <Seo title="Sell with Preeti & You" description="Handmade artists: sell your photo frames, sketches, crochet, jewellery and personalised gifts on Preeti & You." />
-      <div className="mk-hero">
-        <h1>Apna handmade kaam Preeti &amp; You par becho</h1>
-        <p>
-          Photo frames, portrait sketches, crochet, jewellery, cards aur personalised gifts banate ho? Artist account banao,
-          product upload karo. Hamari team approve karegi aur aapka product website par live ho jayega.
-        </p>
-        <div className="mk-hero-actions">
-          {user ? null : (
-            <>
-              <Link className="btn btn-primary" to="/register?redirect=%2Fartist">Account banao</Link>
-              <Link className="btn btn-outline" to="/login?redirect=%2Fartist">Login karo</Link>
-            </>
-          )}
+      <Seo title="Become an Artist · Sell with Preeti & You" description="Handmade artists: sell your photo frames, sketches, crochet, jewellery and personalised gifts on Preeti & You. Free to join." path="/artist" />
+      <div className="mk-hero mk-hero-luxe mk-join">
+        <div>
+          <span className="ar-kicker"><Palette size={14} /> Become an Artist</span>
+          <h1>Apna handmade kaam <em>Preeti &amp; You</em> par becho</h1>
+          <p>
+            Photo frames, portrait sketches, crochet, jewellery, cards aur personalised gifts banate ho? Artist account banao,
+            product upload karo. Hamari team approve karegi aur aapka product website par live ho jayega.
+          </p>
+          <div className="ar-actions">
+            {user ? (
+              <a className="btn btn-primary btn-lg" href="#mk-apply">Form bharo <ArrowRight size={16} /></a>
+            ) : (
+              <>
+                <Link className="btn btn-primary btn-lg" to="/register?redirect=%2Fartist">Account banao <ArrowRight size={16} /></Link>
+                <Link className="btn ar-btn-ghost btn-lg" to="/login?redirect=%2Fartist">Login karo</Link>
+              </>
+            )}
+          </div>
+          <Link className="mk-more" to="/artists">Hamare artists aur fayde dekho <ArrowRight size={14} /></Link>
+        </div>
+        <div className="ar-hero-art" aria-hidden="true">
+          <img className="ar-hero-main" src={ARTIST_PHOTOS.studio} alt="" />
+          <img className="ar-hero-side ar-hero-side-1" src={ARTIST_PHOTOS.sketch} alt="" loading="lazy" />
         </div>
       </div>
       <div className="mk-steps">
@@ -69,8 +81,9 @@ function ApplyForm({ artist, onDone, setNotice }) {
     }
   };
   return (
-    <form className="biz-card biz-form" onSubmit={submit}>
+    <form id="mk-apply" className="biz-card biz-form" onSubmit={submit}>
       <h2>{artist ? 'Form dobara bhejo' : 'Artist banne ka form'}</h2>
+      <p className="biz-muted">2 minute ka form. Approval ke baad aap apne products khud upload kar paoge.</p>
       <div className="biz-fields">
         <label className="admin-field"><span>Aapka naam *</span><input className="input" required value={form.name} onChange={set('name')} /></label>
         <label className="admin-field"><span>Store / brand naam * (product par dikhega)</span><input className="input" required maxLength={60} value={form.storeName} onChange={set('storeName')} /></label>
@@ -400,9 +413,11 @@ export default function Artist() {
         </>
       )}
       {artist?.status === 'pending' && (
-        <div className="mk-hero">
-          <h1>Shukriya, {artist.name.split(' ')[0]}! 🎨</h1>
-          <p>“{artist.storeName}” ka form mil gaya hai. Team approve karegi, phir aap yahin se products add kar paoge.</p>
+        <div className="mk-hero mk-hero-luxe">
+          <span className="ar-kicker"><Palette size={14} /> Approval pending</span>
+          <h1>Shukriya, <em>{artist.name.split(' ')[0]}</em>!</h1>
+          <p>“{artist.storeName}” ka form mil gaya hai. Team 2–3 din mein check karegi, phir aap yahin se products add kar paoge.</p>
+          <Link className="mk-more" to="/artists">Tab tak hamare artists dekho <ArrowRight size={14} /></Link>
         </div>
       )}
       {artist?.status === 'rejected' && (
@@ -416,7 +431,8 @@ export default function Artist() {
       )}
       {artist?.status === 'approved' && (
         <>
-          <div className="mk-hero">
+          <div className="mk-hero mk-hero-luxe">
+            <span className="ar-kicker"><Palette size={14} /> Artist dashboard</span>
             <h1>{artist.storeName}</h1>
             <p>Products add karo, unka status dekho aur apni kamai ka hisaab rakho.</p>
           </div>

@@ -236,10 +236,17 @@ async function main() {
     body: `<h1>About Preeti &amp; You</h1><p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, polaroids, gift hampers and jewellery, with free delivery across India. WhatsApp: ${PHONE}.</p>`,
   }));
 
+  write('/artists', page(template, {
+    url: '/artists',
+    title: 'Our Artists · Become an Artist | Preeti & You',
+    description: 'Meet the artists behind Preeti & You and join our artist family. Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts across India.',
+    body: '<h1>Our Dream Artist Family</h1><p>Sketch artists, crochet makers, jewellery designers and painters from across India create with Preeti &amp; You. Joining is free: send the artist form, upload your products after approval, and get paid on UPI.</p><p><a href="/artist">Become an Artist</a></p>',
+  }));
+
   const today = new Date().toISOString().slice(0, 10);
   const categories = ['jewellery-accessories', 'photo-frames', 'personalised-gifts', 'gift-hampers', 'gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts', 'under-299-gifts'];
   const urls = [
-    ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/contact', '0.5', today],
+    ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/contact', '0.5', today],
     ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ...categories.map((c) => [`/shop?category=${c}`, '0.7', today]),
     ...products.map((p) => [`/products/${p.handle}`, '0.8', (p.updatedAt || today).slice(0, 10)]),
