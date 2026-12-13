@@ -5,6 +5,7 @@
 // artist from that cookie, so one artist can never read or change another artist's data.
 import crypto from 'node:crypto';
 import { readCookie, sessionSecret } from './auth.js';
+import { createActions } from './actions.js';
 import { createMarketplaceActions } from './marketplaceActions.js';
 import { isShopifyAdminConfigured, ShopifyError, storeDomain } from './shopify.js';
 
@@ -101,6 +102,7 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.r
 
 export function createArtistHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
   const { artist: actions } = createMarketplaceActions({ env, fetchImpl, now });
+  const store = createActions({ env, fetchImpl, ...(now ? { now } : {}) });
   const failed = new Map();
 
   return async function handler(req, res) {
@@ -135,6 +137,9 @@ export function createArtistHandler({ env = process.env, fetchImpl = fetch, now 
 
       const session = verifyArtistToken(readCookie(req.headers.cookie, ARTIST_COOKIE), secret);
       if (!session) return send(res, 401, { error: 'Please login again.', code: 'signed_out' });
+
+      // Any signed-in shopper (artist or not): their own Preeti & You coins.
+      if (action === 'coins') return send(res, 200, await store.customerCoins({ customerId: session.customerId }));
 
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });

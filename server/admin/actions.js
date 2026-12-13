@@ -2,6 +2,9 @@
 // Every action talks to Shopify, so the data is live and the same on every device.
 import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
+import {
+  assertRedeem, coinLedger, COINS, COINS_TAG, customerByPhone, linkedCustomerIds, maxRedeemable, ordersOfCustomers,
+} from './coins.js';
 
 export const ORDER_STATUSES = ['new', 'packed', 'shipped', 'delivered'];
 export const EXPENSE_TYPE = 'business_expense';
@@ -326,20 +329,55 @@ export function createActions({ env = process.env, fetchImpl = fetch, now = () =
       return { orders: await fetchOrders(gql, { query: q || null, max: 150 }) };
     },
 
-    async ordersCreate({ customer = {}, items = [], shipping = 0, paid = false, note = '' } = {}) {
+    /** Coins of the customer with this mobile number (for the New order form). */
+    async coinsLookup({ phone = '', subtotal = 0 } = {}) {
+      const p = cleanPhone(phone);
+      need(p.replace(/\D/g, '').length >= 10, 'Enter a 10-digit mobile number.');
+      const found = await customerByPhone(gql, p);
+      if (!found) return { found: false, balance: 0, maxUse: 0, rules: COINS };
+      const ids = await linkedCustomerIds(gql, found.id);
+      const ledger = coinLedger(await ordersOfCustomers(gql, ids, fetchOrders), { now: now() });
+      return {
+        found: true,
+        name: found.displayName,
+        balance: ledger.balance,
+        expiringSoon: ledger.expiringSoon,
+        maxUse: maxRedeemable(subtotal, ledger.balance),
+        rules: COINS,
+      };
+    },
+
+    /** The signed-in shopper's own coins (customer id comes from the server session). */
+    async customerCoins({ customerId } = {}) {
+      need(customerId, 'Please login again.');
+      const ids = await linkedCustomerIds(gql, customerId);
+      const ledger = coinLedger(await ordersOfCustomers(gql, ids, fetchOrders), { now: now() });
+      return { ...ledger, history: ledger.history.slice(0, 30) };
+    },
+
+    async ordersCreate({ customer = {}, items = [], shipping = 0, paid = false, note = '', coins = 0 } = {}) {
       need(String(customer.name || '').trim(), 'Customer name is required.');
       need(String(customer.phone || '').replace(/\D/g, '').length >= 10, 'Enter a 10-digit mobile number.');
       const lines = items.filter((it) => it && Number(it.quantity) > 0);
       need(lines.length, 'Add at least one product.');
       const phone = cleanPhone(customer.phone);
       const { firstName, lastName } = splitName(customer.name);
-      const total =
-        lines.reduce((a, it) => a + Number(it.price || 0) * Number(it.quantity), 0) + Math.max(0, Number(shipping) || 0);
+      const subtotal = lines.reduce((a, it) => a + Number(it.price || 0) * Number(it.quantity), 0);
+      let useCoins = 0;
+      if (Number(coins) > 0) {
+        const found = await customerByPhone(gql, phone);
+        const balance = found
+          ? coinLedger(await ordersOfCustomers(gql, await linkedCustomerIds(gql, found.id), fetchOrders), { now: now() }).balance
+          : 0;
+        useCoins = assertRedeem({ coins, subtotal, balance });
+      }
+      const total = subtotal - useCoins + Math.max(0, Number(shipping) || 0);
       const inr = (amount) => ({ shopMoney: { amount: String(Number(amount).toFixed(2)), currencyCode: 'INR' } });
       const order = {
         currency: 'INR',
         sourceName: 'whatsapp',
-        tags: ['whatsapp-order', `${STATUS_PREFIX}new`],
+        tags: ['whatsapp-order', `${STATUS_PREFIX}new`, ...(useCoins ? [`${COINS_TAG}${useCoins}`] : [])],
+        discountCode: useCoins ? { itemFixedDiscountCode: { code: `COINS-${useCoins}`, amountSet: inr(useCoins) } } : undefined,
         note: String(note || '').slice(0, 1000) || undefined,
         phone,
         financialStatus: paid ? 'PAID' : 'PENDING',
