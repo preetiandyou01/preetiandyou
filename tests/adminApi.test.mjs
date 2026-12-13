@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { createAdminHandler } from '../server/admin/router.js';
 import { createMockShopify } from '../server/admin/mockShopify.js';
 import { checkCredentials, createSessionToken, verifySessionToken } from '../server/admin/auth.js';
-import { orderStatus, summarize, normalizeOrder } from '../server/admin/actions.js';
+import { insights, orderStatus, summarize, normalizeOrder } from '../server/admin/actions.js';
 import { resetTokenCache } from '../server/admin/shopify.js';
 
 const ENV = {
@@ -235,4 +235,38 @@ test('orderStatus and summarize helpers', () => {
   assert.equal(s.monthProductCost, 200);
   assert.equal(s.monthExpenses, 200);
   assert.equal(s.monthProfit, 1100);
+});
+
+test('insights: month-to-date KPIs vs last month, daily series, best sellers, top customers', () => {
+  const now = new Date('2026-12-11T10:00:00');
+  const o = (createdAt, total, customer, title = 'Rose Box') => normalizeOrder({
+    id: `${createdAt}-${customer.id}`, name: '#1', createdAt, tags: [], displayFinancialStatus: 'PAID',
+    totalPriceSet: { shopMoney: { amount: String(total) } },
+    customer,
+    lineItems: { nodes: [{ title, quantity: 1, product: { id: title, tags: [] }, originalUnitPriceSet: { shopMoney: { amount: String(total) } } }] },
+  });
+  const a = { id: 'cA', displayName: 'Asha', numberOfOrders: '1' };
+  const b = { id: 'cB', displayName: 'Bina', numberOfOrders: '3' }; // one older order we did not fetch
+  const c = { id: 'cC', displayName: 'Chitra', numberOfOrders: '2' };
+  const r = insights({
+    now,
+    orders: [
+      o('2026-12-08T09:00:00', 700, b, 'Teddy'), o('2026-12-05T09:00:00', 1000, a),
+      o('2026-11-25T09:00:00', 400, c), o('2026-11-05T09:00:00', 500, b), o('2026-11-03T09:00:00', 300, c),
+    ],
+  });
+  assert.equal(r.kpis.revenue.value, 1700);
+  assert.equal(r.kpis.revenue.previous, 800); // Nov 1–11 only
+  assert.equal(r.kpis.revenue.change, 112.5);
+  assert.equal(r.kpis.aov.value, 850);
+  assert.equal(r.kpis.newCustomers.value, 1); // Asha; Bina ordered before
+  assert.equal(r.kpis.newCustomers.previous, 1); // Chitra
+  assert.equal(r.kpis.repeatRate.value, 50); // Bina
+  assert.equal(r.kpis.repeatRate.previous, 50); // Bina had 2 by Nov 11, Chitra only 1
+  assert.equal(r.daily.length, 30);
+  assert.equal(r.daily.at(-1).date, '2026-12-11');
+  assert.equal(r.daily.find((d) => d.date === '2026-12-05').sales, 1000);
+  assert.equal(r.daily.reduce((s, d) => s + d.orders, 0), 3); // Nov 3 and Nov 5 are older than 30 days
+  assert.deepEqual(r.topProducts.map((p) => p.title), ['Rose Box', 'Teddy']);
+  assert.deepEqual(r.topCustomers.map((x) => x.name), ['Asha', 'Bina']);
 });

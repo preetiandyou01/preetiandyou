@@ -98,7 +98,13 @@ export function createMockShopify({ now = new Date() } = {}) {
       phone: customer?.phone || null,
       totalPriceSet: { shopMoney: { amount: total.toFixed(2) } },
       customer: customer
-        ? { id: customer.id, displayName: customer.displayName, defaultPhoneNumber: { phoneNumber: customer.phone } }
+        ? {
+          id: customer.id,
+          displayName: customer.displayName,
+          defaultPhoneNumber: { phoneNumber: customer.phone },
+          // live, like Shopify's lifetime order count
+          get numberOfOrders() { return String(customer.numberOfOrders); },
+        }
         : null,
       shippingAddress: { name: customer?.displayName, address1: 'Sector 12', city: 'Gurugram', zip: '122001', province: 'HR', phone: customer?.phone },
       lineItems: { nodes: lineItems },

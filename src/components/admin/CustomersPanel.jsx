@@ -4,9 +4,9 @@ import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, PanelHead } from './BizCommon';
 import { inr, shortDate, whatsappLink } from '../../lib/adminApi';
 
-export default function CustomersPanel() {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
+export default function CustomersPanel({ intent }) {
+  const [search, setSearch] = useState(intent?.search || '');
+  const [query, setQuery] = useState(intent?.search || '');
   const { data, error, loading, reload } = useAdminQuery('customers.list', { search: query });
   const customers = data?.customers || [];
   const repeat = customers.filter((c) => c.orders > 1).length;

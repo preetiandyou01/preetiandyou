@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, Image as ImageIcon, LayoutDashboard, Lock, LogOut, Megaphone, Package, Palette, Settings, ShoppingBag, Users, Wallet,
+  ArrowLeft, Gift, Image as ImageIcon, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
+  Plus, Search, Settings, ShoppingBag, Store, Users, Wallet, X,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
 import SiteImagesPanel from '../components/admin/SiteImagesPanel';
@@ -19,17 +20,20 @@ import '../styles/market.css';
 const LOCAL_SESSION_KEY = 'preetiandyou.adminSession';
 const ADMIN_TAB_KEY = 'preetiandyou.adminTab';
 
+const SIDEBAR_KEY = 'preetiandyou.adminSidebar';
+
 const TABS = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, live: true },
-  { id: 'orders', label: 'Orders', icon: ShoppingBag, live: true },
-  { id: 'customers', label: 'Customers', icon: Users, live: true },
-  { id: 'products', label: 'Products & Stock', icon: Package, live: true },
-  { id: 'artists', label: 'Artists', icon: Palette, live: true },
-  { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true },
-  { id: 'social', label: 'Marketing & Social', icon: Megaphone },
-  { id: 'images', label: 'Site images', icon: ImageIcon },
-  { id: 'setup', label: 'Setup', icon: Settings },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, live: true, group: 'General' },
+  { id: 'orders', label: 'Orders', icon: ShoppingBag, live: true, group: 'General', badge: 'toShip' },
+  { id: 'customers', label: 'Customers', icon: Users, live: true, group: 'General' },
+  { id: 'products', label: 'Products & Stock', icon: Package, live: true, group: 'General', badge: 'lowStock' },
+  { id: 'artists', label: 'Artists', icon: Palette, live: true, group: 'General' },
+  { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true, group: 'General' },
+  { id: 'social', label: 'Marketing & Social', icon: Megaphone, group: 'Grow' },
+  { id: 'images', label: 'Site images', icon: ImageIcon, group: 'Grow' },
+  { id: 'setup', label: 'Setup', icon: Settings, group: 'Account' },
 ];
+const GROUPS = ['General', 'Grow', 'Account'];
 
 export default function Admin() {
   // mode: 'checking' | 'signed-out' | 'live' (server session) | 'local' (server not set up: only browser tools)
@@ -39,6 +43,17 @@ export default function Admin() {
   const [checking, setChecking] = useState(false);
   const [tab, setTabState] = useState(() => sessionStorage.getItem(ADMIN_TAB_KEY) || 'dashboard');
   const [intent, setIntent] = useState(null);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === 'collapsed');
+  const [drawer, setDrawer] = useState(false);
+  const [topSearch, setTopSearch] = useState('');
+  const [badges, setBadges] = useState({});
+
+  useEffect(() => {
+    if (!drawer) return undefined;
+    const onKey = (event) => event.key === 'Escape' && setDrawer(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
 
   useEffect(() => {
     let alive = true;
@@ -58,7 +73,22 @@ export default function Admin() {
     sessionStorage.setItem(ADMIN_TAB_KEY, next);
     setTabState(next);
     setIntent(nextIntent ? { ...nextIntent, at: Date.now() } : null);
+    setDrawer(false);
     window.scrollTo({ top: 0 });
+  };
+
+  const toggleSidebar = () => {
+    setCollapsed((was) => {
+      localStorage.setItem(SIDEBAR_KEY, was ? 'open' : 'collapsed');
+      return !was;
+    });
+  };
+
+  const searchOrders = (event) => {
+    event.preventDefault();
+    const q = topSearch.trim();
+    go('orders', q ? { search: q } : null);
+    setTopSearch('');
   };
 
   const signIn = async (event) => {
@@ -125,53 +155,94 @@ export default function Admin() {
   const needsServer = mode === 'local' && current.live;
 
   return (
-    <div className="admin-shell">
-      <header className="admin-topbar">
-        <div className="admin-topbar-inner">
-          <div className="admin-title">
-            <Link to="/" className="admin-back" aria-label="Back to store"><ArrowLeft size={16} /></Link>
-            <div>
-              <b>Preeti &amp; You Admin</b>
-              <span>{mode === 'live' ? 'Live business manager' : 'Shopify not connected yet — see Setup'}</span>
-            </div>
-          </div>
-          <div className="admin-toolbar">
-            <button className="btn btn-outline btn-sm" onClick={signOut}><LogOut size={14} /> Sign out</button>
-            <Link to="/" className="btn btn-primary btn-sm">View store</Link>
-          </div>
+    <div className={`adm${collapsed ? ' adm-collapsed' : ''}${drawer ? ' adm-drawer-open' : ''}`}>
+      <aside className="adm-side" aria-label="Admin menu">
+        <div className="adm-brand">
+          <span className="adm-brand-mark" aria-hidden="true"><Gift size={18} /></span>
+          <span className="adm-brand-name">Preeti &amp; You</span>
+          <button type="button" className="adm-side-toggle adm-only-desktop" onClick={toggleSidebar} aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}>
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+          <button type="button" className="adm-side-toggle adm-only-mobile" onClick={() => setDrawer(false)} aria-label="Close menu">
+            <X size={18} />
+          </button>
         </div>
-        <nav className="admin-tabs" aria-label="Admin sections">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" className={current.id === id ? 'on' : ''} aria-current={current.id === id ? 'page' : undefined} onClick={() => go(id)}>
-              <Icon size={15} /> {label}
-            </button>
+
+        <nav className="adm-nav" aria-label="Admin sections">
+          {GROUPS.map((group) => (
+            <div className="adm-nav-group" key={group}>
+              <p className="adm-nav-label">{group}</p>
+              {TABS.filter((t) => t.group === group).map(({ id, label, icon: Icon, badge }) => {
+                const count = badge ? badges[badge] : 0;
+                return (
+                  <button key={id} type="button" className={`adm-nav-item${current.id === id ? ' on' : ''}`} aria-current={current.id === id ? 'page' : undefined} onClick={() => go(id)} title={collapsed ? label : undefined}>
+                    <Icon size={18} />
+                    <span className="adm-nav-text">{label}</span>
+                    {count > 0 && <span className="adm-nav-badge" aria-label={`${count} need attention`}>{count > 99 ? '99+' : count}</span>}
+                  </button>
+                );
+              })}
+              {group === 'Account' && (
+                <Link to="/" className="adm-nav-item" title={collapsed ? 'View store' : undefined}>
+                  <Store size={18} />
+                  <span className="adm-nav-text">View store</span>
+                </Link>
+              )}
+            </div>
           ))}
         </nav>
-      </header>
 
-      <main className={`admin-main ${current.id === 'images' ? '' : 'admin-main-wide'}`}>
-        {needsServer ? (
-          <SetupPanel local />
-        ) : current.id === 'dashboard' ? (
-          <DashboardPanel go={go} />
-        ) : current.id === 'orders' ? (
-          <OrdersPanel key={intent?.at || 'orders'} intent={intent} />
-        ) : current.id === 'customers' ? (
-          <CustomersPanel />
-        ) : current.id === 'products' ? (
-          <ProductsPanel key={intent?.at || 'products'} intent={intent} />
-        ) : current.id === 'artists' ? (
-          <ArtistsPanel />
-        ) : current.id === 'expenses' ? (
-          <ExpensesPanel />
-        ) : current.id === 'social' ? (
-          <SocialStudio />
-        ) : current.id === 'images' ? (
-          <SiteImagesPanel />
-        ) : (
-          <SetupPanel local={mode === 'local'} />
-        )}
-      </main>
+        <button type="button" className="adm-nav-item adm-logout" onClick={signOut} title={collapsed ? 'Logout' : undefined}>
+          <LogOut size={18} />
+          <span className="adm-nav-text">Logout</span>
+        </button>
+      </aside>
+      <button type="button" className="adm-scrim" aria-label="Close menu" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)} />
+
+      <div className="adm-body">
+        <header className="adm-top">
+          <button type="button" className="adm-icon-btn adm-only-mobile" onClick={() => setDrawer(true)} aria-label="Open menu">
+            <Menu size={18} />
+          </button>
+          <form className="adm-search" role="search" onSubmit={searchOrders}>
+            <Search size={16} />
+            <input value={topSearch} onChange={(e) => setTopSearch(e.target.value)} placeholder="Search orders by name, phone or #" aria-label="Search orders" />
+          </form>
+          <div className="adm-top-actions">
+            {mode === 'local' && <button type="button" className="adm-chip-warn" onClick={() => go('setup')}>Shopify not connected</button>}
+            <button type="button" className="adm-icon-btn" onClick={() => go('orders', { newOrder: true })} aria-label="New order" title="New order"><Plus size={17} /></button>
+            <Link to="/" className="adm-icon-btn" aria-label="View store" title="View store"><Store size={17} /></Link>
+            <span className="adm-avatar" title={mode === 'live' ? 'Signed in · Live from Shopify' : 'Signed in · Shopify not connected'}>
+              PY
+              <i className={mode === 'live' ? 'live' : ''} aria-hidden="true" />
+            </span>
+          </div>
+        </header>
+
+        <main className={`adm-main ${current.id === 'images' ? 'adm-main-narrow' : ''}`}>
+          {needsServer ? (
+            <SetupPanel local />
+          ) : current.id === 'dashboard' ? (
+            <DashboardPanel go={go} onSummary={setBadges} />
+          ) : current.id === 'orders' ? (
+            <OrdersPanel key={intent?.at || 'orders'} intent={intent} />
+          ) : current.id === 'customers' ? (
+            <CustomersPanel key={intent?.at || 'customers'} intent={intent} />
+          ) : current.id === 'products' ? (
+            <ProductsPanel key={intent?.at || 'products'} intent={intent} />
+          ) : current.id === 'artists' ? (
+            <ArtistsPanel />
+          ) : current.id === 'expenses' ? (
+            <ExpensesPanel />
+          ) : current.id === 'social' ? (
+            <SocialStudio />
+          ) : current.id === 'images' ? (
+            <SiteImagesPanel />
+          ) : (
+            <SetupPanel local={mode === 'local'} />
+          )}
+        </main>
+      </div>
     </div>
   );
 }
