@@ -9,6 +9,7 @@ import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
 import { Sparkle, HeartDoodle, Squiggle, GiftBox, Confetti } from '../components/Decor';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
+import { occasionsByMonth, productsForGift, giftLink, shortDate } from '../data/giftFinder';
 
 /*
  * Copy on this page never names a fixed price. Prices come from Shopify, so
@@ -16,7 +17,6 @@ import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
  */
 
 // Each tile borrows a real product photo from its category, so the row is never empty.
-// The rail is two rows on phones, so keep the count even.
 const categoryTiles = [
   { name: 'Build Your Hamper', link: '/build-your-hamper', match: ['hamper'], hot: true },
   { name: 'Jewellery', link: '/shop?category=jewellery-accessories', match: ['jewellery'] },
@@ -25,19 +25,16 @@ const categoryTiles = [
   { name: 'Gift Hampers', link: '/shop?category=gift-hampers', match: ['teddy', 'hamper'] },
   { name: 'Crochet', link: '/shop?category=crochet-gifts', match: ['rose bouquet', 'crochet'] },
   { name: 'Sketches', link: '/shop?category=portrait-sketches', match: ['portrait sketch', 'sketch'] },
-  { name: 'Birthday', link: '/shop?category=birthday-gifts', match: ['birthday', 'cake'] },
-  { name: 'Anniversary', link: '/shop?category=anniversary-gifts', match: ['anniversary', 'couple'] },
   { name: 'For Her', link: '/shop?category=gifts-for-her', match: ['bracelet', 'necklace'] },
   { name: 'For Him', link: '/shop?category=gifts-for-him', match: ['wallet', 'him', 'men'] },
   { name: 'Couples', link: '/shop?category=gifts-for-couples', match: ['song plaque', 'love'] },
   { name: 'Besties', link: '/shop?category=friendship-gifts', match: ['best friends', 'friend'] },
   { name: 'Keepsakes', link: '/shop?category=cards-keepsakes', match: ['card', 'keychain'] },
-  { name: 'Thank You', link: '/shop?category=thank-you-gifts', match: ['mom', 'papa'] },
   { name: 'Under ₹299', link: '/shop?category=under-299-gifts', match: ['set', 'pendant'] },
 ];
 
-// Story-style circle rail (two rows on phones), with a scroll progress bar and desktop arrows.
-function CategoryRail({ tiles }) {
+// One row of story-style circles that scrolls sideways, with a progress bar and desktop arrows.
+function CircleRail({ tiles, label }) {
   const railRef = useRef(null);
   const [progress, setProgress] = useState({ start: 0, size: 1 });
 
@@ -58,24 +55,24 @@ function CategoryRail({ tiles }) {
   const scrollable = progress.size < 0.999;
 
   return (
-    <section className="cat-rail-wrap" aria-label="Shop by category">
+    <div className="cat-rail-block" role="group" aria-label={label}>
       <div className="container cat-rail-shell">
         {scrollable && progress.start > 0.001 && (
-          <button type="button" className="cat-rail-arrow cat-rail-prev" onClick={() => nudge(-1)} aria-label="Previous categories"><ChevronLeft size={18} /></button>
+          <button type="button" className="cat-rail-arrow cat-rail-prev" onClick={() => nudge(-1)} aria-label={`Previous: ${label}`}><ChevronLeft size={18} /></button>
         )}
         <div className="cat-rail" ref={railRef}>
           {tiles.map((tile) => (
-            <Link className={`cat-circle ${tile.hot ? 'cat-circle-hot' : ''}`} to={tile.link} key={tile.name}>
+            <Link className={`cat-circle ${tile.hot ? 'cat-circle-hot' : ''} ${tile.soon ? 'cat-circle-soon' : ''}`} to={tile.link} key={tile.key || tile.name}>
               <span className="cat-circle-img">
                 {tile.image ? <img src={tile.image} alt="" loading="lazy" width="96" height="96" /> : <Gift size={28} />}
-                {tile.hot && <em>New</em>}
+                {tile.badge && <em>{tile.badge}</em>}
               </span>
               <span className="cat-circle-name">{tile.name}</span>
             </Link>
           ))}
         </div>
         {scrollable && progress.start + progress.size < 0.999 && (
-          <button type="button" className="cat-rail-arrow cat-rail-next" onClick={() => nudge(1)} aria-label="More categories"><ChevronRight size={18} /></button>
+          <button type="button" className="cat-rail-arrow cat-rail-next" onClick={() => nudge(1)} aria-label={`More: ${label}`}><ChevronRight size={18} /></button>
         )}
       </div>
       {scrollable && (
@@ -85,7 +82,7 @@ function CategoryRail({ tiles }) {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -253,14 +250,34 @@ export default function Home() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- pick only reads shelves
   }, [shelves]);
 
-  // A different product photo per circle, so neighbours never repeat.
-  const tiles = useMemo(() => {
+  // Circles: categories, and occasions ordered so this month's and next month's come first.
+  // Each circle gets a different product photo, so neighbours never repeat.
+  const rails = useMemo(() => {
     const used = new Set();
-    return categoryTiles.map((tile) => {
-      const found = pick(tile.match, used);
+    const take = (found) => {
       if (found) used.add(found.id);
-      return { ...tile, image: found?.images?.[0] };
+      return found?.images?.[0];
+    };
+    const cats = categoryTiles.map((tile) => ({ ...tile, badge: tile.hot ? 'New' : null, image: take(pick(tile.match, used)) }));
+    const occasions = occasionsByMonth().map((o) => {
+      const matches = productsForGift(shelves.live, o);
+      const found = matches.find((p) => !used.has(p.id)) || matches[0] || pick([], used);
+      return {
+        key: `occ-${o.slug}`,
+        name: o.name,
+        link: giftLink(o.slug),
+        soon: o.soon,
+        badge: o.soon ? shortDate(o.when) : null,
+        image: take(found),
+      };
     });
+    // Desktop shows one row: occasions and categories taking turns, upcoming occasions leading.
+    const mixed = [];
+    for (let i = 0; i < Math.max(cats.length, occasions.length); i += 1) {
+      if (occasions[i]) mixed.push(occasions[i]);
+      if (cats[i]) mixed.push(cats[i]);
+    }
+    return { cats, occasions, mixed };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- pick only reads shelves
   }, [shelves]);
   const vibeTiles = vibes.map((v) => ({ ...v, image: pick(v.match)?.images?.[0] }));
@@ -278,7 +295,15 @@ export default function Home() {
       />
 
       {/* Category circles first, then the hero banner: shoppers can jump straight to a category. */}
-      <CategoryRail tiles={tiles} />
+      <section className="cat-rail-wrap" aria-label="Shop by category and occasion">
+        <div className="rail-mobile">
+          <CircleRail tiles={rails.cats} label="Shop by category" />
+          <CircleRail tiles={rails.occasions} label="Shop by occasion" />
+        </div>
+        <div className="rail-desktop">
+          <CircleRail tiles={rails.mixed} label="Shop by category and occasion" />
+        </div>
+      </section>
 
       <Hero picks={heroPicks} fromPrice={fromPrice} />
 

@@ -6,6 +6,7 @@ import { ProductGrid } from '../components/ProductCard';
 import { BreadcrumbAndTitle } from '../components/Common';
 import { slugify } from '../lib/format';
 import { Seo, itemListSchema, breadcrumbSchema } from '../lib/seo';
+import { findGift, giftTitle, productsForGift } from '../data/giftFinder';
 
 const SORTS = {
   default: 'Recommended',
@@ -67,12 +68,15 @@ export default function Shop() {
   const search = params.get('search') || '';
   const sort = params.get('sort') || 'default';
   const section = params.get('section') || '';
+  const giftSlug = params.get('gift') || '';
+  const gift = findGift(giftSlug);
 
-  const categoryName = categories.find((c) => c.slug === category)?.name;
+  const categoryName = categories.find((c) => c.slug === category)?.name || (gift ? giftTitle(gift) : undefined);
   const title = search ? `Results for “${search}”` : categoryName || section.replace(/-/g, ' ') || 'All Gifts';
 
   const base = useMemo(() => {
-    let list = products;
+    const giftEntry = findGift(params.get('gift') || '');
+    let list = giftEntry ? productsForGift(products, giftEntry) : products;
     if (category) {
       const catSlug = category.toLowerCase();
       const ids = descendantIds(categories, catSlug);
@@ -167,7 +171,7 @@ export default function Shop() {
   };
 
   const seoName = categoryName || 'All Gifts';
-  const seoPath = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
+  const seoPath = category ? `/shop?category=${encodeURIComponent(category)}` : gift ? `/shop?gift=${gift.slug}` : '/shop';
 
   return (
     <div className="container">
@@ -204,9 +208,10 @@ export default function Shop() {
         </select>
       </div>
 
-      {(activeChips.length > 0 || category || search || section) && (
+      {(activeChips.length > 0 || category || gift || search || section) && (
         <div className="active-chips">
           {category && <button className="chip" onClick={() => clearParam('category')}>{categoryName || category} <X size={12} /></button>}
+          {gift && <button className="chip" onClick={() => clearParam('gift')}>{gift.name} <X size={12} /></button>}
           {search && <button className="chip" onClick={() => clearParam('search')}>“{search}” <X size={12} /></button>}
           {section && <button className="chip" onClick={() => clearParam('section')}>{section} <X size={12} /></button>}
           {activeChips.map(({ key, value }) => (
