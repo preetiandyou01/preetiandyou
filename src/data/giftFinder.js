@@ -37,31 +37,46 @@ export const OCCASIONS = [
   { slug: 'housewarming', name: 'Housewarming', words: 'housewarm|new home|griha', fallback: 'hamper' },
 ];
 
+// Title words that mark a gift as romantic, or as clearly for her / for him.
+// Family, friends and work recipients skip romantic gifts unless their own
+// words match (so "Love You Mom" still shows for Mother).
+const ROMANTIC = 'valentin|\\blove\\b|romanc|kiss|propos|marry|\\bdate\\b|cuddle|be mine|sweetheart|mushy|babe|pyaar|couple|his & hers|mr & mrs|two hearts|my person|say yes|night we met|where we met|our firsts|\\bus\\b|for two|teddy|heart box|rose day|promise day|hug day|honeymoon';
+const HER_ONLY = '\\bher\\b|\\bgirls?\\b|saree|jhumka|claw clip|\\bhair\\b|glam|beauty|glow|\\bspa\\b|bridesmaid|\\bmom\\b|mother|sister|bhabhi|necklace|locket|bookmark|lipstick|women|tulip|pink';
+const HIM_ONLY = "\\bhim\\b|\\bhis\\b|gentleman|groom|gamer|\\bgym\\b|\\bdad\\b|papa|father|\\bbhai\\b|\\bbro\\b|wallet|men's|\\bmen\\b|executive|sunglasses|beard";
+const FAMILY = 'mom|mother|dad|papa|father|sister|brother|bhai|\\bbro\\b|bhabhi|\\bson\\b|daughter|grand';
+const any = (...parts) => parts.filter(Boolean).join('|');
+
+/**
+ * Recipients. Products are ranked: title words in want (strongest), shop tags
+ * in tags, then title words in soft. Titles matching avoid are left out
+ * unless want matches too. items lists the Build Your Hamper gift types
+ * that suit this person, best first.
+ */
 export const RECIPIENTS = [
-  { slug: 'her', name: 'Her', words: '\\bher\\b|\\bwomen\\b', fallback: 'jewellery' },
-  { slug: 'him', name: 'Him', words: '\\bhim\\b|\\bmen\\b', fallback: 'wallet|keychain' },
-  { slug: 'couple', name: 'Couple', words: 'couple', fallback: 'love' },
-  { slug: 'wife', name: 'Wife', words: '\\bwife\\b', fallback: '\\bher\\b|couple' },
-  { slug: 'husband', name: 'Husband', words: 'husband', fallback: '\\bhim\\b|couple' },
-  { slug: 'girlfriend', name: 'Girlfriend', words: 'girlfriend', fallback: '\\bher\\b' },
-  { slug: 'boyfriend', name: 'Boyfriend', words: 'boyfriend', fallback: '\\bhim\\b' },
-  { slug: 'fiance', name: 'Fiance', words: 'fianc|engag', fallback: 'couple' },
-  { slug: 'future-wife', name: 'Future Wife', words: 'future wife|fianc', fallback: 'girlfriend|\\bher\\b' },
-  { slug: 'future-husband', name: 'Future Husband', words: 'future husband|fianc', fallback: 'boyfriend|\\bhim\\b' },
-  { slug: 'mother', name: 'Mother', words: "mother|\\bmom\\b|\\bmaa\\b|mummy", fallback: '\\bher\\b' },
-  { slug: 'father', name: 'Father', words: 'father|papa|\\bdad\\b', fallback: '\\bhim\\b' },
-  { slug: 'parents', name: 'Parents', words: 'parent|mother|father|\\bmom\\b|papa', fallback: 'couple' },
-  { slug: 'sister', name: 'Sister', words: 'sister|\\bdidi\\b', fallback: '\\bher\\b' },
-  { slug: 'brother', name: 'Brother', words: 'brother|\\bbhai\\b', fallback: '\\bhim\\b' },
-  { slug: 'friends', name: 'Friends', words: 'friend|\\bbff\\b|bestie', fallback: 'surprise' },
-  { slug: 'son', name: 'Son', words: '\\bson\\b', fallback: '\\bhim\\b' },
-  { slug: 'daughter', name: 'Daughter', words: 'daughter', fallback: '\\bher\\b' },
-  { slug: 'new-parents', name: 'New Parents', words: 'new parent|\\bbaby\\b', fallback: 'parent|couple' },
-  { slug: 'new-mom', name: 'New Mom', words: 'new mom|\\bbaby\\b', fallback: "mother|\\bmom\\b|\\bher\\b" },
-  { slug: 'new-dad', name: 'New Dad', words: 'new dad|\\bbaby\\b', fallback: 'father|papa|\\bdad\\b|\\bhim\\b' },
-  { slug: 'grandparents', name: 'Grandparents', words: 'grand|dadi|nani', fallback: 'parent' },
-  { slug: 'colleagues', name: 'Colleagues', words: 'colleague|office|desk', fallback: 'thank you' },
-  { slug: 'teacher', name: 'Teacher', words: 'teacher', fallback: 'thank you' },
+  { slug: 'her', name: 'Her', want: '\\bher\\b|girl|glam|jhumka|claw clip|\\bhair\\b|beauty|glow|\\bspa\\b|necklace|locket|perfume|women', tags: ['cat-gifts-for-her', 'hamper-for-her'], soft: 'rose|crochet|teddy|bouquet|jewel', avoid: any(HIM_ONLY, FAMILY), items: ['beauty', 'jewellery', 'earrings', 'fragrance', 'flowers', 'hair', 'soft-toys', 'bags', 'chocolates'] },
+  { slug: 'him', name: 'Him', want: "\\bhim\\b|\\bhis\\b|gentleman|groom|gamer|\\bgym\\b|wallet|executive|men's|\\bmen\\b|beard", tags: ['cat-gifts-for-him', 'hamper-for-him'], soft: 'coffee|brew|desk|tumbler|sipper|keychain', avoid: any(HER_ONLY, FAMILY), items: ['for-him', 'fragrance', 'chocolates', 'snacks', 'home'] },
+  { slug: 'couple', name: 'Couple', want: "couple|his & hers|mr & mrs|two hearts|for two|\\bus\\b|\\bour\\b|pair", tags: ['cat-gifts-for-couples', 'hamper-for-couples'], soft: 'love|valentin', avoid: FAMILY, items: ['chocolates', 'home', 'flowers', 'snacks', 'fragrance'] },
+  { slug: 'wife', name: 'Wife', want: 'wife|married|mr & mrs|\\bher\\b|necklace|locket|perfume|\\bspa\\b|rose', tags: ['cat-gifts-for-her', 'hamper-for-her', 'cat-anniversary-gifts'], soft: 'love|couple|\\bour\\b', avoid: any(HIM_ONLY, FAMILY, 'girl|bridesmaid|bhai'), items: ['jewellery', 'fragrance', 'beauty', 'flowers', 'bags', 'chocolates', 'home'] },
+  { slug: 'husband', name: 'Husband', want: "husband|married|mr & mrs|\\bhim\\b|\\bhis\\b|gentleman|groom|wallet|men's", tags: ['cat-gifts-for-him', 'hamper-for-him', 'cat-anniversary-gifts'], soft: 'love|couple|\\bour\\b', avoid: any(HER_ONLY, FAMILY, 'gamer'), items: ['for-him', 'fragrance', 'chocolates', 'snacks', 'home'] },
+  { slug: 'girlfriend', name: 'Girlfriend', want: '\\bher\\b|girlfriend|teddy|rose|pink|glam|be mine|sweetheart|necklace|locket|perfume', tags: ['cat-gifts-for-her', 'hamper-for-her', 'occasion-valentine-s'], soft: 'love|valentin|crochet|jewel', avoid: any(HIM_ONLY, FAMILY, 'married|wife|bridesmaid'), items: ['soft-toys', 'flowers', 'jewellery', 'beauty', 'fragrance', 'earrings', 'chocolates', 'bags'] },
+  { slug: 'boyfriend', name: 'Boyfriend', want: "\\bhim\\b|\\bhis\\b|boyfriend|gamer|\\bgym\\b|gentleman|groom|wallet|men's", tags: ['cat-gifts-for-him', 'hamper-for-him', 'occasion-valentine-s'], soft: 'love|valentin|coffee|keychain', avoid: any(HER_ONLY, FAMILY, 'married|husband'), items: ['for-him', 'fragrance', 'chocolates', 'snacks'] },
+  { slug: 'fiance', name: 'Fiance', want: 'propos|marry|say yes|ring|engag|forever|two hearts|our story|promise', tags: ['cat-gifts-for-couples', 'occasion-proposal', 'cat-anniversary-gifts'], soft: 'couple|love|\\bour\\b', avoid: FAMILY, items: ['flowers', 'jewellery', 'fragrance', 'chocolates', 'home'] },
+  { slug: 'future-wife', name: 'Future Wife', want: 'propos|marry|say yes|ring|forever yours|\\bher\\b|necklace|locket|rose', tags: ['cat-gifts-for-her', 'occasion-proposal'], soft: 'love|perfume|jewel', avoid: any(HIM_ONLY, FAMILY), items: ['flowers', 'jewellery', 'fragrance', 'beauty', 'soft-toys', 'chocolates'] },
+  { slug: 'future-husband', name: 'Future Husband', want: "propos|marry|say yes|\\bhim\\b|\\bhis\\b|wallet|gentleman|men's", tags: ['cat-gifts-for-him', 'occasion-proposal'], soft: 'love|couple', avoid: any(HER_ONLY, FAMILY), items: ['for-him', 'fragrance', 'chocolates', 'snacks'] },
+  { slug: 'mother', name: 'Mother', want: '\\bmom\\b|mother|\\bmaa\\b|mummy', tags: ['occasion-mother-s-day'], soft: 'self-care|\\bspa\\b|\\btea\\b|plant|candle|perfume|krishna|hanuman|custom message|memories|saree|mithas|dry fruit|bath', avoid: any(ROMANTIC, HIM_ONLY, 'girl|bridesmaid|claw clip|gamer'), items: ['beauty', 'home', 'fragrance', 'flowers', 'snacks', 'chocolates', 'bags'] },
+  { slug: 'father', name: 'Father', want: '\\bdad\\b|father|papa', tags: ['occasion-father-s-day'], soft: 'executive|desk|coffee|brew|\\btea\\b|dry fruit|mithas|wallet|grooming|hanuman|krishna|custom message|tumbler|sipper', avoid: any(ROMANTIC, HER_ONLY, 'gamer|boyfriend'), items: ['for-him', 'snacks', 'home', 'chocolates', 'fragrance'] },
+  { slug: 'parents', name: 'Parents', want: 'parent|\\bmom\\b|\\bdad\\b|papa|mother|father|bhaiya bhabhi', tags: ['occasion-mother-s-day', 'occasion-father-s-day'], soft: 'custom message|memories|collage|mosaic|clock|calendar|album|\\btea\\b|dry fruit|mithas|plant|krishna|hanuman|cushion', avoid: any(ROMANTIC, 'girl|boy|gamer|\\bgym\\b|bridesmaid'), items: ['home', 'snacks', 'chocolates', 'flowers'] },
+  { slug: 'sister', name: 'Sister', want: 'sister|\\bdidi\\b|bhabhi', tags: ['occasion-raksha-bandhan'], soft: 'jhumka|claw clip|\\bhair\\b|glow|beauty|crochet|pocket money|glam|bookmark|keychain|main character|candy|cookie', avoid: any(ROMANTIC, HIM_ONLY), items: ['beauty', 'earrings', 'hair', 'jewellery', 'soft-toys', 'chocolates', 'bags', 'fragrance'] },
+  { slug: 'brother', name: 'Brother', want: 'brother|\\bbhai\\b|\\bbro\\b', tags: ['occasion-raksha-bandhan'], soft: 'gamer|\\bgym\\b|wallet|grooming|coffee|brew|desk|tumbler|sipper|keychain|pocket money|cookie', avoid: any(ROMANTIC, HER_ONLY), items: ['for-him', 'chocolates', 'snacks', 'fragrance', 'home'] },
+  { slug: 'friends', name: 'Friends', want: 'friend|\\bbff\\b|bestie', tags: ['cat-friendship-gifts'], soft: 'crochet|keychain|main character|pocket money|cookie|candy|choco|mocktail|polaroid|film strip|twinkle|music|book', avoid: any(ROMANTIC, FAMILY), items: ['chocolates', 'soft-toys', 'snacks', 'home', 'beauty', 'flowers'] },
+  { slug: 'son', name: 'Son', want: '\\bson\\b|\\bboy\\b|\\bkids?\\b|child', tags: [], soft: 'gamer|\\bgym\\b|keychain|cookie|candy|choco|wallet|tumbler|sipper|twinkle|moon lamp', avoid: any(ROMANTIC, HER_ONLY, 'father|\\bdad\\b|papa|husband'), items: ['chocolates', 'snacks', 'home', 'for-him', 'soft-toys'] },
+  { slug: 'daughter', name: 'Daughter', want: 'daughter|\\bgirls?\\b', tags: [], soft: 'crochet|\\bhair\\b|claw clip|jhumka|glow|bookmark|keychain|pink cloud|candy|tulip|twinkle', avoid: any(ROMANTIC, HIM_ONLY, 'bridesmaid|\\bmom\\b|mother|wife'), items: ['soft-toys', 'hair', 'earrings', 'chocolates', 'beauty', 'bags', 'jewellery'] },
+  { slug: 'new-parents', name: 'New Parents', want: 'new parent|\\bbaby\\b|\\bchild\\b|family|parent', tags: [], soft: 'album|custom message|film strip|memories|calendar|mosaic|cushion|clock|collage|dry fruit|mithas|\\btea\\b', avoid: any(ROMANTIC, 'gamer|\\bgym\\b|bridesmaid'), items: ['home', 'snacks', 'chocolates', 'soft-toys', 'flowers'] },
+  { slug: 'new-mom', name: 'New Mom', want: 'new mom|\\bbaby\\b|\\bmom\\b|mother', tags: [], soft: 'self-care|\\bspa\\b|bath|\\btea\\b|cozy|candle|album|cushion|memories', avoid: any(ROMANTIC, HIM_ONLY, 'bridesmaid|girl'), items: ['beauty', 'home', 'flowers', 'snacks', 'soft-toys', 'chocolates'] },
+  { slug: 'new-dad', name: 'New Dad', want: 'new dad|\\bbaby\\b|\\bdad\\b|papa|father', tags: [], soft: 'coffee|brew|desk|tumbler|sipper|wallet|album|memories|grooming', avoid: any(ROMANTIC, HER_ONLY, 'gamer|boyfriend'), items: ['for-him', 'snacks', 'chocolates', 'home'] },
+  { slug: 'grandparents', name: 'Grandparents', want: 'grand(parent|ma|pa)|dadi|nani|\\bdada\\b|\\bnana\\b', tags: [], soft: 'krishna|hanuman|\\btea\\b|dry fruit|mithas|plant|custom message|memories|collage|album|clock|calendar|cushion|mosaic', avoid: any(ROMANTIC, 'girl|\\bboy\\b|gamer|\\bgym\\b|bridesmaid|glam|claw clip|jhumka'), items: ['snacks', 'home', 'chocolates', 'flowers'] },
+  { slug: 'colleagues', name: 'Colleagues', want: 'colleague|office|executive', tags: ['cat-thank-you-gifts'], soft: 'desk|coffee|brew|\\btea\\b|cookie|choco|truffle|dry fruit|mithas|plant|tumbler|sipper|calendar|bookmark|candle|mini hamper|little luxuries', avoid: any(ROMANTIC, FAMILY, 'portrait|sketch|saree|bridesmaid|jhumka|claw clip|\\bhair\\b|gamer|lipstick'), items: ['chocolates', 'snacks', 'home', 'fragrance'] },
+  { slug: 'teacher', name: 'Teacher', want: 'teacher|thank', tags: ['cat-thank-you-gifts'], soft: 'bookmark|desk|calendar|plant|\\btea\\b|coffee|cookie|choco|truffle|dry fruit|mithas|candle|custom message|tumbler|sipper|little luxuries', avoid: any(ROMANTIC, FAMILY, 'gamer|\\bgym\\b|saree|bridesmaid|girl|\\bboy\\b|lipstick|claw clip'), items: ['chocolates', 'flowers', 'home', 'snacks'] },
 ];
 
 const ALL = [...OCCASIONS.map((o) => ({ ...o, kind: 'occasion' })), ...RECIPIENTS.map((r) => ({ ...r, kind: 'recipient' }))];
@@ -73,17 +88,66 @@ export const giftLink = (slug) => `/shop?gift=${slug}`;
 export const giftTitle = (gift) => (gift.kind === 'recipient' ? `Gifts for ${gift.name}` : `${gift.name} Gifts`);
 
 const productText = (p) => `${p.title || ''} ${p.productType || ''} ${(p.tags || []).join(' ')} ${p.description || ''}`.toLowerCase();
+const keyOf = (p) => p.id ?? p.handle ?? p.title;
 
 /**
- * Products for an occasion/recipient: keyword matches first, topped up with
- * fallback matches when there are fewer than 8, so the page never looks bare.
+ * Ranks products for a recipient. Score: want in the title 100, each matching
+ * shop tag 10, soft in the title 5. Avoided titles drop out unless want
+ * matches. Fewer than 8 results are topped up with safe personalised gifts.
+ */
+function rankForRecipient(products, r) {
+  const want = new RegExp(r.want, 'i');
+  const soft = r.soft ? new RegExp(r.soft, 'i') : null;
+  const avoid = r.avoid ? new RegExp(r.avoid, 'i') : null;
+  const scored = [];
+  for (const p of products) {
+    const title = p.title || '';
+    const tags = p.tags || [];
+    const strong = want.test(title);
+    if (!strong && avoid?.test(title)) continue;
+    const score = (strong ? 100 : 0) + 10 * (r.tags || []).filter((t) => tags.includes(t)).length + (soft?.test(title) ? 5 : 0);
+    if (score > 0) scored.push({ p, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  const list = scored.map((s) => s.p);
+  if (list.length >= 8) return list;
+  const seen = new Set(list.map(keyOf));
+  const extra = products.filter((p) => !seen.has(keyOf(p))
+    && /cat-personalised-gifts|cat-thank-you-gifts|cat-surprise-gifts/.test((p.tags || []).join(' '))
+    && !avoid?.test(p.title || ''));
+  return [...list, ...extra];
+}
+
+/**
+ * Products for an occasion/recipient. Recipients use the ranking above;
+ * occasions use keyword matches first, topped up with fallback matches when
+ * there are fewer than 8, so the page never looks bare.
  */
 export function productsForGift(products, gift) {
+  if (gift.kind === 'recipient' || gift.want) return rankForRecipient(products, gift);
   const exact = products.filter((p) => new RegExp(gift.words, 'i').test(productText(p)));
   if (exact.length >= 8 || !gift.fallback) return exact;
-  const seen = new Set(exact.map((p) => p.id ?? p.handle ?? p.title));
-  const extra = products.filter((p) => !seen.has(p.id ?? p.handle ?? p.title) && new RegExp(gift.fallback, 'i').test(productText(p)));
+  const seen = new Set(exact.map(keyOf));
+  const extra = products.filter((p) => !seen.has(keyOf(p)) && new RegExp(gift.fallback, 'i').test(productText(p)));
   return [...exact, ...extra];
+}
+
+/**
+ * Build Your Hamper gifts for a recipient: only the gift types that suit
+ * them, best type first, and nothing whose title is clearly for someone else.
+ */
+export function hamperItemsFor(items, recipient) {
+  if (!recipient) return items;
+  const order = recipient.items || [];
+  const avoid = recipient.avoid ? new RegExp(recipient.avoid, 'i') : null;
+  const want = new RegExp(recipient.want, 'i');
+  const rank = (p) => {
+    const i = order.findIndex((g) => (p.tags || []).includes(`item-${g}`));
+    return i < 0 ? Infinity : i;
+  };
+  return items
+    .filter((p) => rank(p) !== Infinity && (want.test(p.title || '') || !avoid?.test(p.title || '')))
+    .sort((a, b) => rank(a) - rank(b) || a.price - b.price);
 }
 
 /* ------------------------------ dates ------------------------------ */

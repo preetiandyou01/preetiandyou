@@ -148,3 +148,22 @@
   .bh-summary .bh-meter, .bh-summary .bh-summary-hint, .bh-summary .bh-summary-empty { display: none; }
   .bh-summary .bh-meter-label { display: block; margin-bottom: 2px; }
 }
+
+/* "Who is it for?" chips under the occasion boxes. */
+.bh-for { margin-top: 18px; padding: 14px 16px; border-radius: 18px; background: var(--cream); border: 1px solid var(--line); }
+.bh-for h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.bh-for h3 svg { color: var(--brand); align-self: center; }
+.bh-for h3 small { font-family: var(--font-body); font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.bh-for-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bh-for-chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.bh-for-chip:hover { border-color: var(--brand); }
+.bh-for-chip.is-active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.bh-for-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+.bh-for-note button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--primary-dark); text-decoration: underline; cursor: pointer; }
+@media (max-width: 900px) {
+  .bh-for { margin: 14px -16px 0; padding: 12px 16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .bh-for h3 { font-size: 18px; }
+  .bh-for-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .bh-for-row::-webkit-scrollbar { display: none; }
+  .bh-for-chip { flex: none; font-size: 12.5px; padding: 7px 12px; }
+}

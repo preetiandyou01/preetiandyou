@@ -9,7 +9,7 @@ import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
 import { Sparkle, HeartDoodle, Squiggle, GiftBox, Confetti } from '../components/Decor';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
-import { occasionsByMonth, productsForGift, giftLink, shortDate } from '../data/giftFinder';
+import { occasionsByMonth, productsForGift, giftLink, shortDate, RECIPIENTS } from '../data/giftFinder';
 
 /*
  * Copy on this page never names a fixed price. Prices come from Shopify, so
@@ -277,7 +277,13 @@ export default function Home() {
       if (occasions[i]) mixed.push(occasions[i]);
       if (cats[i]) mixed.push(cats[i]);
     }
-    return { cats, occasions, mixed };
+    // Recipients: one circle per person, photo from the best-matching gift.
+    const people = RECIPIENTS.map((r) => {
+      const matches = productsForGift(shelves.live, r);
+      const found = matches.find((p) => !used.has(p.id)) || matches[0] || pick([], used);
+      return { key: `for-${r.slug}`, name: r.name, link: giftLink(r.slug), image: take(found) };
+    });
+    return { cats, occasions, mixed, people };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- pick only reads shelves
   }, [shelves]);
   const vibeTiles = vibes.map((v) => ({ ...v, image: pick(v.match)?.images?.[0] }));
@@ -299,9 +305,11 @@ export default function Home() {
         <div className="rail-mobile">
           <CircleRail tiles={rails.cats} label="Shop by category" />
           <CircleRail tiles={rails.occasions} label="Shop by occasion" />
+          <CircleRail tiles={rails.people} label="Shop by recipient" />
         </div>
         <div className="rail-desktop">
           <CircleRail tiles={rails.mixed} label="Shop by category and occasion" />
+          <CircleRail tiles={rails.people} label="Shop by recipient" />
         </div>
       </section>
 

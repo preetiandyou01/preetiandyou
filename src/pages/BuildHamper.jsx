@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Briefcase, Candy, Check, Cookie, Crown, Flame, Flower2, Gem, Gift, Mail, MessageCircle, Minus, Palette,
+  Briefcase, Candy, Check, Cookie, Crown, Flame, Flower2, Gem, Gift, Heart, Mail, MessageCircle, Minus, Palette,
   PawPrint, Plus, Search, ShoppingBag, Sparkles, SprayCan, Truck, Watch, X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { Seo, breadcrumbSchema } from '../lib/seo';
+import { RECIPIENTS, hamperItemsFor } from '../data/giftFinder';
 
 // The empty occasion box. Its variants are the occasions (Birthday, Love…).
 export const GLOW_BOX_HANDLE = 'build-your-glow-box';
@@ -129,6 +130,8 @@ function ItemCard({ product, picked, onAdd, onChange }) {
 export default function BuildHamper() {
   const { getProduct, hamperItems, loading, addHamperToCart, toast } = useStore();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const recipient = RECIPIENTS.find((r) => r.slug === params.get('for')) || null;
   const box = getProduct(GLOW_BOX_HANDLE);
   const occasions = box?.variants || [];
 
@@ -136,7 +139,7 @@ export default function BuildHamper() {
   const [group, setGroup] = useState('all');
   const [price, setPrice] = useState('any');
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState('low');
+  const [sort, setSort] = useState('best');
   const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState({});
   const [adding, setAdding] = useState(false);
@@ -144,18 +147,30 @@ export default function BuildHamper() {
   useAutoGlide(occasionRow, occasions.length > 1 && !occasionId);
 
   const occasion = occasions.find((v) => v.id === occasionId);
+  // Gifts that suit the chosen person (all gifts when nobody is chosen).
+  const forWho = useMemo(() => hamperItemsFor(hamperItems, recipient), [hamperItems, recipient]);
   const groups = useMemo(
-    () => GROUPS.map((g) => ({ ...g, count: hamperItems.filter((p) => inGroup(p, g.slug)).length })).filter((g) => g.count > 0),
-    [hamperItems]
+    () => GROUPS.map((g) => ({ ...g, count: forWho.filter((p) => inGroup(p, g.slug)).length })).filter((g) => g.count > 0),
+    [forWho]
   );
   const items = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const priceTest = PRICES.find((p) => p.slug === price)?.test || (() => true);
-    return hamperItems
+    const list = forWho
       .filter((p) => inGroup(p, group) && priceTest(p.price))
-      .filter((p) => words.every((w) => p.title.toLowerCase().includes(w)))
-      .sort((a, b) => (sort === 'high' ? b.price - a.price : a.price - b.price));
-  }, [hamperItems, group, price, query, sort]);
+      .filter((p) => words.every((w) => p.title.toLowerCase().includes(w)));
+    // Best match keeps the recipient's order (their favourite gift types first).
+    if (sort === 'best' && recipient) return list;
+    return [...list].sort((a, b) => (sort === 'high' ? b.price - a.price : a.price - b.price));
+  }, [forWho, recipient, group, price, query, sort]);
+  const chooseRecipient = (slug) => {
+    const next = new URLSearchParams(params);
+    if (!slug || slug === recipient?.slug) next.delete('for');
+    else next.set('for', slug);
+    setParams(next, { replace: true });
+    setGroup('all');
+    setShown(PAGE);
+  };
   const pickedList = Object.values(picked);
   const count = pickedList.reduce((n, e) => n + e.quantity, 0);
   const itemsTotal = pickedList.reduce((n, e) => n + e.variant.price * e.quantity, 0);
@@ -267,12 +282,25 @@ export default function BuildHamper() {
           </div>
           </>
         )}
+
+        <div className="bh-for" role="group" aria-labelledby="bh-for-title">
+          <h3 id="bh-for-title"><Heart size={16} /> Who is it for? <small>Optional. We show the gifts that suit them.</small></h3>
+          <div className="bh-for-row">
+            <button type="button" className={`bh-for-chip${recipient ? '' : ' is-active'}`} aria-pressed={!recipient} onClick={() => chooseRecipient(null)}>Anyone</button>
+            {RECIPIENTS.map((r) => (
+              <button key={r.slug} type="button" className={`bh-for-chip${recipient?.slug === r.slug ? ' is-active' : ''}`} aria-pressed={recipient?.slug === r.slug} onClick={() => chooseRecipient(r.slug)}>{r.name}</button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <div className="bh-layout">
         <section className={`bh-section${occasion ? '' : ' is-waiting'}`} aria-labelledby="bh-step2">
           <h2 id="bh-step2"><span className="bh-num">2</span> Add gifts to your box</h2>
           {!occasion && <p className="bh-locked-note">Choose a box above first. You can still look around.</p>}
+          {recipient && (
+            <p className="bh-for-note">Showing gifts for <b>{recipient.name}</b> · <button type="button" onClick={() => chooseRecipient(null)}>Show all gifts</button></p>
+          )}
 
           <div className="bh-tabs" role="tablist" aria-label="Gift type">
             {groups.map((g) => {
@@ -297,6 +325,7 @@ export default function BuildHamper() {
               ))}
             </div>
             <select className="input bh-sort" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort gifts">
+              <option value="best">{recipient ? 'Best match' : 'Recommended'}</option>
               <option value="low">Price: low to high</option>
               <option value="high">Price: high to low</option>
             </select>
@@ -311,7 +340,7 @@ export default function BuildHamper() {
             </div>
           ) : (
             <>
-              <p className="bh-result small text-muted">{items.length} gifts</p>
+              <p className="bh-result small text-muted">{items.length} gifts{recipient ? ` for ${recipient.name}` : ''}</p>
               <div className="bh-grid">
                 {items.slice(0, shown).map((p) => (
                   <ItemCard key={p.id} product={p} picked={picked} onAdd={add} onChange={change(p)} />
