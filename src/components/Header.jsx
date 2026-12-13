@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, Tag, Sparkles, LogOut, Package, LogIn, UserPlus, Gift } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, Tag, Sparkles, LogOut, Package, LogIn, Gift, Home as HomeIcon,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
 
@@ -10,6 +12,22 @@ const announcements = [
   '📸 Personalise with Your Photos — DM ‘GIFT’ on WhatsApp',
   '🔒 100% Secure Checkout',
   '💝 Frames • Hampers • Jewellery • Polaroids',
+];
+
+// Short labels for the top-level groups, so the desktop bar fits on one row.
+const shortName = {
+  'by-recipient': 'Gifts by Recipient',
+  'by-occasion': 'Gifts by Occasion',
+  'by-gift-type': 'Gifts by Type',
+  budget: 'Gifts by Budget',
+};
+
+// Single links shown after the dropdown groups on desktop.
+const quickLinks = [
+  { to: '/shop?category=jewellery-accessories', label: 'Jewellery' },
+  { to: '/shop?category=photo-frames', label: 'Photo Frames' },
+  { to: '/build-your-hamper', label: 'Build Your Hamper', hot: true },
+  { to: '/shop?category=under-299-gifts', label: 'Under ₹299' },
 ];
 
 function buildTree(categories) {
@@ -24,44 +42,67 @@ function buildTree(categories) {
   return roots;
 }
 
+const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
 export default function Header() {
   const { categories, products, cart, wishlist, user, searchProducts, isShopify, logout } = useStore();
-  const firstName = (user?.firstName || user?.displayName || user?.email?.split('@')[0] || '').split(' ')[0];
-  const signOut = async () => { setDrawer(false); await logout(); navigate('/'); };
   const { images } = useSiteImages();
   const logo = images['brand.logo'];
-  const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
-  const [drawer, setDrawer] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [panel, setPanel] = useState(null); // slug of the group open inside the drawer
+  const [scrolled, setScrolled] = useState(false);
+  const searchRef = useRef(null);
+
+  const firstName = (user?.firstName || user?.displayName || user?.email?.split('@')[0] || '').split(' ')[0];
   const tree = useMemo(() => buildTree(categories), [categories]);
   const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget');
+  const openGroup = tree.find((root) => root.slug === panel);
+  const suggestions = useMemo(() => (query.trim() ? searchProducts(query).slice(0, 6) : []), [query, searchProducts]);
 
-  const suggestions = useMemo(() => (query.trim() ? searchProducts(query) : []), [query, searchProducts]);
+  const closeAll = () => { setDrawer(false); setPanel(null); setSearchOpen(false); };
+  const signOut = async () => { closeAll(); await logout(); navigate('/'); };
+
+  // Close menus whenever the route changes (adjusting state during render, no effect needed).
+  const routeKey = `${location.pathname}${location.search}`;
+  const [lastRoute, setLastRoute] = useState(routeKey);
+  if (lastRoute !== routeKey) {
+    setLastRoute(routeKey);
+    closeAll();
+  }
 
   useEffect(() => {
-    const close = () => setFocused(false);
-    window.addEventListener('click', close);
-    return () => window.removeEventListener('click', close);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    if (!drawer) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setDrawer(false);
-    };
+    if (!drawer && !searchOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') closeAll(); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [drawer]);
+    // Stop the page scrolling behind the sheet on phones.
+    const prev = document.body.style.overflow;
+    if (drawer) document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [drawer, searchOpen]);
+
+  useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
 
   const submitSearch = (event) => {
     event.preventDefault();
-    setFocused(false);
-    setDrawer(false);
+    const q = query.trim();
+    closeAll();
     setQuery('');
-    navigate(query.trim() ? `/shop?search=${encodeURIComponent(query.trim())}` : '/shop');
+    navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
   };
+
+  const cartCount = cart.totalQuantity || 0;
 
   return (
     <>
@@ -82,186 +123,180 @@ export default function Header() {
         </div>
       </div>
 
-      <header className="site-header">
-        <div className="container">
-          <div className="header-inner">
-            <button className="icon-btn menu-toggle" onClick={() => setDrawer(true)} aria-label="Open menu">
-              <Menu />
-            </button>
+      <header className={`site-header nv ${scrolled ? 'nv-scrolled' : ''} ${searchOpen ? 'nv-searching' : ''}`}>
+        <div className="container nv-bar">
+          <button type="button" className="nv-icon nv-burger" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}>
+            <Menu size={22} strokeWidth={1.8} />
+          </button>
 
-            <div className="header-brand-wrap">
-              <Link to="/" className="brand" aria-label="Preeti & You home">
-                {logo ? <img src={logo} alt="Preeti & You" width="132" height="82" /> : <span className="brand-fallback">Preeti &amp; You</span>}
-              </Link>
-              {!isShopify && products.length > 0 && (
-                <span className="badge hide-md" title="Products and cart are local demo data until Shopify is connected">Demo store</span>
-              )}
-            </div>
+          <Link to="/" className="nv-logo" aria-label="Preeti & You home">
+            {logo ? <img src={logo} alt="Preeti & You" width="132" height="82" /> : <span className="brand-fallback">Preeti &amp; You</span>}
+            {!isShopify && products.length > 0 && <span className="badge nv-demo" title="Products and cart are local demo data until Shopify is connected">Demo</span>}
+          </Link>
 
-            <form className="header-search" onSubmit={submitSearch} onClick={(e) => e.stopPropagation()}>
-              <input
-                className="input"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => setFocused(true)}
-                placeholder='Search "pendant", "photo frame", "hamper"'
-                aria-label="Search gifts"
-              />
-              <button type="submit" className="search-submit" aria-label="Search">
-                <Search size={18} />
-              </button>
-              {focused && suggestions.length > 0 && (
-                <div className="search-dropdown">
-                  {suggestions.map((product) => (
-                    <Link className="search-result" key={product.id} to={`/products/${product.handle}`} onClick={() => { setFocused(false); setQuery(''); }}>
-                      <img src={product.images?.[0]} alt="" />
-                      <span>{product.title}<br /><b className="text-amber">₹{Math.round(product.price).toLocaleString('en-IN')}</b></span>
-                    </Link>
-                  ))}
-                  <button type="submit" className="btn btn-ghost btn-sm btn-block">See all results for “{query}”</button>
-                </div>
-              )}
-            </form>
-
-            <div className="header-actions">
-              {user ? (
-                <div className="acct-menu">
-                  <Link to="/account" className="acct-btn" aria-label="My account">
-                    <span className="acct-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
-                    <span className="acct-label"><small>Hi,</small>{firstName || 'Account'}</span>
-                    <ChevronDown size={14} className="acct-caret" />
-                  </Link>
-                  <div className="acct-dropdown" role="menu">
-                    <div className="acct-dropdown-head"><b>{user.displayName || firstName}</b><small>{user.email}</small></div>
-                    <Link to="/account" role="menuitem"><User size={15} /> My Account</Link>
-                    <Link to="/account/orders" role="menuitem"><Package size={15} /> My Orders</Link>
-                    <Link to="/wishlist" role="menuitem"><Heart size={15} /> Wishlist</Link>
-                    <button type="button" role="menuitem" className="acct-logout" onClick={signOut}><LogOut size={15} /> Logout</button>
+          <nav className="nv-links" aria-label="Main navigation">
+            {navRoots.map((root) => (
+              <div className="nv-item" key={root.id}>
+                <NavLink to={`/shop?category=${root.slug}`} className="nv-link">
+                  {shortName[root.slug] || root.name} <ChevronDown className="nv-caret" size={14} strokeWidth={1.8} />
+                </NavLink>
+                <div className="nv-menu">
+                  <div className="nv-menu-inner">
+                    <div className="nv-menu-list">
+                      <span className="nv-menu-kicker">{root.name}</span>
+                      {root.children.map((child) => (
+                        <Link key={child.id} to={`/shop?category=${child.slug}`}>{child.name} <ChevronRight size={14} /></Link>
+                      ))}
+                      <Link to={`/shop?category=${root.slug}`} className="nv-menu-all">Shop all {root.name.replace(/^By /, 'by ')} →</Link>
+                    </div>
+                    <div className="nv-menu-promo">
+                      <Link to="/build-your-hamper" className="nv-promo nv-promo-hamper">
+                        <Gift size={22} />
+                        <b>Build Your Hamper</b>
+                        <small>Pick the items, we pack it with love</small>
+                      </Link>
+                      <Link to="/shop?category=under-299-gifts" className="nv-promo nv-promo-budget">
+                        <Tag size={22} />
+                        <b>Under ₹299</b>
+                        <small>Small gifts, big feels</small>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              ) : (
-                <Link to="/login" className="acct-btn acct-login" aria-label="Login or sign up">
-                  <User size={19} strokeWidth={1.9} />
-                  <span className="acct-label"><small>Hello,</small>Login</span>
-                </Link>
-              )}
-              <Link to="/wishlist" className="icon-btn" title="Wishlist" aria-label="Wishlist">
-                <Heart size={21} strokeWidth={1.75} />
-                {wishlist.length > 0 && <span className="count-badge">{wishlist.length}</span>}
-              </Link>
-              <Link to="/cart" className="icon-btn" title="Shopping bag" aria-label="Shopping bag">
-                <ShoppingBag size={21} strokeWidth={1.75} />
-                {cart.totalQuantity > 0 && <span className="count-badge">{cart.totalQuantity}</span>}
-              </Link>
-            </div>
-          </div>
-
-          <nav className="main-nav" aria-label="Main navigation">
-            {navRoots.map((root) => {
-              const hasGrandChildren = root.children.some((child) => child.children.length > 0);
-              return (
-                <div className="nav-item" key={root.id}>
-                  <NavLink to={`/shop?category=${root.slug}`} className="nav-link">
-                    {root.name} <ChevronDown className="nav-caret" size={14} strokeWidth={1.8} />
-                  </NavLink>
-                  <div className="mega-menu">
-                    {hasGrandChildren ? (
-                      <>
-                        <div className="mega-col">
-                          <h4>Quick Links</h4>
-                          <Link to={`/shop?category=${root.slug}`}>All {root.name}</Link>
-                          <Link to="/shop?sort=discount">Best Deals</Link>
-                          <Link to="/categories">Browse Categories</Link>
-                        </div>
-                        {root.children.slice(0, 2).map((group) => (
-                          <div className="mega-col" key={group.id}>
-                            <h4>{group.name}</h4>
-                            {group.children.length
-                              ? group.children.map((leaf) => (
-                                  <Link key={leaf.id} to={`/shop?category=${leaf.slug}`}>{leaf.name}</Link>
-                                ))
-                              : <Link to={`/shop?category=${group.slug}`}>{group.name}</Link>}
-                          </div>
-                        ))}
-                      </>
-                    ) : (
-                      <>
-                        <div className="mega-col">
-                          <h4>{root.name}</h4>
-                          {root.children.map((child) => (
-                            <Link key={child.id} to={`/shop?category=${child.slug}`}>{child.name}</Link>
-                          ))}
-                        </div>
-                        <div className="mega-col">
-                          <h4>Quick Links</h4>
-                          <Link to="/shop">Shop All Gifts</Link>
-                          <Link to="/shop?category=under-299-gifts">Under ₹299 Gifts</Link>
-                          <Link to="/shop?sort=discount">Best Deals</Link>
-                          <Link to="/categories">Browse Categories</Link>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-            <NavLink to="/shop?category=jewellery-accessories" className="nav-link">Jewellery</NavLink>
-            <NavLink to="/shop?category=photo-frames" className="nav-link">Photo Frames</NavLink>
-            <NavLink to="/shop?category=gift-hampers" className="nav-link">Gift Hampers</NavLink>
-            <NavLink to="/build-your-hamper" className="nav-link nav-hot">Build Your Hamper</NavLink>
-            <NavLink to="/shop?category=crochet-gifts" className="nav-link">Crochet</NavLink>
-            <NavLink to="/shop?category=portrait-sketches" className="nav-link">Sketches</NavLink>
-            <NavLink to="/shop?category=under-299-gifts" className="nav-link nav-hot">Under ₹299</NavLink>
-            <NavLink to="/shop" className="nav-link" end>Shop All</NavLink>
+              </div>
+            ))}
+            {quickLinks.map((l) => (
+              <NavLink key={l.to} to={l.to} className={`nv-link ${l.hot ? 'nv-hot' : ''}`}>{l.label}</NavLink>
+            ))}
           </nav>
-        </div>
-      </header>
 
-      {drawer && (
-        <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={() => setDrawer(false)}>
-          <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-drawer-head">
-              {logo ? (
-                <img src={logo} alt="Preeti & You" style={{ height: 44, width: 'auto', objectFit: 'contain' }} />
-              ) : (
-                <b className="brand-fallback">Preeti &amp; You</b>
-              )}
-              <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
-            </div>
-            <form onSubmit={submitSearch} style={{ marginBottom: 12 }}>
-              <input className="input" placeholder='Search "Photo Frames"' value={query} onChange={(e) => setQuery(e.target.value)} />
-            </form>
+          <div className="nv-actions">
+            <button type="button" className="nv-icon" onClick={() => setSearchOpen((v) => !v)} aria-label={searchOpen ? 'Close search' : 'Search'} aria-expanded={searchOpen}>
+              {searchOpen ? <X size={21} strokeWidth={1.8} /> : <Search size={21} strokeWidth={1.8} />}
+            </button>
             {user ? (
-              <div className="drawer-acct">
-                <span className="acct-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
-                <span><small>Logged in as</small><b>{firstName || user.email}</b></span>
-                <Link to="/account" onClick={() => setDrawer(false)} className="drawer-acct-link">My Account</Link>
-                <button type="button" className="drawer-logout" onClick={signOut}><LogOut size={14} /> Logout</button>
+              <div className="nv-acct">
+                <Link to="/account" className="nv-icon nv-hide-sm" aria-label="My account">
+                  <span className="nv-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
+                </Link>
+                <div className="nv-acct-menu" role="menu">
+                  <div className="nv-acct-head"><b>Hi, {firstName || 'there'}</b><small>{user.email}</small></div>
+                  <Link to="/account" role="menuitem"><User size={15} /> My Account</Link>
+                  <Link to="/account/orders" role="menuitem"><Package size={15} /> My Orders</Link>
+                  <Link to="/wishlist" role="menuitem"><Heart size={15} /> Wishlist</Link>
+                  <button type="button" role="menuitem" onClick={signOut}><LogOut size={15} /> Logout</button>
+                </div>
               </div>
             ) : (
-              <div className="drawer-auth">
-                <Link to="/login" className="btn btn-primary btn-sm" onClick={() => setDrawer(false)}><LogIn size={14} /> Login</Link>
-                <Link to="/register" className="btn btn-outline btn-sm" onClick={() => setDrawer(false)}><UserPlus size={14} /> Sign up</Link>
-              </div>
+              <Link to="/login" className="nv-icon nv-hide-sm" aria-label="Login or sign up" title="Login">
+                <User size={21} strokeWidth={1.8} />
+              </Link>
             )}
-            <Link to="/" onClick={() => setDrawer(false)}>Home</Link>
-            <Link to="/shop" onClick={() => setDrawer(false)}>Shop All Gifts</Link>
-            <Link to="/build-your-hamper" onClick={() => setDrawer(false)}><Gift size={13} /> Build Your Hamper</Link>
-            {tree.map((root) => (
-              <div key={root.id}>
-                <Link to={`/shop?category=${root.slug}`} onClick={() => setDrawer(false)}>{root.name}</Link>
-                {root.children.map((child) => (
-                  <Link key={child.id} to={`/shop?category=${child.slug}`} onClick={() => setDrawer(false)} style={{ paddingLeft: 24, fontSize: 12, fontWeight: 500 }}>
-                    {child.name}
+            <Link to="/wishlist" className="nv-icon nv-hide-sm" aria-label="Wishlist" title="Wishlist">
+              <Heart size={21} strokeWidth={1.8} />
+              {wishlist.length > 0 && <span className="count-badge">{wishlist.length}</span>}
+            </Link>
+            <Link to="/cart" className="nv-icon" aria-label="Shopping bag" title="Shopping bag">
+              <ShoppingBag size={21} strokeWidth={1.8} />
+              {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
+            </Link>
+          </div>
+        </div>
+
+        {searchOpen && (
+          <div className="nv-search">
+            <form className="container nv-search-form" onSubmit={submitSearch}>
+              <label className="nv-search-field">
+                <Search size={18} className="nv-search-icon" />
+                <input
+                  ref={searchRef}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder='Search "pendant", "photo frame", "hamper"'
+                  aria-label="Search gifts"
+                />
+              </label>
+              <button type="submit" className="btn btn-primary btn-sm">Search</button>
+            </form>
+            {suggestions.length > 0 && (
+              <div className="container nv-results" onClick={(e) => { if (e.target.closest('a')) closeAll(); }}>
+                {suggestions.map((product) => (
+                  <Link className="nv-result" key={product.id} to={`/products/${product.handle}`}>
+                    <img src={product.images?.[0]} alt="" />
+                    <span>{product.title}<b>{money(product.price)}</b></span>
                   </Link>
                 ))}
               </div>
-            ))}
-            <div className="divider" />
-            <Link to="/categories" onClick={() => setDrawer(false)}><Sparkles size={13} /> Browse Categories</Link>
-            <Link to="/wishlist" onClick={() => setDrawer(false)}><Heart size={13} /> Wishlist</Link>
-            <Link to="/cart" onClick={() => setDrawer(false)}><ShoppingBag size={13} /> Bag</Link>
-            <Link to="/shop?sort=discount" onClick={() => setDrawer(false)}><Tag size={13} /> Best Deals</Link>
+            )}
+          </div>
+        )}
+      </header>
+      {searchOpen && <button type="button" className="nv-scrim nv-scrim-search" aria-label="Close search" onClick={() => setSearchOpen(false)} />}
+
+      {drawer && (
+        <div className="nv-sheet-wrap" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" className="nv-scrim" aria-label="Close menu" onClick={closeAll} />
+          {/* Any link tap closes the sheet, even when it points at the page already open. */}
+          <div className="nv-sheet" onClick={(e) => { if (e.target.closest('a')) closeAll(); }}>
+            <div className="nv-sheet-grip" aria-hidden="true" />
+            <div className="nv-sheet-head">
+              {openGroup ? (
+                <button type="button" className="nv-back" onClick={() => setPanel(null)}><ChevronLeft size={18} /> {shortName[openGroup.slug] || openGroup.name}</button>
+              ) : (
+                <span className="nv-sheet-title">Menu</span>
+              )}
+              <button type="button" className="nv-icon" onClick={closeAll} aria-label="Close menu"><X size={20} /></button>
+            </div>
+
+            <div className="nv-sheet-body" key={panel || 'root'}>
+              {openGroup ? (
+                <>
+                  {openGroup.children.map((child) => (
+                    <Link key={child.id} to={`/shop?category=${child.slug}`} className="nv-row">{child.name}</Link>
+                  ))}
+                  <Link to={`/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">Shop all <ChevronRight size={16} /></Link>
+                </>
+              ) : (
+                <>
+                  <div className="nv-chips">
+                    <Link to="/build-your-hamper" className="nv-chip nv-chip-hot"><Gift size={15} /> Build Your Hamper</Link>
+                    <Link to="/shop?category=under-299-gifts" className="nv-chip"><Tag size={15} /> Under ₹299</Link>
+                    <Link to="/shop" className="nv-chip"><Sparkles size={15} /> Shop All</Link>
+                  </div>
+                  {tree.map((root) => (
+                    root.children.length ? (
+                      <button type="button" key={root.id} className="nv-row" onClick={() => setPanel(root.slug)}>
+                        {shortName[root.slug] || root.name} <ChevronRight size={18} />
+                      </button>
+                    ) : (
+                      <Link key={root.id} to={`/shop?category=${root.slug}`} className="nv-row">{root.name}</Link>
+                    )
+                  ))}
+                  <Link to="/" className="nv-row nv-row-soft"><span><HomeIcon size={16} /> Home</span></Link>
+                  <Link to="/categories" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Browse Categories</span></Link>
+                  <Link to="/shop?sort=discount" className="nv-row nv-row-soft"><span><Tag size={16} /> Best Deals</span></Link>
+                  <Link to="/wishlist" className="nv-row nv-row-soft"><span><Heart size={16} /> Wishlist</span>{wishlist.length > 0 && <em>{wishlist.length}</em>}</Link>
+                  {user && <Link to="/account/orders" className="nv-row nv-row-soft"><span><Package size={16} /> My Orders</span></Link>}
+                </>
+              )}
+            </div>
+
+            <div className="nv-sheet-foot">
+              {user ? (
+                <>
+                  <Link to="/account" className="nv-foot-acct">
+                    <span className="nv-avatar">{(firstName[0] || 'U').toUpperCase()}</span>
+                    <span><small>Logged in as</small><b>{firstName || user.email}</b></span>
+                  </Link>
+                  <button type="button" className="nv-pill nv-pill-ghost" onClick={signOut}><LogOut size={15} /> Logout</button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="nv-pill"><LogIn size={15} /> Login</Link>
+                  <Link to="/register" className="nv-pill nv-pill-ghost">Sign up</Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
