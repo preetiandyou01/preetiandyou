@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Package, Heart, MapPin, Settings, RotateCcw, LogOut, Truck, Plus, Trash2, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useOutletContext } from 'react-router-dom';
+import { LayoutDashboard, Package, Heart, MapPin, Settings, RotateCcw, LogOut, Truck, Plus, Trash2, Star, Palette } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { artistApi, connectArtist } from '../lib/artistApi';
 import { formatDate } from '../lib/format';
 
 const linkIcons = {
@@ -18,9 +19,30 @@ const links = [
   ['/track-order', 'Track Order', 'track'],
 ];
 
+const ARTIST_STATUS = { pending: 'Approval pending', approved: 'Active', rejected: 'Not approved', suspended: 'Suspended' };
+
+/** The signed-in customer's artist profile: undefined while loading, null if they are not an artist. */
+function useArtistAccount(user) {
+  const [state, setState] = useState({ key: null, artist: undefined });
+  const key = user?.id || user?.email || null;
+  useEffect(() => {
+    if (!key) return undefined;
+    let alive = true;
+    connectArtist()
+      .then(() => artistApi('me'))
+      .then((me) => alive && setState({ key, artist: me.artist || null }))
+      .catch(() => alive && setState({ key, artist: null }));
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  return state.key === key ? state.artist : undefined;
+}
+
 export function AccountLayout() {
   const { user, logout } = useStore();
   const name = user?.displayName || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Customer';
+  const artist = useArtistAccount(user);
 
   return (
     <div className="container">
@@ -38,9 +60,13 @@ export function AccountLayout() {
               </NavLink>
             );
           })}
+          <Link className="account-link" to="/artist">
+            <Palette size={15} />
+            {artist ? <>My Artist Account <span className="small text-muted">· {ARTIST_STATUS[artist.status] || artist.status}</span></> : 'Become an Artist'}
+          </Link>
           <button className="account-link" style={{ width: '100%', border: 0, background: 'transparent' }} onClick={logout}><LogOut size={15} /> Sign Out</button>
         </aside>
-        <div><Outlet /></div>
+        <div><Outlet context={{ artist }} /></div>
       </div>
     </div>
   );
@@ -48,6 +74,7 @@ export function AccountLayout() {
 
 export function Dashboard() {
   const { user, orders, wishlist } = useStore();
+  const { artist } = useOutletContext() || {};
   const name = user?.firstName || user?.displayName || 'there';
   return (
     <>
@@ -57,6 +84,27 @@ export function Dashboard() {
         <div className="card card-body"><b style={{ fontSize: 22 }}>{wishlist.length}</b><div className="small text-muted">Saved items</div></div>
         <div className="card card-body"><b style={{ fontSize: 22 }}>{user?.addresses?.length || 0}</b><div className="small text-muted">Saved addresses</div></div>
       </div>
+      {artist !== undefined && (
+        <div className="card card-body" style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          {artist ? (
+            <>
+              <span>
+                <b>🎨 {artist.storeName}</b>
+                <div className="small text-muted">Artist account · {ARTIST_STATUS[artist.status] || artist.status}</div>
+              </span>
+              <Link className="btn btn-primary btn-sm" to="/artist">{artist.status === 'approved' ? 'Open artist dashboard' : 'View status'}</Link>
+            </>
+          ) : (
+            <>
+              <span>
+                <b>🎨 Handmade gifts banate ho?</b>
+                <div className="small text-muted">Artist bano aur apne products Preeti &amp; You par becho.</div>
+              </span>
+              <Link className="btn btn-outline btn-sm" to="/artist">Become an Artist</Link>
+            </>
+          )}
+        </div>
+      )}
       <div className="card card-body">
         <h3 style={{ fontSize: 16, marginBottom: 12 }}>Recent Orders</h3>
         {orders.length ? orders.slice(0, 3).map((order) => (
