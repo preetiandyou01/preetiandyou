@@ -155,6 +155,7 @@ export default function ProductDetail() {
   ];
   const summary = String(product.description || '').replace(/\s+/g, ' ').trim();
   const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
+  const hamperOnly = isHamperItem(product);
   const buyNow = async () => {
     await addToCart(product, variant, qty);
     navigate('/checkout');
@@ -284,6 +285,14 @@ export default function ProductDetail() {
             </Link>
           )}
 
+          {hamperOnly ? (
+            <div className="pdp-buybox bh-only-box">
+              <p className="bh-only-note"><Gift size={16} /> Sold only inside a gift hamper, not on its own. Photos and details are shared on WhatsApp.</p>
+              <a className="btn btn-outline btn-block" href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I want this in my hamper: ${product.title}. Please share a photo.`)}`} target="_blank" rel="noreferrer">
+                <MessageCircle size={15} /> Ask for a photo on WhatsApp
+              </a>
+            </div>
+          ) : (
           <div className="pdp-buybox">
             <div className="pdp-actions">
               <div className="pdp-qty" role="group" aria-label="Quantity">
@@ -324,6 +333,7 @@ export default function ProductDetail() {
               }}><Share2 size={15} /> Share</button>
             </div>
           </div>
+          )}
 
           <div className="pdp-delivery">
             <Truck size={20} strokeWidth={1.6} />
@@ -366,6 +376,15 @@ export default function ProductDetail() {
         </div>
       </div>
 
+      {hamperOnly ? (
+      <div className="pdp-sticky" role="region" aria-label="Quick buy">
+        <div className="pdp-sticky-price">
+          <b>{rupees(displayPrice)}</b>
+          <small>Hamper gift</small>
+        </div>
+        <Link to="/build-your-hamper" className="btn btn-primary">Add to a hamper</Link>
+      </div>
+      ) : (
       <div className="pdp-sticky" role="region" aria-label="Quick buy">
         <div className="pdp-sticky-price">
           <b>{rupees(displayPrice)}</b>
@@ -374,6 +393,7 @@ export default function ProductDetail() {
         <button type="button" className="btn btn-outline btn-cart-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, qty)}>Add to Bag</button>
         <button type="button" className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
       </div>
+      )}
 
       {similar.length > 0 && (
         <section className="section">

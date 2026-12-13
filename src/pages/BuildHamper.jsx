@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Gift, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
+import {
+  Briefcase, Candy, Check, Cookie, Crown, Flame, Flower2, Gem, Gift, Mail, MessageCircle, Minus, Palette,
+  PawPrint, Plus, Search, ShoppingBag, Sparkles, SprayCan, Truck, Watch, X,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { Seo, breadcrumbSchema } from '../lib/seo';
@@ -8,21 +11,36 @@ import { Seo, breadcrumbSchema } from '../lib/seo';
 // The empty occasion box. Its variants are the occasions (Birthday, Love…).
 export const GLOW_BOX_HANDLE = 'build-your-glow-box';
 const MAX_ITEMS = 12;
+const PAGE = 24;
 
+// Each group matches the Shopify tag item-<slug>. Groups with no items are hidden.
 const GROUPS = [
-  { slug: 'all', label: 'All' },
-  { slug: 'jewellery', label: 'Jewellery' },
-  { slug: 'earrings', label: 'Earrings & Jhumka' },
-  { slug: 'hair', label: 'Hair' },
-  { slug: 'beauty', label: 'Beauty & Cute Stuff' },
-  { slug: 'for-him', label: 'For Him' },
-  { slug: 'chocolates', label: 'Chocolates' },
-  { slug: 'snacks', label: 'Snacks & Treats' },
-  { slug: 'home', label: 'Candles & Home' },
-  { slug: 'cards', label: 'Cards & Notes' },
+  { slug: 'all', label: 'All gifts', icon: Sparkles },
+  { slug: 'chocolates', label: 'Chocolates', icon: Candy },
+  { slug: 'fragrance', label: 'Perfumes', icon: SprayCan },
+  { slug: 'beauty', label: 'Beauty & Care', icon: Palette },
+  { slug: 'flowers', label: 'Flowers', icon: Flower2 },
+  { slug: 'soft-toys', label: 'Soft Toys', icon: PawPrint },
+  { slug: 'jewellery', label: 'Jewellery', icon: Gem },
+  { slug: 'earrings', label: 'Earrings & Jhumka', icon: Gem },
+  { slug: 'hair', label: 'Hair', icon: Crown },
+  { slug: 'bags', label: 'Bags', icon: Briefcase },
+  { slug: 'for-him', label: 'For Him', icon: Watch },
+  { slug: 'snacks', label: 'Snacks & Treats', icon: Cookie },
+  { slug: 'home', label: 'Lamps, Candles & Home', icon: Flame },
+  { slug: 'cards', label: 'Cards & Notes', icon: Mail },
+];
+
+const PRICES = [
+  { slug: 'any', label: 'Any price', test: () => true },
+  { slug: 'u300', label: 'Under ₹300', test: (p) => p < 300 },
+  { slug: '300-700', label: '₹300–700', test: (p) => p >= 300 && p <= 700 },
+  { slug: 'o700', label: 'Above ₹700', test: (p) => p > 700 },
 ];
 
 const inGroup = (product, slug) => slug === 'all' || (product.tags || []).includes(`item-${slug}`);
+const groupOf = (product) => GROUPS.find((g) => g.slug !== 'all' && inGroup(product, g.slug)) || GROUPS[0];
+const sizeOf = (product) => /Size:\s*([^.<\n]+)/i.exec(product.description || '')?.[1]?.trim() || '';
 const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const optionLabel = (variant) => Object.values(variant.options || {}).join(' / ');
 const isPhone = () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches;
@@ -63,15 +81,27 @@ function ItemCard({ product, picked, onAdd, onChange }) {
   const qty = picked[variant?.id]?.quantity || 0;
   const hasChoice = product.variants.length > 1;
   const optionName = Object.keys(product.options || {})[0];
+  const image = variant?.image || product.images?.[0];
+  const group = groupOf(product);
+  const Icon = group.icon;
+  const size = sizeOf(product);
 
   return (
     <article className={`bh-item${qty ? ' is-picked' : ''}`}>
       <Link to={`/products/${product.handle}`} className="bh-item-img" target="_blank" rel="noreferrer">
-        <img src={variant?.image || product.images[0]} alt={product.title} loading="lazy" />
+        {image ? (
+          <img src={image} alt={product.title} loading="lazy" />
+        ) : (
+          <span className={`bh-ph bh-ph-${group.slug}`} aria-hidden="true">
+            <Icon size={34} strokeWidth={1.4} />
+            <small>Photo on WhatsApp</small>
+          </span>
+        )}
         {qty > 0 && <span className="bh-item-badge"><Check size={13} /> {qty}</span>}
       </Link>
       <div className="bh-item-body">
         <h3>{product.title}</h3>
+        {size && <span className="bh-item-size">{size}</span>}
         {hasChoice && (
           <select className="input bh-item-select" value={variant.id} onChange={(e) => setVariantId(e.target.value)} aria-label={`${optionName} for ${product.title}`}>
             {product.variants.map((v) => <option key={v.id} value={v.id}>{optionLabel(v)}</option>)}
@@ -86,7 +116,7 @@ function ItemCard({ product, picked, onAdd, onChange }) {
               <button onClick={() => onChange(variant, qty + 1)} aria-label={`Add one more ${product.title}`}><Plus size={13} /></button>
             </div>
           ) : (
-            <button className="btn btn-outline btn-sm" disabled={!variant?.available} onClick={() => onAdd(product, variant)}>
+            <button className="btn btn-outline btn-sm bh-add" disabled={!variant?.available} onClick={() => onAdd(product, variant)}>
               <Plus size={14} /> Add
             </button>
           )}
@@ -104,20 +134,35 @@ export default function BuildHamper() {
 
   const [occasionId, setOccasionId] = useState(null);
   const [group, setGroup] = useState('all');
+  const [price, setPrice] = useState('any');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('low');
+  const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState({});
   const [adding, setAdding] = useState(false);
   const occasionRow = useRef(null);
   useAutoGlide(occasionRow, occasions.length > 1 && !occasionId);
 
   const occasion = occasions.find((v) => v.id === occasionId);
-  const items = useMemo(
-    () => hamperItems.filter((p) => inGroup(p, group)).sort((a, b) => a.price - b.price),
-    [hamperItems, group]
+  const groups = useMemo(
+    () => GROUPS.map((g) => ({ ...g, count: hamperItems.filter((p) => inGroup(p, g.slug)).length })).filter((g) => g.count > 0),
+    [hamperItems]
   );
+  const items = useMemo(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const priceTest = PRICES.find((p) => p.slug === price)?.test || (() => true);
+    return hamperItems
+      .filter((p) => inGroup(p, group) && priceTest(p.price))
+      .filter((p) => words.every((w) => p.title.toLowerCase().includes(w)))
+      .sort((a, b) => (sort === 'high' ? b.price - a.price : a.price - b.price));
+  }, [hamperItems, group, price, query, sort]);
   const pickedList = Object.values(picked);
   const count = pickedList.reduce((n, e) => n + e.quantity, 0);
   const itemsTotal = pickedList.reduce((n, e) => n + e.variant.price * e.quantity, 0);
   const total = itemsTotal + (occasion?.price || 0);
+
+  // Any change to the filters starts the list again from the top.
+  const filter = (set) => (value) => { set(value); setShown(PAGE); };
 
   const setQty = (product, variant, quantity) => {
     setPicked((prev) => {
@@ -128,6 +173,11 @@ export default function BuildHamper() {
     });
   };
   const add = (product, variant) => {
+    if (!occasion) {
+      toast('First choose an occasion box', 'error');
+      document.getElementById('bh-step1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (count >= MAX_ITEMS) {
       toast(`One box fits up to ${MAX_ITEMS} gifts`, 'error');
       return;
@@ -154,23 +204,32 @@ export default function BuildHamper() {
     if (ok) navigate('/cart');
   };
 
+  const giftCount = hamperItems.length;
+
   return (
     <div className="container bh-page">
       <Seo
         title="Build Your Own Gift Hamper"
-        description="Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with jewellery, jhumkas, hair accessories, beauty, chocolates and cards. Free delivery across India."
+        description="Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with chocolates, perfumes, flowers, soft toys, jewellery, beauty and more. Free delivery across India."
         path="/build-your-hamper"
         schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Build Your Hamper', path: '/build-your-hamper' }])}
       />
       <Breadcrumbs items={[{ label: 'Build Your Hamper' }]} />
 
       <header className="bh-hero">
-        <span className="bh-kicker"><Sparkles size={14} /> Make it yourself</span>
-        <h1>Build Your Own Hamper</h1>
-        <p>Choose a box for the occasion, fill it with the gifts you like, and we pack everything together with lights, a ribbon and your message.</p>
+        <div className="bh-hero-copy">
+          <span className="bh-kicker"><Sparkles size={14} /> Make it yourself</span>
+          <h1>Build Your Own <em>Hamper</em></h1>
+          <p>Choose a box for the occasion, fill it with the gifts they love, and we pack everything together with fairy lights, a ribbon and your message.</p>
+          <ul className="bh-perks">
+            {giftCount > 0 && <li><Gift size={15} /> {giftCount}+ gifts to pick from</li>}
+            <li><Truck size={15} /> Free delivery across India</li>
+            <li><MessageCircle size={15} /> Photos &amp; details on WhatsApp</li>
+          </ul>
+        </div>
         <ol className="bh-steps" aria-label="Steps">
-          <li className={occasion ? 'done' : 'active'}><span>1</span> Choose the box</li>
-          <li className={count ? 'done' : occasion ? 'active' : ''}><span>2</span> Add gifts</li>
+          <li className={occasion ? 'done' : 'active'}><span>{occasion ? <Check size={13} /> : 1}</span> Choose the box</li>
+          <li className={count ? 'done' : occasion ? 'active' : ''}><span>{count ? <Check size={13} /> : 2}</span> Add gifts</li>
           <li className={occasion && count ? 'active' : ''}><span>3</span> Add to bag</li>
         </ol>
       </header>
@@ -211,30 +270,67 @@ export default function BuildHamper() {
       </section>
 
       <div className="bh-layout">
-        <section className={`bh-section${occasion ? '' : ' is-locked'}`} aria-labelledby="bh-step2">
+        <section className={`bh-section${occasion ? '' : ' is-waiting'}`} aria-labelledby="bh-step2">
           <h2 id="bh-step2"><span className="bh-num">2</span> Add gifts to your box</h2>
-          {!occasion && <p className="bh-locked-note">Choose a box above first.</p>}
-          <div className="bh-tabs" role="tablist">
-            {GROUPS.map((g) => (
-              <button key={g.slug} role="tab" aria-selected={group === g.slug} className={`bh-tab${group === g.slug ? ' is-active' : ''}`} onClick={() => setGroup(g.slug)}>
-                {g.label}
-              </button>
-            ))}
+          {!occasion && <p className="bh-locked-note">Choose a box above first. You can still look around.</p>}
+
+          <div className="bh-tabs" role="tablist" aria-label="Gift type">
+            {groups.map((g) => {
+              const Icon = g.icon;
+              return (
+                <button key={g.slug} role="tab" aria-selected={group === g.slug} className={`bh-tab${group === g.slug ? ' is-active' : ''}`} onClick={() => filter(setGroup)(g.slug)}>
+                  <Icon size={15} /> {g.label} <small>{g.count}</small>
+                </button>
+              );
+            })}
           </div>
-          {loading && !hamperItems.length ? (
-            <p className="text-muted">Loading gifts…</p>
-          ) : (
-            <div className="bh-grid">
-              {items.map((p) => (
-                <ItemCard key={p.id} product={p} picked={picked} onAdd={add} onChange={change(p)} />
+
+          <div className="bh-tools">
+            <label className="bh-search">
+              <Search size={16} />
+              <input type="search" value={query} onChange={(e) => filter(setQuery)(e.target.value)} placeholder="Search gifts, e.g. Ferrero, rose, perfume" aria-label="Search gifts" />
+              {query && <button type="button" onClick={() => filter(setQuery)('')} aria-label="Clear search"><X size={14} /></button>}
+            </label>
+            <div className="bh-chips" role="group" aria-label="Price">
+              {PRICES.map((p) => (
+                <button key={p.slug} type="button" className={`bh-chip${price === p.slug ? ' is-active' : ''}`} aria-pressed={price === p.slug} onClick={() => filter(setPrice)(p.slug)}>{p.label}</button>
               ))}
             </div>
+            <select className="input bh-sort" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort gifts">
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </div>
+
+          {loading && !hamperItems.length ? (
+            <p className="text-muted">Loading gifts…</p>
+          ) : !items.length ? (
+            <div className="bh-empty">
+              <p>No gifts match this. Try another type or price.</p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => { setGroup('all'); setPrice('any'); setQuery(''); setShown(PAGE); }}>Show all gifts</button>
+            </div>
+          ) : (
+            <>
+              <p className="bh-result small text-muted">{items.length} gifts</p>
+              <div className="bh-grid">
+                {items.slice(0, shown).map((p) => (
+                  <ItemCard key={p.id} product={p} picked={picked} onAdd={add} onChange={change(p)} />
+                ))}
+              </div>
+              {items.length > shown && (
+                <div className="bh-more">
+                  <button type="button" className="btn btn-outline" onClick={() => setShown((n) => n + PAGE)}>
+                    Show more gifts ({items.length - shown} left)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
         <aside className="card bh-summary" aria-label="Your hamper">
           <h3><Gift size={17} /> Your hamper</h3>
-          <div className="summary-row">
+          <div className="summary-row bh-summary-box">
             <span>{occasion ? `${optionLabel(occasion)} box` : 'No box chosen yet'}</span>
             <b>{occasion ? money(occasion.price) : '—'}</b>
           </div>
@@ -248,23 +344,25 @@ export default function BuildHamper() {
                     {e.quantity > 1 && <small> × {e.quantity}</small>}
                   </span>
                   <b>{money(e.variant.price * e.quantity)}</b>
+                  <button type="button" className="bh-summary-x" onClick={() => setQty(e.product, e.variant, 0)} aria-label={`Remove ${e.product.title}`}><X size={13} /></button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="small text-muted">No gifts added yet.</p>
+            <p className="small text-muted bh-summary-empty">No gifts added yet.</p>
           )}
-          <div className="small text-muted">{count} of {MAX_ITEMS} gifts</div>
+          <div className="bh-meter" aria-hidden="true"><span style={{ width: `${(count / MAX_ITEMS) * 100}%` }} /></div>
+          <div className="small text-muted bh-meter-label">{count} of {MAX_ITEMS} gifts in the box</div>
           <div className="summary-row total"><span>Total</span><span key={count} className={count ? 'bh-pop' : undefined}>{money(total)}</span></div>
           <button className="btn btn-primary btn-block" disabled={!occasion || !count || adding} onClick={addToBag}>
             <ShoppingBag size={15} /> {adding ? 'Adding…' : 'Add hamper to bag'}
           </button>
           {(!occasion || !count) && (
-            <p className="small text-muted" style={{ marginTop: 8 }}>
+            <p className="small text-muted bh-summary-hint">
               {!occasion ? 'Step 1: choose a box.' : 'Step 2: add at least one gift.'}
             </p>
           )}
-          <p className="small text-muted" style={{ marginTop: 8 }}>Free delivery. Share your message for the card on WhatsApp after ordering.</p>
+          <p className="small text-muted bh-summary-note">Free delivery. Share your message for the card on WhatsApp after ordering.</p>
         </aside>
       </div>
     </div>
