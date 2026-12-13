@@ -94,11 +94,16 @@ function smoothPath(pts) {
   return d;
 }
 
-function niceMax(v) {
+const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
+/** Top of the y axis: 4 equal, round steps that cover v; whole-number steps when integer (order counts). */
+function niceMax(v, integer = false) {
   if (v <= 0) return 4;
-  const p = 10 ** Math.floor(Math.log10(v));
-  const f = v / p;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  const raw = v / 4;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  let step = NICE_STEPS.find((m) => m >= raw / p) * p;
+  if (integer) step = Math.max(1, Math.ceil(step));
+  return 4 * step;
 }
 
 function useWidth() {
@@ -123,7 +128,7 @@ function SalesChart({ daily }) {
   const fmt = metric === 'sales' ? inrShort : (v) => String(Math.round(v * 10) / 10);
   const values = rows.map((r) => r[metric]);
   const total = values.reduce((a, b) => a + b, 0);
-  const max = niceMax(Math.max(...values, 0));
+  const max = niceMax(Math.max(...values, 0), metric === 'orders');
 
   const H = 240;
   const pad = { l: 46, r: 14, t: 16, b: 30 };
@@ -353,7 +358,7 @@ export default function DashboardPanel({ go, onSummary }) {
                                 </span>
                               </div>
                             </td>
-                            <td><button type="button" className="dash-cust" onClick={() => go('orders', { search: o.customer.phone || o.customer.name })}>{o.customer.name}</button></td>
+                            <td><button type="button" className="dash-cust" title={o.customer.name} onClick={() => go('orders', { search: o.customer.phone || o.customer.name })}>{o.customer.name}</button></td>
                             <td className="dash-muted">{o.name}</td>
                             <td className="dash-muted">{shortDate(o.createdAt)}</td>
                             <td className="num">{inr(o.total)}{!o.paid && o.status !== 'cancelled' && <small className="dash-unpaid">Unpaid</small>}</td>
