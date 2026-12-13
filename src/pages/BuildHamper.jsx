@@ -17,6 +17,8 @@ const GROUPS = [
   { slug: 'beauty', label: 'Beauty & Cute Stuff' },
   { slug: 'for-him', label: 'For Him' },
   { slug: 'chocolates', label: 'Chocolates' },
+  { slug: 'snacks', label: 'Snacks & Treats' },
+  { slug: 'home', label: 'Candles & Home' },
   { slug: 'cards', label: 'Cards & Notes' },
 ];
 
