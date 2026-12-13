@@ -6,7 +6,7 @@ import {
   Share2, MessageCircle, BadgeCheck, Gift, Minus, Plus, Star,
 } from 'lucide-react';
 import { useStore, isHamperItem } from '../context/StoreContext';
-import { GLOW_BOX_HANDLE } from './BuildHamper';
+import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
 import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import { Breadcrumbs, SectionHead } from '../components/Common';
@@ -278,7 +278,7 @@ export default function ProductDetail() {
             <Link to="/build-your-hamper" className="bh-pdp-cta">
               <Gift size={18} />
               <span>
-                <b>{isHamperItem(product) ? 'Put this inside a hamper' : 'Fill this box with gifts'}</b>
+                <b>{isBox(product) ? 'Fill this box with gifts' : 'Put this inside a hamper'}</b>
                 <small>Pick an occasion box, then add the gifts you like. We pack it all together.</small>
               </span>
               <span className="bh-pdp-go">Build Your Hamper →</span>

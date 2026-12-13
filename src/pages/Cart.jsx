@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag, Lock, ArrowRight, Truck, MessageCircle } from 'lucide-react';
 import { useStore, isHamperItem } from '../context/StoreContext';
-import { GLOW_BOX_HANDLE } from './BuildHamper';
+import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
 
@@ -35,7 +35,7 @@ export default function Cart() {
 
   // Hamper items are sold only inside a hamper. If the box was removed from the
   // bag, its items cannot be ordered on their own.
-  const boxed = new Set(cart.lines.filter((l) => l.handle === GLOW_BOX_HANDLE).map(hamperOf));
+  const boxed = new Set(cart.lines.filter((l) => isBox(getProduct(l.handle) || { handle: l.handle })).map(hamperOf).filter(Boolean));
   const loose = cart.lines.filter((l) => {
     const p = getProduct(l.handle);
     return p && isHamperItem(p) && !(hamperOf(l) && boxed.has(hamperOf(l)));

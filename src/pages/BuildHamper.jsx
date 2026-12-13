@@ -8,9 +8,16 @@ import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { Seo, breadcrumbSchema } from '../lib/seo';
 import { RECIPIENTS, hamperItemsFor } from '../data/giftFinder';
+import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
 
-// The empty occasion box. Its variants are the occasions (Birthday, Love…).
-export const GLOW_BOX_HANDLE = 'build-your-glow-box';
+export { GLOW_BOX_HANDLE };
+
+const BOX_RANGES = [
+  { slug: 'all', label: 'All boxes', test: () => true },
+  { slug: 'u200', label: 'Under ₹200', test: (p) => p < 200 },
+  { slug: '200-300', label: '₹200–300', test: (p) => p >= 200 && p < 300 },
+  { slug: 'o300', label: '₹300 & above', test: (p) => p >= 300 },
+];
 const MAX_ITEMS = 12;
 const PAGE = 24;
 
@@ -132,10 +139,22 @@ export default function BuildHamper() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const recipient = RECIPIENTS.find((r) => r.slug === params.get('for')) || null;
-  const box = getProduct(GLOW_BOX_HANDLE);
-  const occasions = box?.variants || [];
+  const glow = getProduct(GLOW_BOX_HANDLE);
+  // Every box: glow box occasions plus plain gifting boxes, cheapest first.
+  const boxes = useMemo(() => [
+    ...(glow?.variants || []).map((v) => ({
+      id: v.id, product: glow, variant: v, name: `${optionLabel(v)} Glow Box`, note: 'Fairy lights, sticker, ribbon & card',
+      price: v.price, image: v.image || glow.images?.[0], available: v.available,
+    })),
+    ...hamperItems.filter((p) => isBox(p) && p.variants?.[0]).map((p) => ({
+      id: p.variants[0].id, product: p, variant: p.variants[0], name: p.title, note: sizeOf(p),
+      price: p.variants[0].price ?? p.price, image: p.images?.[0], available: p.variants[0].available,
+    })),
+  ].sort((a, b) => a.price - b.price), [glow, hamperItems]);
+  const gifts = useMemo(() => hamperItems.filter((p) => !isBox(p)), [hamperItems]);
 
   const [occasionId, setOccasionId] = useState(null);
+  const [boxRange, setBoxRange] = useState('all');
   const [group, setGroup] = useState('all');
   const [price, setPrice] = useState('any');
   const [query, setQuery] = useState('');
@@ -144,11 +163,13 @@ export default function BuildHamper() {
   const [picked, setPicked] = useState({});
   const [adding, setAdding] = useState(false);
   const occasionRow = useRef(null);
-  useAutoGlide(occasionRow, occasions.length > 1 && !occasionId);
+  const ranges = BOX_RANGES.map((r) => ({ ...r, count: boxes.filter((b) => r.test(b.price)).length })).filter((r) => r.count > 0);
+  const shownBoxes = boxes.filter((b) => (BOX_RANGES.find((r) => r.slug === boxRange) || BOX_RANGES[0]).test(b.price));
+  useAutoGlide(occasionRow, shownBoxes.length > 1 && !occasionId);
 
-  const occasion = occasions.find((v) => v.id === occasionId);
+  const occasion = boxes.find((b) => b.id === occasionId);
   // Gifts that suit the chosen person (all gifts when nobody is chosen).
-  const forWho = useMemo(() => hamperItemsFor(hamperItems, recipient), [hamperItems, recipient]);
+  const forWho = useMemo(() => hamperItemsFor(gifts, recipient), [gifts, recipient]);
   const groups = useMemo(
     () => GROUPS.map((g) => ({ ...g, count: forWho.filter((p) => inGroup(p, g.slug)).length })).filter((g) => g.count > 0),
     [forWho]
@@ -189,7 +210,7 @@ export default function BuildHamper() {
   };
   const add = (product, variant) => {
     if (!occasion) {
-      toast('First choose an occasion box', 'error');
+      toast('First choose a box', 'error');
       document.getElementById('bh-step1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
@@ -210,16 +231,16 @@ export default function BuildHamper() {
   const addToBag = async () => {
     if (!occasion || !count) return;
     setAdding(true);
-    const label = `Hamper ${hamperCode()} · ${optionLabel(occasion)} box`;
+    const label = `Hamper ${hamperCode()} · ${occasion.name}`;
     const ok = await addHamperToCart(
-      [{ product: box, variant: occasion, quantity: 1 }, ...pickedList],
+      [{ product: occasion.product, variant: occasion.variant, quantity: 1 }, ...pickedList],
       label
     );
     setAdding(false);
     if (ok) navigate('/cart');
   };
 
-  const giftCount = hamperItems.length;
+  const giftCount = gifts.length;
 
   return (
     <div className="container bh-page">
@@ -250,17 +271,23 @@ export default function BuildHamper() {
       </header>
 
       <section className="bh-section" aria-labelledby="bh-step1">
-        <h2 id="bh-step1"><span className="bh-num">1</span> Choose your occasion box</h2>
-        <p className="text-muted small">Every box comes with warm fairy lights, a theme sticker, a satin ribbon, crinkle filler and a message card.</p>
-        {loading && !box ? (
+        <h2 id="bh-step1"><span className="bh-num">1</span> Choose your box</h2>
+        <p className="text-muted small">Pick a box in your budget. Glow boxes come with fairy lights, a theme sticker, a ribbon and a message card.</p>
+        {loading && !boxes.length ? (
           <p className="text-muted">Loading boxes…</p>
-        ) : !occasions.length ? (
+        ) : !boxes.length ? (
           <p className="text-muted">Boxes are not available right now. Please message us on WhatsApp.</p>
         ) : (
           <>
-          <p className="bh-swipe-hint">Swipe to see all {occasions.length} boxes →</p>
+          <div className="bh-chips bh-box-ranges" role="group" aria-label="Box price">
+            {ranges.map((r) => (
+              <button key={r.slug} type="button" className={`bh-chip${boxRange === r.slug ? ' is-active' : ''}`} aria-pressed={boxRange === r.slug} onClick={() => setBoxRange(r.slug)}>
+                {r.label} <small>{r.count}</small>
+              </button>
+            ))}
+          </div>
           <div className="bh-occasions" ref={occasionRow}>
-            {occasions.map((v) => (
+            {shownBoxes.map((v) => (
               <button
                 key={v.id}
                 type="button"
@@ -268,13 +295,14 @@ export default function BuildHamper() {
                 onClick={() => {
                   const first = !occasionId;
                   setOccasionId(v.id);
-                  if (first) requestAnimationFrame(() => document.getElementById('bh-step2')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                  if (first) requestAnimationFrame(() => document.getElementById('bh-for-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
                 }}
                 aria-pressed={v.id === occasionId}
                 disabled={!v.available}
               >
-                <img src={v.image || box.images[0]} alt={`${optionLabel(v)} box`} loading="lazy" />
-                <span className="bh-occasion-name">{optionLabel(v)}</span>
+                {v.image ? <img src={v.image} alt={v.name} loading="lazy" /> : <span className="bh-box-ph" aria-hidden="true"><Gift size={38} strokeWidth={1.3} /><small>Photo on WhatsApp</small></span>}
+                <span className="bh-occasion-name">{v.name}</span>
+                {v.note && <span className="bh-occasion-note">{v.note}</span>}
                 <span className="bh-occasion-price">{money(v.price)}</span>
                 {v.id === occasionId && <span className="bh-occasion-tick"><Check size={16} /></span>}
               </button>
@@ -360,7 +388,7 @@ export default function BuildHamper() {
         <aside className="card bh-summary" aria-label="Your hamper">
           <h3><Gift size={17} /> Your hamper</h3>
           <div className="summary-row bh-summary-box">
-            <span>{occasion ? `${optionLabel(occasion)} box` : 'No box chosen yet'}</span>
+            <span>{occasion ? occasion.name : 'No box chosen yet'}</span>
             <b>{occasion ? money(occasion.price) : '—'}</b>
           </div>
           {pickedList.length > 0 ? (
