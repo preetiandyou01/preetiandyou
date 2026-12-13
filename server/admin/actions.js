@@ -62,6 +62,7 @@ export function normalizeOrder(o) {
       id: o.customer?.id || null,
       name: o.customer?.displayName || address.name || 'Guest',
       phone: o.customer?.defaultPhoneNumber?.phoneNumber || o.phone || address.phone || '',
+      lifetimeOrders: o.customer?.numberOfOrders != null ? Number(o.customer.numberOfOrders) : null,
     },
     address: [address.address1, address.address2, address.city, address.province, address.zip].filter(Boolean).join(', '),
     items,
@@ -109,6 +110,126 @@ export function summarize({ orders, expenses, now = new Date(), lowStock = [] })
   };
 }
 
+const DAY_MS = 86400_000;
+
+/** Local calendar day as YYYY-MM-DD. */
+export function dayKey(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const pctChange = (cur, prev) => (prev ? ((cur - prev) / Math.abs(prev)) * 100 : null);
+
+/**
+ * Dashboard insights from real orders (and expenses): this month so far compared with the same
+ * days of last month, a daily sales series, best sellers and the week's top customers.
+ * orders must cover at least the start of last month until now (the dashboard fetches that).
+ */
+export function insights({ orders, expenses = [], now = new Date() }) {
+  const thisStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  // the same number of days into last month, capped at the end of last month
+  const prevEnd = new Date(Math.min(prevStart.getTime() + (now.getTime() - thisStart.getTime()), thisStart.getTime()));
+  const t = (o) => new Date(o.createdAt).getTime();
+  const live = orders.filter((o) => o.status !== 'cancelled');
+  const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+  const custKey = (o) => o.customer?.id || o.customer?.phone || '';
+
+  // every order (cancelled too) per customer: Shopify's lifetime count includes them
+  const byCustomer = new Map();
+  for (const o of orders) {
+    const k = custKey(o);
+    if (!k) continue;
+    if (!byCustomer.has(k)) byCustomer.set(k, []);
+    byCustomer.get(k).push(o);
+  }
+
+  const period = (a, b) => {
+    const list = live.filter((o) => t(o) >= a.getTime() && t(o) < b.getTime());
+    const revenue = sum(list, (o) => o.total);
+    const customers = [...new Set(list.map(custKey).filter(Boolean))];
+    let fresh = 0;
+    let repeat = 0;
+    for (const k of customers) {
+      const all = byCustomer.get(k);
+      const lifetime = all[0].customer.lifetimeOrders ?? all.length;
+      const first = Math.min(...all.filter((o) => o.status !== 'cancelled').map(t));
+      // new: first order is in this period and there are no orders from before what we fetched
+      if (first >= a.getTime() && lifetime <= all.length) fresh += 1;
+      // repeat: at least 2 orders by the end of the period
+      const later = all.filter((o) => t(o) >= b.getTime()).length;
+      if (lifetime - later >= 2) repeat += 1;
+    }
+    const spent = sum(expenses.filter((e) => {
+      const d = new Date(`${e.date}T12:00:00`);
+      return d >= a && d < b;
+    }), (e) => e.amount);
+    return {
+      revenue,
+      aov: list.length ? revenue / list.length : 0,
+      newCustomers: fresh,
+      repeatRate: customers.length ? (repeat / customers.length) * 100 : null,
+      profit: revenue - sum(list, orderCost) - spent,
+    };
+  };
+
+  const cur = period(thisStart, new Date(now.getTime() + 1));
+  const prev = period(prevStart, prevEnd);
+  const kpis = {};
+  for (const key of Object.keys(cur)) {
+    const known = cur[key] != null && prev[key] != null;
+    kpis[key] = {
+      value: cur[key],
+      previous: prev[key],
+      change: known ? pctChange(cur[key], prev[key]) : null,
+      delta: known ? cur[key] - prev[key] : null,
+    };
+  }
+
+  // the last 30 days, oldest first
+  const daily = [];
+  for (let i = 29; i >= 0; i -= 1) {
+    daily.push({ date: dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)), sales: 0, orders: 0 });
+  }
+  const dayIndex = new Map(daily.map((d, i) => [d.date, i]));
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29).getTime();
+  const recent = live.filter((o) => t(o) >= from && t(o) <= now.getTime());
+  for (const o of recent) {
+    const d = daily[dayIndex.get(dayKey(o.createdAt))];
+    if (!d) continue;
+    d.sales += o.total;
+    d.orders += 1;
+  }
+
+  const products = new Map();
+  for (const o of recent) {
+    for (const it of o.items) {
+      if ((it.productTags || []).includes('hamper-item')) continue;
+      const k = it.productId || it.title;
+      const p = products.get(k) || { id: k, title: it.title, image: it.image, sold: 0, sales: 0 };
+      p.sold += it.quantity;
+      p.sales += it.price * it.quantity;
+      p.image = p.image || it.image;
+      products.set(k, p);
+    }
+  }
+  const topProducts = [...products.values()].sort((a, b) => b.sold - a.sold || b.sales - a.sales).slice(0, 5);
+
+  const weekAgo = now.getTime() - 7 * DAY_MS;
+  const people = new Map();
+  for (const o of live) {
+    if (t(o) < weekAgo || t(o) > now.getTime()) continue;
+    const k = custKey(o) || `guest:${o.customer?.name}`;
+    const c = people.get(k) || { id: o.customer?.id || null, name: o.customer?.name || 'Guest', phone: o.customer?.phone || '', orders: 0, spent: 0 };
+    c.orders += 1;
+    c.spent += o.total;
+    people.set(k, c);
+  }
+  const topCustomers = [...people.values()].sort((a, b) => b.spent - a.spent || b.orders - a.orders).slice(0, 5);
+
+  return { kpis, daily, topProducts, topCustomers };
+}
+
 export function normalizeExpense(node) {
   const f = Object.fromEntries((node.fields || []).map((x) => [x.key, x.value]));
   return {
@@ -142,7 +263,7 @@ const need = (cond, message) => {
 const ORDER_FIELDS = `
   id name createdAt cancelledAt displayFinancialStatus displayFulfillmentStatus tags note sourceName phone
   totalPriceSet { shopMoney { amount } }
-  customer { id displayName defaultPhoneNumber { phoneNumber } }
+  customer { id displayName numberOfOrders defaultPhoneNumber { phoneNumber } }
   shippingAddress { name address1 address2 city province zip phone }
   lineItems(first: 20) { nodes {
     title variantTitle quantity vendor
@@ -320,6 +441,7 @@ export function createActions({ env = process.env, fetchImpl = fetch, now = () =
         .map((p) => ({ id: p.id, title: p.title, stock: p.totalInventory, image: p.featuredMedia?.preview?.image?.url || null }));
       return {
         summary: summarize({ orders, expenses, now: now(), lowStock }),
+        insights: insights({ orders, expenses, now: now() }),
         recentOrders: orders.slice(0, 6),
       };
     },

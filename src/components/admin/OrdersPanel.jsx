@@ -208,8 +208,8 @@ function NewOrderForm({ onCancel, onCreated }) {
 }
 
 export default function OrdersPanel({ intent }) {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState(intent?.search || '');
+  const [query, setQuery] = useState(intent?.search || '');
   const [filter, setFilter] = useState(intent?.filter || 'all');
   const [showForm, setShowForm] = useState(Boolean(intent?.newOrder));
   const [busy, setBusy] = useState('');
