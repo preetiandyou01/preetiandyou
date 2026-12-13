@@ -56,7 +56,7 @@
 .ar-craft-body b { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.1; }
 .ar-craft-body small { font-size: 12px; opacity: .85; }
 
-.ar-artists { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.ar-artists { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 270px)); justify-content: center; gap: 20px; }
 .ar-artist {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
   padding: 20px 18px 22px; border-radius: 24px; background: #fff; border: 1px solid var(--line);
@@ -142,7 +142,7 @@
   .ar-crafts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
   .ar-crafts::-webkit-scrollbar { display: none; }
   .ar-craft { scroll-snap-align: start; }
-  .ar-artists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ar-artists { grid-template-columns: repeat(auto-fit, minmax(150px, 230px)); gap: 12px; }
   .ar-artist { padding: 16px 10px 18px; border-radius: 18px; }
   .ar-artist-pics { width: 104px; height: 104px; }
   .ar-artist b { font-size: 18px; }
