@@ -26,8 +26,10 @@ Iske liye neeche ke steps ek baar karne hain.
    read_orders, write_orders, read_customers, write_customers,
    read_products, write_products, read_inventory, write_inventory,
    read_locations, read_metaobject_definitions, write_metaobject_definitions,
-   read_metaobjects, write_metaobjects
+   read_metaobjects, write_metaobjects,
+   read_publications, write_publications
    ```
+   `read_publications` / `write_publications` artist products ko approve karke Online Store + Headless par publish karne ke liye zaroori hain.
    Purane (60 din se pehle ke) orders bhi chahiye to `read_all_orders` bhi maango.
 4. **Protected customer data** mein ye allow karo: name, email, phone, address. Iske bina customers ke naam aur phone nahi dikhenge.
 5. Version **Release** karo, phir app ko apne store (y3pxqz-xs) par **Install** karo.
@@ -62,6 +64,23 @@ Phir **Deployments → latest → Redeploy** karo.
 - **Profit:** sales − product cost − kharcha. Product ka cost price **Products & Stock** mein bharo.
 - **Kharcha:** Shopify metaobject `business_expense` mein save hota hai. Ye pehli baar khud ban jaata hai.
 - **Marketing & Social** aur **Site images** browser mein hi chalte hain. Inke liye Shopify keys ki zaroorat nahi hai.
+
+## Artists (multivendor)
+
+Artist website par **/artist** (footer: “Sell as an Artist”) se join karte hain:
+
+1. Artist apne normal customer account se login/register karta hai aur artist form bharta hai (naam, store naam, mobile, UPI).
+2. Admin → **Artists → Approval queue** mein artist ko Approve / Reject (wajah ke saath) karo.
+3. Approved artist product bhejta hai (naam, description, category, price, MRP, stock, max 5 photos). Product Shopify mein **Draft** banta hai (tag `review-pending`), website par nahi dikhta.
+4. Admin product ko Approve karta hai to woh **Active** hota hai aur Online Store + Headless par publish hota hai. Reject par wajah artist ko dikhti hai.
+5. Live product mein artist price/stock turant badal sakta hai. Naam/description/category/photo badle to woh “edit pending” mein jaata hai; approve hone tak purana version live rehta hai.
+6. **Commission** tab mein default % aur har category ka alag % set karo. Rate badalne se purane orders ka hisaab nahi badalta.
+7. **Hisaab & payouts**: sirf paid orders gine jaate hain; delivered orders ki kamai “payable” hoti hai. Paisa khud UPI/bank se bhejo aur yahan record karo (system paisa nahi bhejta).
+8. Suspend karne par artist ke saare live products website se hat jaate hain.
+
+Artist categories: Photo Frames, Personalised Gifts, Jewellery & Accessories, Cards & Keepsakes, Portrait Sketches, Crochet & Handmade, Gift Hampers.
+
+Artist login ke liye Vercel mein `VITE_SHOPIFY_STOREFRONT_TOKEN` pehle se hai, wahi server bhi use karta hai. Data Shopify metaobjects (`artist_profile`, `artist_payout`, `marketplace_config`) mein rehta hai; ye pehli baar khud ban jaate hain.
 
 ## Local testing (developers)
 

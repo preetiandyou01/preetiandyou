@@ -1035,3 +1035,15 @@
 }
 @keyframes bh-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .bh-swipe-hint, .bh-pop { animation: none; } }
+/* Artist marketplace: maker badge on the product page */
+.pdp-artist {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}

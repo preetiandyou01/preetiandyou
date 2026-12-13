@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, Image as ImageIcon, LayoutDashboard, Lock, LogOut, Megaphone, Package, Settings, ShoppingBag, Users, Wallet,
+  ArrowLeft, Image as ImageIcon, LayoutDashboard, Lock, LogOut, Megaphone, Package, Palette, Settings, ShoppingBag, Users, Wallet,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
 import SiteImagesPanel from '../components/admin/SiteImagesPanel';
@@ -11,8 +11,10 @@ import CustomersPanel from '../components/admin/CustomersPanel';
 import ProductsPanel from '../components/admin/ProductsPanel';
 import ExpensesPanel from '../components/admin/ExpensesPanel';
 import SetupPanel from '../components/admin/SetupPanel';
+import ArtistsPanel from '../components/admin/ArtistsPanel';
 import { adminApi } from '../lib/adminApi';
 import '../styles/admin.css';
+import '../styles/market.css';
 
 const LOCAL_SESSION_KEY = 'preetiandyou.adminSession';
 const ADMIN_TAB_KEY = 'preetiandyou.adminTab';
@@ -22,6 +24,7 @@ const TABS = [
   { id: 'orders', label: 'Orders', icon: ShoppingBag, live: true },
   { id: 'customers', label: 'Customers', icon: Users, live: true },
   { id: 'products', label: 'Products & Stock', icon: Package, live: true },
+  { id: 'artists', label: 'Artists', icon: Palette, live: true },
   { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true },
   { id: 'social', label: 'Marketing & Social', icon: Megaphone },
   { id: 'images', label: 'Site images', icon: ImageIcon },
@@ -157,6 +160,8 @@ export default function Admin() {
           <CustomersPanel />
         ) : current.id === 'products' ? (
           <ProductsPanel key={intent?.at || 'products'} intent={intent} />
+        ) : current.id === 'artists' ? (
+          <ArtistsPanel />
         ) : current.id === 'expenses' ? (
           <ExpensesPanel />
         ) : current.id === 'social' ? (

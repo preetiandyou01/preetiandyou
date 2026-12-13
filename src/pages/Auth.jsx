@@ -92,6 +92,7 @@ export function Login() {
 export function Register() {
   const { register, isShopifyAuth } = useStore();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', mobile: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -104,7 +105,8 @@ export function Register() {
     setBusy(true);
     try {
       await register(form);
-      navigate('/account');
+      const rawRedirect = params.get('redirect') || '/account';
+      navigate(rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/account');
     } catch (err) {
       setError(err.message || 'Unable to create account');
     } finally {

@@ -10,7 +10,7 @@ export const LOW_STOCK = 3;
 export const REQUIRED_SCOPES = [
   'read_orders', 'write_orders', 'read_customers', 'write_customers', 'read_products', 'write_products',
   'read_inventory', 'write_inventory', 'read_locations', 'read_metaobject_definitions', 'write_metaobject_definitions',
-  'read_metaobjects', 'write_metaobjects',
+  'read_metaobjects', 'write_metaobjects', 'read_publications', 'write_publications',
 ];
 
 const money = (set) => Number(set?.shopMoney?.amount ?? set?.amount ?? 0);
@@ -40,6 +40,9 @@ export function normalizeOrder(o) {
     price: money(li.originalUnitPriceSet),
     unitCost: li.variant?.inventoryItem?.unitCost ? Number(li.variant.inventoryItem.unitCost.amount) : null,
     image: li.image?.url || null,
+    vendor: li.vendor || '',
+    productId: li.product?.id || null,
+    productTags: li.product?.tags || [],
   }));
   return {
     id: o.id,
@@ -139,14 +142,15 @@ const ORDER_FIELDS = `
   customer { id displayName defaultPhoneNumber { phoneNumber } }
   shippingAddress { name address1 address2 city province zip phone }
   lineItems(first: 20) { nodes {
-    title variantTitle quantity
+    title variantTitle quantity vendor
+    product { id tags }
     originalUnitPriceSet { shopMoney { amount } }
     image { url(transform: { maxWidth: 160 }) }
     variant { id inventoryItem { unitCost { amount } } }
   } }
 `;
 
-async function fetchOrders(gql, { query = null, max = 250 } = {}) {
+export async function fetchOrders(gql, { query = null, max = 250 } = {}) {
   const out = [];
   let after = null;
   while (out.length < max) {
