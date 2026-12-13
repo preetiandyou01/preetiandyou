@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImages } from '../context/SiteImagesContext';
+import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
 
 const announcements = [
   '🚚 Free Delivery on Every Order',
@@ -59,7 +60,14 @@ export default function Header() {
   const searchRef = useRef(null);
 
   const firstName = (user?.firstName || user?.displayName || user?.email?.split('@')[0] || '').split(' ')[0];
-  const tree = useMemo(() => buildTree(categories), [categories]);
+  // Occasion and recipient groups list every occasion/relation (occasions in month order);
+  // the other groups keep their store categories.
+  const tree = useMemo(() => buildTree(categories).map((root) => {
+    const asLinks = (list) => list.map((g) => ({ id: g.slug, name: g.name, link: giftLink(g.slug), soon: g.soon ? shortDate(g.when) : null }));
+    if (root.slug === 'by-occasion') return { ...root, children: asLinks(occasionsByMonth()), many: true };
+    if (root.slug === 'by-recipient') return { ...root, children: asLinks(RECIPIENTS), many: true };
+    return { ...root, children: root.children.map((c) => ({ ...c, link: `/shop?category=${c.slug}` })) };
+  }), [categories]);
   const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget');
   const openGroup = tree.find((root) => root.slug === panel);
   const suggestions = useMemo(() => (query.trim() ? searchProducts(query).slice(0, 6) : []), [query, searchProducts]);
@@ -136,16 +144,16 @@ export default function Header() {
 
           <nav className="nv-links" aria-label="Main navigation">
             {navRoots.map((root) => (
-              <div className="nv-item" key={root.id}>
+              <div className={`nv-item ${root.many ? 'nv-item-wide' : ''}`} key={root.id}>
                 <NavLink to={`/shop?category=${root.slug}`} className="nv-link">
                   {shortName[root.slug] || root.name} <ChevronDown className="nv-caret" size={14} strokeWidth={1.8} />
                 </NavLink>
                 <div className="nv-menu">
-                  <div className="nv-menu-inner">
+                  <div className={`nv-menu-inner ${root.many ? 'nv-menu-wide' : ''}`}>
                     <div className="nv-menu-list">
                       <span className="nv-menu-kicker">{root.name}</span>
                       {root.children.map((child) => (
-                        <Link key={child.id} to={`/shop?category=${child.slug}`}>{child.name} <ChevronRight size={14} /></Link>
+                        <Link key={child.id} to={child.link}>{child.name}{child.soon ? <small className="nv-soon">{child.soon}</small> : <ChevronRight size={14} />}</Link>
                       ))}
                       <Link to={`/shop?category=${root.slug}`} className="nv-menu-all">Shop all {root.name.replace(/^By /, 'by ')} →</Link>
                     </div>
@@ -252,7 +260,7 @@ export default function Header() {
               {openGroup ? (
                 <>
                   {openGroup.children.map((child) => (
-                    <Link key={child.id} to={`/shop?category=${child.slug}`} className="nv-row">{child.name}</Link>
+                    <Link key={child.id} to={child.link} className="nv-row">{child.name}{child.soon && <small className="nv-soon">{child.soon}</small>}</Link>
                   ))}
                   <Link to={`/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">Shop all <ChevronRight size={16} /></Link>
                 </>

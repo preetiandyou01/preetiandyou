@@ -147,6 +147,24 @@
 .nv-menu-list a:hover { background: var(--cream); color: var(--primary-dark); }
 .nv-menu-list a:hover svg { opacity: 1; transform: none; }
 .nv-menu-list .nv-menu-all { margin-top: 6px; color: var(--brand); font-size: 13px; font-weight: 700; }
+/* Long lists (occasions, recipients): a wide panel centred under the bar, three columns. */
+.nv-bar { position: relative; }
+.nv-item-wide { position: static; }
+.nv-menu-inner.nv-menu-wide { grid-template-columns: minmax(0, 1fr) 220px; width: min(860px, calc(100vw - 48px)); }
+.nv-menu-wide .nv-menu-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; align-content: start; }
+.nv-menu-wide .nv-menu-kicker, .nv-menu-wide .nv-menu-all { grid-column: 1 / -1; }
+.nv-menu-wide .nv-menu-list a { padding: 7px 10px; font-size: 13.5px; }
+.nv-soon {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.nv-row .nv-soon { margin-left: auto; margin-right: 0; }
 .nv-menu-promo { display: grid; gap: 10px; }
 .nv-promo {
   display: grid;
@@ -452,6 +470,15 @@
 
 /* ============================ home: category rail ===================== */
 .cat-rail-wrap { padding: 18px 0 14px; background: #fff; }
+.rail-mobile { display: none; }
+@media (max-width: 900px) {
+  .rail-mobile { display: block; }
+  .rail-desktop { display: none; }
+}
+/* Occasions coming up this month or next get a coral ring and their date. */
+.cat-circle-soon .cat-circle-img { background: conic-gradient(from 140deg, #FA5B56, #FFB199, #FA5B56); }
+.cat-circle-soon .cat-circle-img em { background: var(--ink); }
+.cat-circle-img em { white-space: nowrap; line-height: 1.4; }
 .cat-rail-shell { position: relative; }
 .cat-rail {
   display: grid;
@@ -555,13 +582,13 @@
 }
 
 @media (max-width: 900px) {
-  /* Two rows that scroll sideways together, with a visible progress bar. */
-  .cat-rail-wrap { padding: 12px 0 10px; }
+  /* Two rows, each scrolling on its own: categories on top, occasions below. */
+  .cat-rail-wrap { padding: 10px 0 8px; }
+  .cat-rail-block + .cat-rail-block { margin-top: 12px; }
   .cat-rail {
     --circle: 76px;
-    grid-template-rows: repeat(2, auto);
     grid-auto-columns: 84px;
-    gap: 14px 12px;
+    gap: 12px;
   }
   .cat-circle { gap: 6px; }
   .cat-circle-name { font-size: 12px; }
