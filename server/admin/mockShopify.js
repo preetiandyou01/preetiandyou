@@ -47,6 +47,7 @@ export function createMockShopify({ now = new Date() } = {}) {
   const customerTokens = new Map([
     ['token-artist-a', { id: 'gid://shopify/Customer/7001', email: 'asha@example.com' }],
     ['token-artist-b', { id: 'gid://shopify/Customer/7002', email: 'bina@example.com' }],
+    ['token-riya', { id: 'gid://shopify/Customer/riya', email: 'riya@example.com' }],
   ]);
   const metaobjects = []; // { id, type, handle, updatedAt, fields }
   const definitions = new Set();
@@ -72,7 +73,7 @@ export function createMockShopify({ now = new Date() } = {}) {
     return null;
   };
 
-  function addOrder({ name, customer, items, paid, createdAt, tags = [], cancelled = false, shipping = 0 }) {
+  function addOrder({ name, customer, items, paid, createdAt, tags = [], cancelled = false, shipping = 0, discount = 0 }) {
     const lineItems = items.map(({ v, title, quantity, price }) => ({
       title: title || variantById(v)?.p.title,
       variantTitle: null,
@@ -83,7 +84,7 @@ export function createMockShopify({ now = new Date() } = {}) {
       product: variantById(v) ? { id: variantById(v).p.id, tags: variantById(v).p.tags } : null,
       variant: v ? { id: v, inventoryItem: { unitCost: variantById(v)?.v.inventoryItem.unitCost } } : null,
     }));
-    const total = lineItems.reduce((a, l) => a + Number(l.originalUnitPriceSet.shopMoney.amount) * l.quantity, 0) + shipping;
+    const total = lineItems.reduce((a, l) => a + Number(l.originalUnitPriceSet.shopMoney.amount) * l.quantity, 0) + shipping - discount;
     const order = {
       id: gid('Order'),
       name: name || `#${1000 + orders.length + 1}`,
@@ -111,17 +112,17 @@ export function createMockShopify({ now = new Date() } = {}) {
     return order;
   }
 
-  function upsertCustomer({ firstName, lastName, phone, email }) {
+  function upsertCustomer({ firstName, lastName, phone, email }, id) {
     let c = customers.find((x) => x.phone === phone);
     if (!c) {
-      c = { id: gid('Customer'), displayName: `${firstName} ${lastName}`.trim(), phone, email: email || '', numberOfOrders: 0, amountSpent: '0', createdAt: iso(now), tags: [], lastOrder: null, city: 'Gurugram' };
+      c = { id: id || gid('Customer'), displayName: `${firstName} ${lastName}`.trim(), phone, email: email || '', numberOfOrders: 0, amountSpent: '0', createdAt: iso(now), tags: [], lastOrder: null, city: 'Gurugram' };
       customers.push(c);
     }
     return c;
   }
 
   // seed a few orders and expenses
-  const riya = upsertCustomer({ firstName: 'Riya', lastName: 'Sharma', phone: '+919876543210' });
+  const riya = upsertCustomer({ firstName: 'Riya', lastName: 'Sharma', phone: '+919876543210' }, 'gid://shopify/Customer/riya');
   const aman = upsertCustomer({ firstName: 'Aman', lastName: 'Verma', phone: '+919811122233' });
   addOrder({ customer: aman, items: [{ v: products[3].variants[0].id, quantity: 1 }], paid: true, createdAt: day(9), tags: ['status:delivered'] });
   addOrder({ customer: riya, items: [{ v: products[1].variants[0].id, quantity: 1 }], paid: true, createdAt: day(2), tags: ['status:shipped'] });
@@ -295,9 +296,20 @@ export function createMockShopify({ now = new Date() } = {}) {
       shop: { name: 'Preeti & You (test)', currencyCode: 'INR', myshopifyDomain: 'mock.myshopify.com' },
       currentAppInstallation: { accessScopes: ['write_orders', 'write_customers', 'write_products', 'write_inventory', 'read_locations', 'write_metaobject_definitions', 'write_metaobjects'].map((handle) => ({ handle })) },
     }),
+    CoinsCustomerById: ({ id }) => {
+      const c = customers.find((x) => x.id === id);
+      return { customer: c ? { id: c.id, defaultPhoneNumber: { phoneNumber: c.phone }, defaultEmailAddress: c.email ? { emailAddress: c.email } : null } : null };
+    },
+    CoinsCustomers: ({ query }) => {
+      const terms = String(query || '').split(' OR ').map((t) => t.split(':').slice(1).join(':'));
+      return { customers: { nodes: customers.filter((c) => terms.includes(c.phone) || (c.email && terms.includes(c.email))).map((c) => ({ id: c.id, displayName: c.displayName })) } };
+    },
     AdminOrders: ({ query }) => {
       let list = orders;
-      if (query && !query.startsWith('created_at')) {
+      if (query && query.startsWith('customer_id:')) {
+        const cid = query.slice('customer_id:'.length);
+        list = orders.filter((o) => o.customer && o.customer.id.split('/').pop() === cid);
+      } else if (query && !query.startsWith('created_at')) {
         const q = query.toLowerCase();
         list = orders.filter((o) => `${o.name} ${o.customer?.displayName} ${o.customer?.defaultPhoneNumber?.phoneNumber}`.toLowerCase().includes(q));
       }
@@ -337,7 +349,8 @@ export function createMockShopify({ now = new Date() } = {}) {
         if (hit && hit.v.inventoryItem.tracked) hit.v.inventoryQuantity -= li.quantity;
       }
       const shipping = (order.shippingLines || []).reduce((a, s) => a + Number(s.priceSet.shopMoney.amount), 0);
-      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID', tags: order.tags, shipping });
+      const discount = Number(order.discountCode?.itemFixedDiscountCode?.amountSet?.shopMoney?.amount || 0);
+      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID', tags: order.tags, shipping, discount });
       created.note = order.note || null;
       return { orderCreate: ok({ order: created }) };
     },

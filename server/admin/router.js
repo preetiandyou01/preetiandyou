@@ -15,6 +15,7 @@ const ACTIONS = {
   'orders.status': 'ordersSetStatus',
   'orders.paid': 'ordersMarkPaid',
   'customers.list': 'customersList',
+  'coins.lookup': 'coinsLookup',
   'products.list': 'productsList',
   'products.save': 'productsSave',
   'stock.set': 'stockSet',

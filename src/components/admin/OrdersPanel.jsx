@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2, MessageCircle, Minus, Plus, RefreshCw, Search, ShoppingBag, Trash2, X,
 } from 'lucide-react';
@@ -26,7 +26,7 @@ function matches(order, filter) {
 }
 
 const emptyForm = () => ({
-  name: '', phone: '', address: '', city: '', pincode: '', note: '', shipping: '', paid: false, items: [],
+  name: '', phone: '', address: '', city: '', pincode: '', note: '', shipping: '', paid: false, items: [], coins: '',
 });
 
 function NewOrderForm({ onCancel, onCreated }) {
@@ -62,7 +62,25 @@ function NewOrderForm({ onCancel, onCreated }) {
   const removeItem = (key) => set({ items: form.items.filter((i) => i.key !== key) });
 
   const subtotal = form.items.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0);
-  const total = subtotal + (Number(form.shipping) || 0);
+  const digits = form.phone.replace(/\D/g, '');
+  const [wallet, setWallet] = useState(null); // { phone, balance, found, name, expiringSoon }
+  useEffect(() => {
+    if (digits.length < 10) return undefined;
+    let alive = true;
+    const t = setTimeout(() => {
+      adminApi('coins.lookup', { phone: form.phone })
+        .then((r) => alive && setWallet({ ...r, phone: digits }))
+        .catch(() => alive && setWallet(null));
+    }, 500);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [digits, form.phone]);
+  const coinInfo = wallet && wallet.phone === digits ? wallet : null;
+  const maxCoins = coinInfo ? Math.max(0, Math.min(coinInfo.balance, Math.floor((subtotal * (coinInfo.rules?.maxRedeemPercent || 20)) / 100))) : 0;
+  const usedCoins = Math.min(Math.max(0, Math.floor(Number(form.coins) || 0)), maxCoins);
+  const total = subtotal - usedCoins + (Number(form.shipping) || 0);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -79,6 +97,7 @@ function NewOrderForm({ onCancel, onCreated }) {
         shipping: Number(form.shipping) || 0,
         paid: form.paid,
         note: form.note,
+        coins: usedCoins,
       });
       onCreated(order);
     } catch (err) {
@@ -160,6 +179,13 @@ function NewOrderForm({ onCancel, onCreated }) {
       <fieldset>
         <legend>3. Payment</legend>
         <div className="biz-fields">
+          {coinInfo && coinInfo.balance > 0 && (
+            <label className="admin-field">
+              <span>Use coins 🪙 (balance {coinInfo.balance}, max {maxCoins} on this bill)</span>
+              <input className="input" type="number" min="0" max={maxCoins} value={form.coins} onChange={(e) => set({ coins: e.target.value })} placeholder="0" />
+            </label>
+          )}
+          {coinInfo && coinInfo.balance === 0 && <p className="small text-muted biz-wide">🪙 Is customer ke paas abhi 0 coins hain.</p>}
           <label className="admin-field"><span>Delivery charge ₹</span><input className="input" type="number" min="0" value={form.shipping} onChange={(e) => set({ shipping: e.target.value })} placeholder="0" /></label>
           <div className="admin-field">
             <span>Has the customer paid?</span>
@@ -174,7 +200,7 @@ function NewOrderForm({ onCancel, onCreated }) {
 
       {error && <p className="biz-form-error">{error}</p>}
       <div className="biz-form-foot">
-        <div><span>Total</span><b>{inr(total)}</b></div>
+        <div><span>Total{usedCoins ? ` (−${usedCoins} coins)` : ''}</span><b>{inr(total)}</b></div>
         <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save order'}</button>
       </div>
     </form>

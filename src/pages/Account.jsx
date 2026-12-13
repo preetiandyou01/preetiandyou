@@ -21,28 +21,76 @@ const links = [
 
 const ARTIST_STATUS = { pending: 'Approval pending', approved: 'Active', rejected: 'Not approved', suspended: 'Suspended' };
 
-/** The signed-in customer's artist profile: undefined while loading, null if they are not an artist. */
-function useArtistAccount(user) {
-  const [state, setState] = useState({ key: null, artist: undefined });
+/**
+ * The signed-in customer's artist profile and coins.
+ * artist: undefined while loading, null if not an artist. coins: undefined while loading, null on error.
+ */
+function useCustomerExtras(user) {
+  const [state, setState] = useState({ key: null, artist: undefined, coins: undefined });
   const key = user?.id || user?.email || null;
   useEffect(() => {
     if (!key) return undefined;
     let alive = true;
     connectArtist()
-      .then(() => artistApi('me'))
-      .then((me) => alive && setState({ key, artist: me.artist || null }))
-      .catch(() => alive && setState({ key, artist: null }));
+      .then(() => Promise.all([
+        artistApi('me').then((me) => me.artist || null).catch(() => null),
+        artistApi('coins').catch(() => null),
+      ]))
+      .then(([artist, coins]) => alive && setState({ key, artist, coins }))
+      .catch(() => alive && setState({ key, artist: null, coins: null }));
     return () => {
       alive = false;
     };
   }, [key]);
-  return state.key === key ? state.artist : undefined;
+  return state.key === key ? state : { artist: undefined, coins: undefined };
+}
+
+const COIN_LABEL = { order: 'Order par', monthly: 'Monthly bonus', used: 'Order mein use kiye', expired: 'Expire ho gaye' };
+
+function CoinsCard({ coins }) {
+  const [open, setOpen] = useState(false);
+  if (coins === undefined) return null;
+  const rules = coins?.rules || { perOrder: 25, monthly: 20, months: 3, expiryMonths: 6, maxRedeemPercent: 20 };
+  return (
+    <div className="card card-body" style={{ marginBottom: 24 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <span>
+          <b style={{ fontSize: 22 }}>🪙 {coins ? coins.balance : '—'} coins</b>
+          <div className="small text-muted">
+            {coins ? <>= ₹{coins.balance} off agle order par</> : 'Coins abhi load nahi ho paaye.'}
+            {coins?.expiringSoon ? <> · {coins.expiringSoon} coins 30 din mein expire honge</> : null}
+          </div>
+          {coins?.nextMonthly && <div className="small text-muted">Agle {rules.monthly} coins: {formatDate(coins.nextMonthly)}</div>}
+        </span>
+        <a className="btn btn-primary btn-sm" href={`https://wa.me/917303757736?text=${encodeURIComponent('Hi! Mujhe order karna hai aur apne coins use karne hain.')}`} target="_blank" rel="noreferrer">Coins use karo (WhatsApp)</a>
+      </div>
+      <ul className="small text-muted" style={{ margin: '12px 0 0', paddingLeft: 18 }}>
+        <li>Har order par <b>{rules.perOrder} coins</b>.</li>
+        <li>Order ke baad agle <b>{rules.months} mahine har mahine {rules.monthly} coins</b>. Naya order kiya to {rules.months} mahine phir se shuru.</li>
+        <li>1 coin = ₹1. Ek order par bill ka max {rules.maxRedeemPercent}% coins se. Coins {rules.expiryMonths} mahine mein expire.</li>
+        <li>Coins aapke WhatsApp number wale orders se judte hain, Profile mein wahi mobile number rakho.</li>
+      </ul>
+      {coins?.history?.length > 0 && (
+        <>
+          <button type="button" className="link small" style={{ marginTop: 10, background: 'none', border: 0, padding: 0 }} onClick={() => setOpen((o) => !o)}>
+            {open ? 'Hisaab chhupao' : 'Coins ka hisaab dekho'}
+          </button>
+          {open && coins.history.map((h, i) => (
+            <div className="summary-row" key={`${h.at}-${i}`}>
+              <span>{COIN_LABEL[h.type] || h.type}{h.order ? ` · ${h.order}` : ''} · {formatDate(h.at)}</span>
+              <b style={{ color: h.amount > 0 ? 'var(--success, #1a7f37)' : 'inherit' }}>{h.amount > 0 ? '+' : ''}{h.amount}</b>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
 }
 
 export function AccountLayout() {
   const { user, logout } = useStore();
   const name = user?.displayName || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Customer';
-  const artist = useArtistAccount(user);
+  const { artist, coins } = useCustomerExtras(user);
 
   return (
     <div className="container">
@@ -66,7 +114,7 @@ export function AccountLayout() {
           </Link>
           <button className="account-link" style={{ width: '100%', border: 0, background: 'transparent' }} onClick={logout}><LogOut size={15} /> Sign Out</button>
         </aside>
-        <div><Outlet context={{ artist }} /></div>
+        <div><Outlet context={{ artist, coins }} /></div>
       </div>
     </div>
   );
@@ -74,7 +122,7 @@ export function AccountLayout() {
 
 export function Dashboard() {
   const { user, orders, wishlist } = useStore();
-  const { artist } = useOutletContext() || {};
+  const { artist, coins } = useOutletContext() || {};
   const name = user?.firstName || user?.displayName || 'there';
   return (
     <>
@@ -84,6 +132,7 @@ export function Dashboard() {
         <div className="card card-body"><b style={{ fontSize: 22 }}>{wishlist.length}</b><div className="small text-muted">Saved items</div></div>
         <div className="card card-body"><b style={{ fontSize: 22 }}>{user?.addresses?.length || 0}</b><div className="small text-muted">Saved addresses</div></div>
       </div>
+      <CoinsCard coins={coins} />
       {artist !== undefined && (
         <div className="card card-body" style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           {artist ? (
