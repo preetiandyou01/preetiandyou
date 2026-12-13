@@ -4,6 +4,7 @@ import { SiteImagesProvider } from './context/SiteImagesContext';
 import Layout from './components/Layout';
 import Admin from './pages/Admin';
 import Artist from './pages/Artist';
+import Artists from './pages/Artists';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -33,6 +34,8 @@ const router = createBrowserRouter([
       { path: '/categories', element: <Categories /> },
       { path: '/build-your-hamper', element: <BuildHamper /> },
       { path: '/artist', element: <Artist /> },
+      { path: '/artists', element: <Artists /> },
+      { path: '/designers', element: <Artists /> },
       { path: '/sell', element: <Artist /> },
       { path: '/cart', element: <Cart /> },
       { path: '/wishlist', element: <Wishlist /> },

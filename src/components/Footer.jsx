@@ -36,7 +36,8 @@ const quickLinks = [
   ['Returns & Exchange', '/returns'],
   ['FAQ', '/faq'],
   ['Contact Us', '/contact'],
-  ['Sell as an Artist', '/artist'],
+  ['Our Artists', '/artists'],
+  ['Become an Artist', '/artist'],
 ];
 
 const trustBadges = [
