@@ -17,7 +17,7 @@ function adminApiDev() {
           let fetchImpl = fetch
           if (env.ADMIN_MOCK_SHOPIFY === '1') {
             const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
-            fetchImpl = createMockShopify().fetch
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
             env.SHOPIFY_CLIENT_ID ||= 'mock'
             env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
             env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
@@ -32,7 +32,36 @@ function adminApiDev() {
   }
 }
 
+// Same for the artist API (/api/artist).
+function artistApiDev() {
+  let handler = null
+  return {
+    name: 'artist-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/artist', async (req, res) => {
+        if (!handler) {
+          const { createArtistHandler } = await server.ssrLoadModule('/server/admin/artistRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+            env.SHOPIFY_STOREFRONT_TOKEN ||= 'mock-storefront'
+          }
+          handler = createArtistHandler({ env, fetchImpl })
+        }
+        req.url = `/api/artist${req.url === '/' ? '' : req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), adminApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev()],
 })

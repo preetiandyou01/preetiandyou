@@ -4,6 +4,7 @@ import {
   checkCredentials, clearCookie, createSessionToken, readCookie, sessionCookie, sessionSecret, verifySessionToken,
 } from './auth.js';
 import { createActions } from './actions.js';
+import { createMarketplaceActions } from './marketplaceActions.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 
 const ACTIONS = {
@@ -20,6 +21,16 @@ const ACTIONS = {
   'expenses.list': 'expensesList',
   'expenses.add': 'expensesAdd',
   'expenses.delete': 'expensesDelete',
+};
+
+// Artist marketplace (admin side)
+const MARKET_ACTIONS = {
+  'market.overview': 'overview',
+  'market.artistStatus': 'artistStatus',
+  'market.productReview': 'productReview',
+  'market.commission': 'commission',
+  'market.payoutAdd': 'payoutAdd',
+  'market.payoutDelete': 'payoutDelete',
 };
 
 const failedLogins = new Map(); // ip -> { count, until }
@@ -56,6 +67,7 @@ function clientIp(req) {
 
 export function createAdminHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
   const actions = createActions({ env, fetchImpl, now });
+  const market = createMarketplaceActions({ env, fetchImpl, now }).admin;
 
   return async function handler(req, res) {
     try {
@@ -103,6 +115,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
 
       if (!signedIn) return send(res, 401, { error: 'Please sign in again.', code: 'signed_out' });
 
+      if (MARKET_ACTIONS[action]) return send(res, 200, await market[MARKET_ACTIONS[action]](body));
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });
       const result = await actions[method](body);

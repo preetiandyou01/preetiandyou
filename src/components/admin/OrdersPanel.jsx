@@ -280,7 +280,12 @@ export default function OrdersPanel({ intent }) {
                   {o.address && <span className="biz-muted">{o.address}</span>}
                 </div>
                 <ul>
-                  {o.items.map((i, idx) => <li key={idx}>{i.quantity} × {i.title}{i.variantTitle ? ` (${i.variantTitle})` : ''}</li>)}
+                  {o.items.map((i, idx) => (
+                    <li key={idx}>
+                      {i.quantity} × {i.title}{i.variantTitle ? ` (${i.variantTitle})` : ''}
+                      {i.vendor && i.vendor !== 'Preeti & You' && <span className="biz-muted"> · by {i.vendor}</span>}
+                    </li>
+                  ))}
                 </ul>
                 {o.note && <p className="biz-note">📝 {o.note}</p>}
               </div>

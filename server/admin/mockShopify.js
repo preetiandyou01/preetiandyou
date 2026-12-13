@@ -24,6 +24,11 @@ export function createMockShopify({ now = new Date() } = {}) {
       handle: p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       status: 'ACTIVE',
       productType: 'Gift Hampers',
+      vendor: 'Preeti & You',
+      descriptionHtml: '',
+      updatedAt: iso(now),
+      media: [],
+      metafields: {},
       tags: p.tags,
       featuredMedia: null,
       variants: [{
@@ -38,6 +43,21 @@ export function createMockShopify({ now = new Date() } = {}) {
   });
 
   const customers = [];
+  // Storefront customer tokens the mock accepts (artist login): token -> { id, email }
+  const customerTokens = new Map([
+    ['token-artist-a', { id: 'gid://shopify/Customer/7001', email: 'asha@example.com' }],
+    ['token-artist-b', { id: 'gid://shopify/Customer/7002', email: 'bina@example.com' }],
+  ]);
+  const metaobjects = []; // { id, type, handle, updatedAt, fields }
+  const definitions = new Set();
+  const publications = [
+    { id: 'gid://shopify/Publication/1', catalog: { title: 'Channel Catalog 1 for Online Store' } },
+    { id: 'gid://shopify/Publication/2', catalog: { title: 'Channel Catalog 2 for Point of Sale' } },
+    { id: 'gid://shopify/Publication/3', catalog: { title: 'Channel Catalog 3 for My Store Headless 02' } },
+  ];
+  const published = new Map(); // productId -> Set(publicationId)
+  const uploads = new Set();
+  const mockFiles = new Map(); // MediaImage id -> { id, url } (files and product media)
   const orders = [];
   const expenses = [];
   let expenseDefinition = null;
@@ -59,6 +79,8 @@ export function createMockShopify({ now = new Date() } = {}) {
       quantity,
       originalUnitPriceSet: { shopMoney: { amount: String(price ?? variantById(v)?.v.price) } },
       image: null,
+      vendor: variantById(v)?.p.vendor || 'Preeti & You',
+      product: variantById(v) ? { id: variantById(v).p.id, tags: variantById(v).p.tags } : null,
       variant: v ? { id: v, inventoryItem: { unitCost: variantById(v)?.v.inventoryItem.unitCost } } : null,
     }));
     const total = lineItems.reduce((a, l) => a + Number(l.originalUnitPriceSet.shopMoney.amount) * l.quantity, 0) + shipping;
@@ -115,7 +137,160 @@ export function createMockShopify({ now = new Date() } = {}) {
   const page = (list) => ({ nodes: list, pageInfo: { hasNextPage: false, endCursor: null } });
   const ok = (extra = {}) => ({ userErrors: [], ...extra });
 
+  const productNode = (p) => ({
+    ...p,
+    media: { nodes: p.media.map((m) => ({ id: m.id, preview: { image: { url: m.url } } })) },
+    variants: { nodes: p.variants },
+    pendingEdit: p.metafields.pending_edit != null ? { value: p.metafields.pending_edit } : null,
+    reviewNote: p.metafields.review_note != null ? { value: p.metafields.review_note } : null,
+  });
+  const matchesQuery = (p, query) => {
+    if (!query) return true;
+    return query.split(/\s+AND\s+/).every((part) => {
+      const t = part.match(/^tag:(.+)$/);
+      return t ? p.tags.includes(t[1].replace(/^"|"$/g, '')) : true;
+    });
+  };
+  const touch = (p) => { p.updatedAt = iso(new Date()); };
+
   const handlers = {
+    ArtistCustomer: ({ token }) => ({ customer: customerTokens.get(token) || null }),
+    MarketDefinition: ({ type }) => ({ metaobjectDefinitionByType: definitions.has(type) ? { id: `def-${type}` } : null }),
+    MarketCreateDefinition: ({ definition }) => {
+      definitions.add(definition.type);
+      return { metaobjectDefinitionCreate: ok({ metaobjectDefinition: { id: `def-${definition.type}` } }) };
+    },
+    MarketObjects: ({ type }) => ({ metaobjects: page(metaobjects.filter((o) => o.type === type)) }),
+    MarketObjectCreate: ({ metaobject }) => {
+      if (!definitions.has(metaobject.type)) return { metaobjectCreate: ok({ userErrors: [{ message: 'No definition' }] }) };
+      const node = { id: gid('Metaobject'), type: metaobject.type, handle: `h${seq}`, updatedAt: iso(now), fields: metaobject.fields };
+      metaobjects.push(node);
+      return { metaobjectCreate: ok({ metaobject: node }) };
+    },
+    MarketObjectUpdate: ({ id, metaobject }) => {
+      const node = metaobjects.find((o) => o.id === id);
+      if (!node) return { metaobjectUpdate: ok({ userErrors: [{ message: 'Not found' }] }) };
+      for (const f of metaobject.fields) {
+        const hit = node.fields.find((x) => x.key === f.key);
+        if (hit) hit.value = f.value; else node.fields.push(f);
+      }
+      node.updatedAt = iso(new Date());
+      return { metaobjectUpdate: ok({ metaobject: node }) };
+    },
+    MarketObjectDelete: ({ id }) => {
+      const i = metaobjects.findIndex((o) => o.id === id);
+      if (i >= 0) metaobjects.splice(i, 1);
+      return { metaobjectDelete: ok({ deletedId: id }) };
+    },
+    MarketConfig: ({ handle }) => ({ metaobjectByHandle: metaobjects.find((o) => o.type === handle.type && o.handle === handle.handle) || null }),
+    MarketConfigSave: ({ handle, metaobject }) => {
+      let node = metaobjects.find((o) => o.type === handle.type && o.handle === handle.handle);
+      if (!node) {
+        node = { id: gid('Metaobject'), type: handle.type, handle: handle.handle, updatedAt: iso(now), fields: [] };
+        metaobjects.push(node);
+      }
+      node.fields = metaobject.fields;
+      return { metaobjectUpsert: ok({ metaobject: { id: node.id } }) };
+    },
+    MarketProducts: ({ query }) => ({ products: page(products.filter((p) => matchesQuery(p, query)).map(productNode)) }),
+    MarketProduct: ({ id }) => {
+      const p = products.find((x) => x.id === id);
+      return { product: p ? productNode(p) : null };
+    },
+    MarketLocations: () => ({ locations: { nodes: [{ id: 'gid://shopify/Location/1' }] } }),
+    MarketProductSet: ({ input, identifier }) => {
+      for (const f of input.files || []) {
+        if (f.id ? !mockFiles.has(f.id) : !uploads.has(f.originalSource) && !String(f.originalSource).startsWith('https://cdn.mock/')) {
+          return { productSet: ok({ product: null, userErrors: [{ field: ['files'], message: 'Unknown file' }] }) };
+        }
+      }
+      let p = identifier?.id ? products.find((x) => x.id === identifier.id) : null;
+      if (!p) {
+        const v = input.variants?.[0] || {};
+        p = {
+          id: gid('Product'), title: input.title, handle: input.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'), status: input.status || 'DRAFT',
+          productType: input.productType || '', vendor: input.vendor || '', descriptionHtml: input.descriptionHtml || '', updatedAt: iso(now),
+          media: [], metafields: {}, tags: input.tags || [], featuredMedia: null,
+          variants: [{
+            id: gid('ProductVariant'), title: 'Default Title', price: String(v.price ?? '0'), compareAtPrice: v.compareAtPrice ?? null, sku: '',
+            inventoryQuantity: v.inventoryQuantities?.[0]?.quantity ?? 0,
+            inventoryItem: { id: gid('InventoryItem'), tracked: Boolean(v.inventoryItem?.tracked), unitCost: null },
+          }],
+        };
+        products.push(p);
+      }
+      for (const k of ['title', 'descriptionHtml', 'productType', 'vendor', 'tags', 'status']) if (input[k] !== undefined) p[k] = input[k];
+      if (input.files) {
+        p.media = input.files.map((f, i) => {
+          if (f.id) return mockFiles.get(f.id);
+          const node = { id: gid('MediaImage'), url: String(f.originalSource).startsWith('https://cdn.mock/') ? f.originalSource : `https://cdn.mock/${p.handle}-${seq}-${i}.jpg` };
+          mockFiles.set(node.id, node);
+          return node;
+        });
+      }
+      touch(p);
+      return { productSet: ok({ product: { id: p.id, status: p.status } }) };
+    },
+    MarketTags: ({ id, add, remove }) => {
+      const p = products.find((x) => x.id === id);
+      p.tags = [...new Set([...p.tags.filter((t) => !remove.includes(t)), ...add])];
+      touch(p);
+      return { tagsRemove: ok(), tagsAdd: ok() };
+    },
+    MarketProductStatus: ({ product }) => {
+      const p = products.find((x) => x.id === product.id);
+      p.status = product.status;
+      return { productUpdate: ok({ product: { id: p.id, status: p.status } }) };
+    },
+    MarketMetafields: ({ metafields }) => {
+      for (const m of metafields) {
+        if (m.value === '') return { metafieldsSet: ok({ metafields: null, userErrors: [{ message: "Value can't be blank" }] }) };
+        products.find((x) => x.id === m.ownerId).metafields[m.key] = m.value;
+      }
+      return { metafieldsSet: ok({ metafields: [] }) };
+    },
+    MarketMetafieldDelete: ({ metafields }) => {
+      for (const m of metafields) delete products.find((x) => x.id === m.ownerId)?.metafields[m.key];
+      return { metafieldsDelete: ok({ deletedMetafields: [] }) };
+    },
+    MarketPublications: () => ({ publications: { nodes: publications } }),
+    MarketPublish: ({ id, input }) => {
+      const set = published.get(id) || new Set();
+      for (const x of input) set.add(x.publicationId);
+      published.set(id, set);
+      return { publishablePublish: ok() };
+    },
+    MarketUnpublish: ({ id, input }) => {
+      const set = published.get(id) || new Set();
+      for (const x of input) set.delete(x.publicationId);
+      return { publishableUnpublish: ok() };
+    },
+    MarketStagedUpload: ({ input }) => ({
+      stagedUploadsCreate: ok({ stagedTargets: input.map((f) => {
+        const resourceUrl = `https://staged.mock/${f.filename}`;
+        uploads.add(resourceUrl);
+        return { url: 'https://upload.mock/bucket', resourceUrl, parameters: [{ name: 'key', value: f.filename }] };
+      }) }),
+    }),
+    MarketFileCreate: ({ files }) => {
+      const out = [];
+      for (const f of files) {
+        if (!uploads.has(f.originalSource)) return { fileCreate: ok({ files: null, userErrors: [{ message: 'Unknown file' }] }) };
+        const node = { id: gid('MediaImage'), url: `https://cdn.mock/file-${seq}.jpg` };
+        mockFiles.set(node.id, node);
+        out.push({ id: node.id, preview: { image: null } }); // still processing
+      }
+      return { fileCreate: ok({ files: out }) };
+    },
+    MarketFiles: ({ ids }) => ({ nodes: ids.map((id) => (mockFiles.get(id) ? { id, image: { url: mockFiles.get(id).url } } : null)) }),
+    MarketVariantUpdate: ({ variants }) => {
+      for (const u of variants) {
+        const hit = variantById(u.id);
+        hit.v.price = u.price;
+        hit.v.compareAtPrice = u.compareAtPrice;
+      }
+      return { productVariantsBulkUpdate: ok({ productVariants: [] }) };
+    },
     AdminSetup: () => ({
       shop: { name: 'Preeti & You (test)', currencyCode: 'INR', myshopifyDomain: 'mock.myshopify.com' },
       currentAppInstallation: { accessScopes: ['write_orders', 'write_customers', 'write_products', 'write_inventory', 'read_locations', 'write_metaobject_definitions', 'write_metaobjects'].map((handle) => ({ handle })) },
@@ -233,6 +408,7 @@ export function createMockShopify({ now = new Date() } = {}) {
   async function mockFetch(url, init = {}) {
     const json = (status, body) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
     if (String(url).includes('/admin/oauth/access_token')) return json(200, { access_token: 'mock-token', expires_in: 86399 });
+    if (String(url).startsWith('https://upload.mock/')) return json(204, {});
     if (!String(url).includes('/graphql.json')) return json(404, {});
     const { query, variables } = JSON.parse(init.body);
     const name = query.match(/(?:query|mutation)\s+(\w+)/)?.[1];
@@ -243,5 +419,5 @@ export function createMockShopify({ now = new Date() } = {}) {
     return json(200, { data: handler(JSON.parse(JSON.stringify(variables || {}))) });
   }
 
-  return { fetch: mockFetch, calls, state: { products, orders, customers, expenses } };
+  return { fetch: mockFetch, calls, addOrder, state: { products, orders, customers, expenses, metaobjects, published } };
 }

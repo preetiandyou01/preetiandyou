@@ -139,7 +139,7 @@ export default function ProductDetail() {
   const recentlyViewed = recent.filter((h) => h !== product.handle).map((h) => getProduct(h)).filter(Boolean);
 
   const specs = [
-    ['Brand', product.vendor || 'Preeti & You'],
+    [product.tags?.includes('marketplace') ? 'Handmade by' : 'Brand', product.vendor || 'Preeti & You'],
     ['Gift Type', product.productType || product.type],
     ['Colour', product.color || selected.Colour || selected.Color],
     ['Material', product.fabric],
@@ -224,6 +224,9 @@ export default function ProductDetail() {
           <div className="pdp-brand">
             {[product.productType, product.vendor || 'Preeti & You'].filter(Boolean).join(' · ')}
           </div>
+          {product.tags?.includes('marketplace') && product.vendor && (
+            <div className="pdp-artist">🎨 Handmade by {product.vendor}</div>
+          )}
           <h1 className="pdp-title">{product.title}</h1>
           {rating > 0 && (
             <div className="pdp-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
