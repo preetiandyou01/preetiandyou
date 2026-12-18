@@ -1,12 +1,80 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, AtSign, CheckCircle2, Heart, MapPin, Palette } from 'lucide-react';
+import { ArrowRight, AtSign, ChevronLeft, ChevronRight, CheckCircle2, Heart, MapPin, Palette } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Seo, breadcrumbSchema } from '../lib/seo';
 import { Breadcrumbs } from '../components/Common';
 import { ArtistCrafts, ArtistCta, ArtistFaq, ArtistPerks, ArtistSteps } from '../components/ArtistBlocks';
 import { publicArtists } from '../lib/artistApi';
 import { ARTIST_PHOTOS } from '../data/artistPhotos';
+
+// A sideways slider: arrows, dots, swipe, and an auto-slide that stops for good
+// once the shopper touches it (and never runs for reduced-motion users).
+function ArtistSlider({ children }) {
+  const track = useRef(null);
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(1);
+  const touched = useRef(false);
+  const count = Array.isArray(children) ? children.flat().filter(Boolean).length : 1;
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    const n = Math.max(1, Math.ceil((el.scrollWidth - 4) / el.clientWidth));
+    setPages(n);
+    setPage(Math.min(n - 1, Math.round(el.scrollLeft / el.clientWidth)));
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure, count]);
+
+  const go = useCallback((dir) => {
+    const el = track.current;
+    if (!el) return;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    const atStart = el.scrollLeft <= 4;
+    let left = el.scrollLeft + dir * el.clientWidth;
+    if (dir > 0 && atEnd) left = 0;
+    if (dir < 0 && atStart) left = el.scrollWidth;
+    el.scrollTo({ left, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    if (pages < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => { if (!touched.current && document.visibilityState === 'visible') go(1); }, 3500);
+    return () => clearInterval(t);
+  }, [pages, go]);
+
+  const stop = () => { touched.current = true; };
+  const jump = (i) => { stop(); track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' }); };
+
+  return (
+    <div className="ar-slider" onPointerDown={stop} onWheel={stop}>
+      {pages > 1 && (
+        <button type="button" className="ar-slide-btn ar-slide-prev" aria-label="Previous artists" onClick={() => { stop(); go(-1); }}>
+          <ChevronLeft size={20} />
+        </button>
+      )}
+      <div className="ar-artists" ref={track} onScroll={measure}>{children}</div>
+      {pages > 1 && (
+        <button type="button" className="ar-slide-btn ar-slide-next" aria-label="Next artists" onClick={() => { stop(); go(1); }}>
+          <ChevronRight size={20} />
+        </button>
+      )}
+      {pages > 1 && (
+        <div className="ar-slide-dots" role="tablist" aria-label="Artist pages">
+          {Array.from({ length: pages }, (_, i) => (
+            <button key={i} type="button" role="tab" aria-selected={i === page} aria-label={`Page ${i + 1}`}
+              className={i === page ? 'active' : undefined} onClick={() => jump(i)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const titleCase = (s) => String(s || '').replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 const instaHandle = (v) => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
@@ -111,7 +179,7 @@ export default function Artists() {
           <span className="ar-eyebrow">Meet the makers</span>
           <h2 id="ar-all">All Artists</h2>
         </div>
-        <div className="ar-artists">
+        <ArtistSlider>
           {artists.map((a) => <ArtistCard key={a.slug} a={a} />)}
           <Link to="/artist" className="ar-artist ar-artist-you">
             <span className="ar-artist-pics"><img src={ARTIST_PHOTOS.studio} alt="" loading="lazy" /></span>
@@ -119,7 +187,7 @@ export default function Artists() {
             <p className="ar-artist-bio">Sketches, crochet, jewellery, paintings and more</p>
             <span className="ar-artist-link">Become an Artist <ArrowRight size={14} /></span>
           </Link>
-        </div>
+        </ArtistSlider>
       </section>
 
       <ArtistPerks />
