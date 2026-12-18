@@ -5,7 +5,6 @@ import {
   Cake, Gem, PartyPopper, TreePine, Flower2, HandHeart, House, Users, Package, Palette, Smile,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { useSiteImage } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
@@ -138,7 +137,9 @@ function SectionHead({ title, description, action, actionLabel = 'View all' }) {
   );
 }
 
-function Hero({ picks, fromPrice, heroImage }) {
+const HERO_ART = '/images/homepage/hero-gifts';
+
+function Hero({ fromPrice }) {
   return (
     <section className="fr-hero">
       <div className="container fr-hero-inner">
@@ -156,18 +157,18 @@ function Hero({ picks, fromPrice, heroImage }) {
           <Link className="btn btn-glass btn-lg" to="/build-your-hamper">Build your hamper <Sparkles size={16} /></Link>
         </div>
 
+        {/* Illustration on a white background; multiply blends the white into the page wash. */}
         <div className="fr-hero-stage">
-          {heroImage ? (
-            <img className="fr-hero-photo" src={heroImage} alt="Gift hampers and personalised gifts from Preeti & You" fetchPriority="high" />
-          ) : picks.length ? (
-            <div className={`fr-spread fr-spread-${picks.length}`}>
-              {picks.map((p, index) => (
-                <Link key={p.id} to={`/products/${p.handle}`} className={`fr-spread-item fr-spread-${index + 1}`} aria-label={p.title}>
-                  <img src={p.images?.[0]} alt={p.title} fetchPriority={index === 2 ? 'high' : undefined} loading={index === 2 ? undefined : 'lazy'} />
-                </Link>
-              ))}
-            </div>
-          ) : <div className="fr-spread-empty"><Gift size={96} strokeWidth={1.2} /></div>}
+          <img
+            className="fr-hero-art"
+            src={`${HERO_ART}-1280.webp`}
+            srcSet={[640, 960, 1280, 1536].map((w) => `${HERO_ART}-${w}.webp ${w}w`).join(', ')}
+            sizes="(max-width: 760px) 100vw, min(1180px, 92vw)"
+            width="1536"
+            height="768"
+            alt="An open gift hamper with a photo frame, crochet roses, polaroids and a heart pendant, with a teddy bear, gift boxes, tulips, a candle and a pink mug"
+            fetchPriority="high"
+          />
         </div>
       </div>
 
@@ -187,7 +188,6 @@ function Hero({ picks, fromPrice, heroImage }) {
 
 export default function Home() {
   const { products, loading } = useStore();
-  const heroImage = useSiteImage('home.hero');
   const shelves = useMemo(() => {
     const sellable = products.filter((p) => !isAddOn(p));
     const sorted = [...sellable].sort((a, b) => Number(b.available !== false) - Number(a.available !== false));
@@ -212,19 +212,6 @@ export default function Home() {
   const pick = (words, skip = new Set()) =>
     words.map((w) => shelves.live.find((p) => !skip.has(p.id) && textOf(p).includes(w))).find(Boolean)
     || shelves.live.find((p) => !skip.has(p.id));
-
-  // Five photos for the hero spread; the hamper sits in the middle (index 2).
-  const heroPicks = useMemo(() => {
-    const used = new Set();
-    return [['wall mount', 'frame'], ['heart', 'pendant'], ['teddy', 'hamper'], ['polaroid'], ['rose bouquet', 'crochet', 'bracelet']]
-      .map((words) => {
-        const found = pick(words, used);
-        if (found) used.add(found.id);
-        return found;
-      })
-      .filter(Boolean);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- pick only reads shelves
-  }, [shelves]);
 
   // Photo circles for categories and recipients; each circle gets a different product photo.
   const rails = useMemo(() => {
@@ -266,7 +253,7 @@ export default function Home() {
         schema={schema}
       />
 
-      <Hero picks={heroPicks} fromPrice={fromPrice} heroImage={heroImage} />
+      <Hero fromPrice={fromPrice} />
 
       {/* Occasions: line-icon tiles */}
       <section className="fr-section" aria-labelledby="occ-title">
