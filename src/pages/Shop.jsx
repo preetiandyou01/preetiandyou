@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { giftPagePath, categoryPagePath } from '../data/giftPages';
 import { SlidersHorizontal, X, Search as SearchIcon } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
@@ -169,6 +170,11 @@ export default function Shop() {
     next.delete(key);
     setParams(next);
   };
+
+  // A plain gift or category link that now has its own landing page moves there.
+  const onlyParam = [...params.keys()].length === 1;
+  const landing = onlyParam && (gift ? giftPagePath(gift.slug) : category ? categoryPagePath(category) : null);
+  if (landing) return <Navigate to={landing} replace />;
 
   const seoName = categoryName || 'All Gifts';
   const seoPath = category ? `/shop?category=${encodeURIComponent(category)}` : gift ? `/shop?gift=${gift.slug}` : '/shop';

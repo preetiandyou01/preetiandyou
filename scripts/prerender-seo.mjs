@@ -12,6 +12,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANDING_PAGES, PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFaqs } from '../src/data/landingPages.js';
+import { GUIDES, GUIDE_AUTHOR } from '../src/data/guides.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -243,12 +245,90 @@ async function main() {
     body: '<h1>Our Dream Artist Family</h1><p>Sketch artists, crochet makers, jewellery designers and painters from across India create with Preeti &amp; You. Joining is free: send the artist form, upload your products after approval, and get paid on UPI.</p><p><a href="/artist">Become an Artist</a></p>',
   }));
 
+  /* ---- Gift landing pages, gift hub and guides (src/data/landingPages.js, guides.js) ---- */
+  const faqHtml = (faqs) => `<h2>Frequently asked questions</h2>${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
+  const faqLd = (faqs) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const listLd = (list, name) => ({ '@context': 'https://schema.org', '@type': 'ItemList', name, itemListElement: list.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) });
+  const nameOf = (u) => PAGE_BY_PATH[u]?.name || GUIDES.find((g) => `/guides/${g.slug}` === u)?.title || (u === '/build-your-hamper' ? 'Build your own hamper' : u);
+  const linkList = (paths) => `<ul>${paths.map((u) => `<li><a href="${esc(u)}">${esc(nameOf(u))}</a></li>`).join('')}</ul>`;
+
+  for (const lp of LANDING_PAGES) {
+    const list = productsForLanding(products, lp);
+    const faqs = pageFaqs(lp);
+    const dateLine = occasionDateLine(lp);
+    const live = list.filter((p) => p.available !== false && p.price > 0);
+    const from = live.length ? Math.min(...live.map((p) => p.price)) : 0;
+    write(lp.path, page(template, {
+      url: lp.path,
+      title: `${lp.title} | Preeti & You`,
+      description: lp.description,
+      image: live[0]?.images[0],
+      schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts'], [lp.name, lp.path]]), ...(list.length ? [listLd(list, lp.h1)] : []), faqLd(faqs)],
+      body: `<nav><a href="/">Home</a> › <a href="/gifts">Gift ideas</a></nav>
+        <h1>${esc(lp.h1)}</h1>
+        <p>${esc(lp.intro)}</p>
+        ${dateLine ? `<p>${esc(dateLine)} Order 7–10 days ahead for personalised gifts.</p>` : ''}
+        <p>${list.length} gifts${from ? `, from ${rupees(from)}` : ''}. Prices include taxes. Free delivery across India. 2 design options before printing. WhatsApp: ${PHONE}.</p>
+        ${lp.picks?.length ? `<h2>Popular picks</h2><ol>${lp.picks.map(([n, why]) => `<li><b>${esc(n)}</b>: ${esc(why)}</li>`).join('')}</ol>` : ''}
+        <h2>Shop ${esc(lp.name.toLowerCase())}</h2><ul>${list.slice(0, 40).map(card).join('')}</ul>
+        ${faqHtml(faqs)}
+        <h2>Related gift ideas</h2>${linkList(lp.related)}`,
+    }));
+  }
+
+  write('/gifts', page(template, {
+    url: '/gifts',
+    title: 'Gift Ideas by Person, Occasion & Budget | Preeti & You',
+    description: 'Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India.',
+    schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts']])],
+    body: `<h1>Gift ideas</h1><p>Find the right gift by who it is for, the occasion or your budget. Free delivery across India.</p>
+      ${PAGE_GROUPS.map((g) => `<h2>${esc(g.label)}</h2>${linkList(g.pages.map((p) => p.path))}`).join('')}
+      <h2>Gift guides</h2>${linkList(GUIDES.map((g) => `/guides/${g.slug}`))}`,
+  }));
+
+  write('/guides', page(template, {
+    url: '/guides',
+    title: 'Gift Guides & Ideas | Preeti & You',
+    description: 'Gift guides from Preeti & You: Valentine’s Week, birthday and anniversary ideas, how to choose a photo frame and how to build a gift hamper.',
+    schema: [crumbs([['Home', '/'], ['Gift guides', '/guides']])],
+    body: `<h1>Gift guides</h1>${GUIDES.map((g) => `<h2><a href="/guides/${g.slug}">${esc(g.title)}</a></h2><p>${esc(g.description)}</p>`).join('')}`,
+  }));
+
+  for (const g of GUIDES) {
+    const url = `/guides/${g.slug}`;
+    const source = PAGE_BY_PATH[g.productsFrom];
+    const picks = source ? productsForLanding(products, source).filter((p) => p.available !== false).slice(0, 8) : [];
+    write(url, page(template, {
+      url,
+      title: `${g.title} | Preeti & You`,
+      description: g.description,
+      type: 'article',
+      schema: [
+        { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, datePublished: g.published, dateModified: g.updated, author: { '@type': 'Organization', name: GUIDE_AUTHOR, url: SITE }, publisher: { '@type': 'Organization', name: 'Preeti & You', logo: { '@type': 'ImageObject', url: abs('/images/brand/logo-512.png') } }, mainEntityOfPage: abs(url) },
+        crumbs([['Home', '/'], ['Gift guides', '/guides'], [g.title, url]]),
+        faqLd(g.faqs),
+      ],
+      body: `<nav><a href="/">Home</a> › <a href="/guides">Gift guides</a></nav>
+        <article><h1>${esc(g.title)}</h1><p>By ${esc(GUIDE_AUTHOR)} · Updated ${g.updated}</p>
+        <p><b>Quick answer:</b> ${esc(g.answer)}</p>
+        ${g.sections.map((s) => `<h2>${esc(s.h2)}</h2>${(s.paras || []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<dl>${s.list.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>` : ''}`).join('')}
+        </article>
+        ${picks.length ? `<h2>Shop the ideas</h2><ul>${picks.map(card).join('')}</ul>` : ''}
+        ${faqHtml(g.faqs)}
+        <h2>Related</h2>${linkList(g.related)}`,
+    }));
+  }
+
   const today = new Date().toISOString().slice(0, 10);
-  const categories = ['jewellery-accessories', 'photo-frames', 'personalised-gifts', 'gift-hampers', 'gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts', 'under-299-gifts'];
+  // Category filters that now have their own landing page are listed by that page instead.
+  const categories = ['gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts'];
   const urls = [
     ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/contact', '0.5', today],
     ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
-    ...categories.map((c) => [`/shop?category=${c}`, '0.7', today]),
+    ['/gifts', '0.8', today], ['/guides', '0.7', today],
+    ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
+    ...GUIDES.map((g) => [`/guides/${g.slug}`, '0.7', g.updated]),
+    ...categories.map((c) => [`/shop?category=${c}`, '0.5', today]),
     ...products.map((p) => [`/products/${p.handle}`, '0.8', (p.updatedAt || today).slice(0, 10)]),
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -279,11 +359,16 @@ ${urls.map(([u, priority, lastmod]) => {
 ## Products
 ${products.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}${p.productType ? `, ${p.productType}` : ''}. ${clip(p.description, 180)}`).join('\n')}
 
+## Gift ideas
+${PAGE_GROUPS.map((g) => `### ${g.label}\n${g.pages.map((p) => `- [${p.h1}](${abs(p.path)}): ${p.description}`).join('\n')}`).join('\n\n')}
+
+## Gift guides
+${GUIDES.map((g) => `- [${g.title}](${abs(`/guides/${g.slug}`)}): ${g.answer}`).join('\n')}
+
 ## Pages
 - [Shop all gifts](${abs('/shop')})
-- [Jewellery](${abs('/shop?category=jewellery-accessories')})
-- [Photo frames](${abs('/shop?category=photo-frames')})
-- [Gift hampers](${abs('/shop?category=gift-hampers')})
+- [All gift ideas](${abs('/gifts')})
+- [Build your own hamper](${abs('/build-your-hamper')})
 - [FAQ](${abs('/faq')})
 - [About](${abs('/about')})
 - [Contact](${abs('/contact')})

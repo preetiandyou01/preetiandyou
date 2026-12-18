@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { SiteImagesProvider } from './context/SiteImagesContext';
 import Layout from './components/Layout';
@@ -7,6 +7,7 @@ import Artist from './pages/Artist';
 import Artists from './pages/Artists';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
+import { GiftLandingPage, GiftsHub, GuidesIndex, GuidePage } from './pages/GiftLanding';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
@@ -20,7 +21,7 @@ import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
 import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
 import {
   About, Contact, FAQ, TrackOrder, ReturnOrder, CancelOrder, Terms, Privacy,
-  Hiring, Dropshipping, Blog, Categories, NotFound,
+  Hiring, Dropshipping, Categories, NotFound,
 } from './pages/Info';
 
 const router = createBrowserRouter([
@@ -68,7 +69,12 @@ const router = createBrowserRouter([
       { path: '/privacy', element: <Privacy /> },
       { path: '/hiring', element: <Hiring /> },
       { path: '/dropshipping', element: <Dropshipping /> },
-      { path: '/blog', element: <Blog /> },
+      { path: '/gifts', element: <GiftsHub /> },
+      { path: '/gifts/:slug', element: <GiftLandingPage /> },
+      { path: '/collections/:slug', element: <GiftLandingPage /> },
+      { path: '/guides', element: <GuidesIndex /> },
+      { path: '/guides/:slug', element: <GuidePage /> },
+      { path: '/blog', element: <Navigate to="/guides" replace /> },
       { path: '*', element: <NotFound /> },
     ],
   },

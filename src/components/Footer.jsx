@@ -2,34 +2,44 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone, MapPin, Gift, ArrowRight } from 'lucide-react';
 
 const byRecipient = [
-  ['Gifts for Her', '/shop?category=gifts-for-her'],
-  ['Gifts for Him', '/shop?category=gifts-for-him'],
-  ['Gifts for Couples', '/shop?category=gifts-for-couples'],
-  ['Friendship Gifts', '/shop?category=friendship-gifts'],
-  ['Under ₹299 Gifts', '/shop?category=under-299-gifts'],
+  ['Gifts for Her', '/gifts/for-her'],
+  ['Gifts for Him', '/gifts/for-him'],
+  ['Gifts for Wife', '/gifts/for-wife'],
+  ['Gifts for Husband', '/gifts/for-husband'],
+  ['Gifts for Girlfriend', '/gifts/for-girlfriend'],
+  ['Gifts for Boyfriend', '/gifts/for-boyfriend'],
+  ['Gifts for Mother', '/gifts/for-mother'],
+  ['Gifts for Couples', '/gifts/for-couple'],
+  ['Gifts for Friends', '/gifts/for-friends'],
+  ['Gifts under ₹499', '/gifts/under-499'],
 ];
 
 const byOccasion = [
-  ['Birthday Gifts', '/shop?category=birthday-gifts'],
-  ['Anniversary Gifts', '/shop?category=anniversary-gifts'],
+  ['Valentine\'s Day Gifts', '/gifts/valentines-day'],
+  ['Birthday Gifts', '/gifts/birthday'],
+  ['Anniversary Gifts', '/gifts/anniversary'],
+  ['Wedding Gifts', '/gifts/wedding'],
+  ['Rakhi Gifts', '/gifts/rakhi'],
   ['Festive Gifts', '/shop?category=festive-gifts'],
   ['Thank You Gifts', '/shop?category=thank-you-gifts'],
   ['Surprise Gifts', '/shop?category=surprise-gifts'],
 ];
 
 const byGiftType = [
-  ['Photo Frames', '/shop?category=photo-frames'],
-  ['Personalised Gifts', '/shop?category=personalised-gifts'],
-  ['Gift Hampers', '/shop?category=gift-hampers'],
-  ['Crochet & Handmade', '/shop?category=crochet-gifts'],
-  ['Portrait Sketches', '/shop?category=portrait-sketches'],
-  ['Jewellery & Accessories', '/shop?category=jewellery-accessories'],
+  ['Photo Frames', '/collections/photo-frames'],
+  ['Personalised Gifts', '/collections/personalised-gifts'],
+  ['Gift Hampers', '/collections/gift-hampers'],
+  ['Crochet & Handmade', '/collections/crochet-gifts'],
+  ['Portrait Sketches', '/collections/portrait-sketches'],
+  ['Jewellery & Accessories', '/collections/jewellery'],
   ['Cards & Keepsakes', '/shop?category=cards-keepsakes'],
 ];
 
 const quickLinks = [
   ['Shop All Gifts', '/shop'],
   ['Best Deals', '/shop?sort=discount'],
+  ['Gift Ideas', '/gifts'],
+  ['Gift Guides', '/guides'],
   ['Browse Categories', '/categories'],
   ['Our Story', '/about'],
   ['Track Order', '/track-order'],

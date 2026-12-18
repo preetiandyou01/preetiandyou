@@ -25,10 +25,10 @@ const shortName = {
 
 // Single links shown after the dropdown groups on desktop.
 const quickLinks = [
-  { to: '/shop?category=jewellery-accessories', label: 'Jewellery' },
-  { to: '/shop?category=photo-frames', label: 'Photo Frames' },
+  { to: '/collections/jewellery', label: 'Jewellery' },
+  { to: '/collections/photo-frames', label: 'Photo Frames' },
   { to: '/build-your-hamper', label: 'Build Your Hamper', hot: true },
-  { to: '/shop?category=under-299-gifts', label: 'Under ₹299' },
+  { to: '/gifts/under-299', label: 'Under ₹299' },
 ];
 
 function buildTree(categories) {
