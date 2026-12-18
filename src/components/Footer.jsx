@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone, MapPin } from 'lucide-react';
+import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone, MapPin, Gift, ArrowRight } from 'lucide-react';
 
 const byRecipient = [
   ['Gifts for Her', '/shop?category=gifts-for-her'],
@@ -53,6 +53,18 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
+        <div className="fr-loop">
+          <div className="fr-loop-art" aria-hidden="true"><Gift size={64} strokeWidth={1.1} /></div>
+          <div className="fr-loop-copy">
+            <h2>Stay in the <span className="fr-accent">gifting loop</span></h2>
+            <p>New drops, festive hampers and gift ideas, first on our Instagram and WhatsApp.</p>
+          </div>
+          <div className="fr-loop-cta">
+            <a className="btn btn-primary" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">Follow @preetiandyou <ArrowRight size={15} /></a>
+            <a className="btn btn-glass" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp us</a>
+          </div>
+        </div>
+
         <div className="footer-badges">
           {trustBadges.map(({ icon: Icon, title, text }) => (
             <div className="footer-badge" key={title}>
