@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Plus, ShoppingBag, Star } from 'lucide-react';
+import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImage } from '../context/SiteImagesContext';
 import { discountPercent } from '../lib/format';
@@ -30,7 +30,7 @@ export default function ProductCard({ product, showQuickAdd = true }) {
       : product.isTrending
         ? { text: 'Bestseller', tone: 'ink' }
         : null;
-  const quickLabel = soldOut ? 'Sold out' : hasChoices ? 'Choose options' : 'Quick add';
+  const quickLabel = soldOut ? 'Sold out' : hasChoices ? 'Choose options' : 'Add to cart';
   const quickAdd = () => (hasChoices ? navigate(`/products/${product.handle}`) : addToCart(product, product.variants?.[0], 1));
 
   return (
@@ -53,12 +53,6 @@ export default function ProductCard({ product, showQuickAdd = true }) {
         >
           <Heart size={16} strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
         </button>
-        {showQuickAdd && (
-          <button type="button" className="pc-quick" disabled={soldOut} onClick={quickAdd} aria-label={`${quickLabel}: ${product.title}`}>
-            <span className="pc-quick-text"><ShoppingBag size={15} strokeWidth={1.8} /> {quickLabel}</span>
-            <span className="pc-quick-icon" aria-hidden="true"><Plus size={18} strokeWidth={2} /></span>
-          </button>
-        )}
       </div>
       <div className="pc-body">
         {product.productType && <div className="pc-kicker">{product.productType}</div>}
@@ -81,6 +75,11 @@ export default function ProductCard({ product, showQuickAdd = true }) {
         {lowStock && !soldOut
           ? <div className="pc-meta pc-meta-alert">Only {stockLeft} left</div>
           : <div className="pc-meta">Free delivery</div>}
+        {showQuickAdd && (
+          <button type="button" className="pc-add" disabled={soldOut} onClick={quickAdd} aria-label={`${quickLabel}: ${product.title}`}>
+            {hasChoices || soldOut ? quickLabel : <><ShoppingBag size={14} strokeWidth={2} aria-hidden="true" /> Add to Cart</>}
+          </button>
+        )}
       </div>
     </article>
   );
