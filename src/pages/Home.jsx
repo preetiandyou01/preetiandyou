@@ -8,6 +8,7 @@ import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
+import FestiveBanner, { FestiveSnow } from '../components/FestiveSeason';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 import { occasionsByMonth, productsForGift, giftLink, shortDate, RECIPIENTS } from '../data/giftFinder';
 
@@ -253,7 +254,10 @@ export default function Home() {
         schema={schema}
       />
 
+      {/* Christmas & New Year: shows 1 Dec to 2 Jan, then hides itself */}
+      <FestiveSnow />
       <Hero fromPrice={fromPrice} />
+      <FestiveBanner />
 
       {/* Occasions: line-icon tiles */}
       <section className="fr-section" aria-labelledby="occ-title">

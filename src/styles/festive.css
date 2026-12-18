@@ -1,0 +1,226 @@
+/* Christmas & New Year decoration (components/FestiveSeason.jsx).
+ * Decorative layers are aria-hidden and pointer-events: none, so they never block taps.
+ * All motion stops under prefers-reduced-motion. */
+
+.fr-home { position: relative; }
+
+/* ---------- Snow + sparkles over the top of the home page ---------- */
+.fx-snow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(1100px, 140vh);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.fx-snow i {
+  position: absolute;
+  top: -20px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  will-change: transform;
+  animation: fx-fall var(--d) linear var(--delay) infinite;
+}
+.fx-flake {
+  background: radial-gradient(circle, #fff 0 38%, rgba(184, 160, 226, 0.95) 62%, transparent 74%);
+  box-shadow: 0 0 8px rgba(214, 36, 106, 0.18);
+  opacity: 0.9;
+}
+.fx-spark {
+  border-radius: 0;
+  background: #E9B949;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0.8;
+}
+@keyframes fx-fall {
+  from { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  to { transform: translate3d(var(--x), min(1120px, 142vh), 0) rotate(180deg); }
+}
+/* Fewer flakes on phones. */
+@media (max-width: 760px) {
+  .fx-snow i:nth-child(n + 13) { display: none; }
+}
+
+/* ---------- Festive banner ---------- */
+.fx-banner-wrap { position: relative; z-index: 3; padding: 18px 0 4px; }
+.fx-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 44px clamp(20px, 4vw, 48px) 30px;
+  border-radius: 26px;
+  overflow: hidden;
+  color: #FFF7EC;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(233, 185, 73, 0.22), transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(255, 46, 116, 0.28), transparent 60%),
+    linear-gradient(125deg, #5B0F2E 0%, #3A0B22 45%, #123A2C 100%);
+  box-shadow: 0 18px 40px -22px rgba(58, 11, 34, 0.6);
+}
+
+/* String of lights along the top edge */
+.fx-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+  pointer-events: none;
+  border-top: 2px solid rgba(255, 247, 236, 0.18);
+}
+.fx-lights li {
+  position: relative;
+  width: 9px;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 50% 50% 45% 45%;
+  background: #FF6E9E;
+  box-shadow: 0 2px 12px 2px rgba(255, 110, 158, 0.65);
+  animation: fx-twinkle 2.4s ease-in-out infinite;
+}
+.fx-lights li::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(255, 247, 236, 0.4);
+}
+.fx-lights li:nth-child(3n + 2) { background: #F4C95D; box-shadow: 0 2px 12px 2px rgba(244, 201, 93, 0.6); animation-delay: 0.8s; }
+.fx-lights li:nth-child(3n) { background: #7FD8A6; box-shadow: 0 2px 12px 2px rgba(127, 216, 166, 0.55); animation-delay: 1.6s; }
+@keyframes fx-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Two hanging baubles on the right */
+.fx-ornament {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  background: rgba(255, 247, 236, 0.35);
+  pointer-events: none;
+  transform-origin: top center;
+  animation: fx-swing 4s ease-in-out infinite;
+}
+.fx-ornament::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 12%, transparent 13%), var(--c);
+  box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.25);
+}
+.fx-ornament-a { right: 18%; height: 34px; --c: #E9B949; }
+.fx-ornament-b { right: 8%; height: 58px; --c: #FF2E74; animation-delay: -1.5s; }
+@keyframes fx-swing {
+  0%, 100% { transform: rotate(5deg); }
+  50% { transform: rotate(-5deg); }
+}
+
+.fx-copy { position: relative; max-width: 600px; }
+.fx-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #F4C95D;
+  background: rgba(244, 201, 93, 0.12);
+  border: 1px solid rgba(244, 201, 93, 0.3);
+}
+.fx-banner h2 {
+  margin: 12px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #FFF7EC;
+}
+.fx-banner h2 span {
+  background: linear-gradient(90deg, #F4C95D, #FFB3CB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fx-banner p { margin: 0 0 18px; color: rgba(255, 247, 236, 0.82); font-size: 15px; line-height: 1.5; }
+.fx-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.fx-banner .btn-glass {
+  color: #FFF7EC;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.fx-banner .btn-glass:hover { background: rgba(255, 255, 255, 0.18); }
+.fx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fx-chips a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #FFF7EC;
+  background: rgba(18, 58, 44, 0.55);
+  border: 1px solid rgba(127, 216, 166, 0.35);
+}
+.fx-chips a:hover { border-color: #7FD8A6; }
+
+.fx-side { position: relative; text-align: center; }
+.fx-side > small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 247, 236, 0.7);
+}
+.fx-count { display: flex; gap: 8px; }
+.fx-count span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 10px 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.fx-count b { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.fx-count small { margin-top: 4px; font-size: 11px; color: rgba(255, 247, 236, 0.65); }
+.fx-hny { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; color: #F4C95D; }
+
+@media (max-width: 760px) {
+  .fx-banner-wrap { padding-top: 12px; }
+  .fx-banner { grid-template-columns: 1fr; gap: 18px; padding: 36px 18px 22px; border-radius: 20px; }
+  .fx-ornament-a { right: 14%; }
+  .fx-ornament-b { right: 5%; height: 46px; }
+  .fx-copy { padding-right: 52px; }
+  .fx-banner p { font-size: 14px; }
+  .fx-cta .btn { flex: 1 1 auto; }
+  .fx-side { text-align: left; }
+  .fx-count { justify-content: space-between; }
+  .fx-count span { flex: 1; min-width: 0; }
+  .fx-count b { font-size: 22px; }
+  .fx-lights li:nth-child(n + 11) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-snow { display: none; }
+  .fx-lights li, .fx-ornament { animation: none; }
+}
