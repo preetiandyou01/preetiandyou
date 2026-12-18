@@ -29,6 +29,11 @@ export async function connectArtist() {
   return post('connect', { token });
 }
 
+/** Approved artists for the public /artists page (no login needed). */
+export async function publicArtists() {
+  return (await post('public.artists')).artists || [];
+}
+
 export async function artistApi(action, body) {
   try {
     return await post(action, body);
