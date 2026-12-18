@@ -14,9 +14,9 @@ export { GLOW_BOX_HANDLE };
 
 const BOX_RANGES = [
   { slug: 'all', label: 'All boxes', test: () => true },
-  { slug: 'u200', label: 'Under ₹200', test: (p) => p < 200 },
-  { slug: '200-300', label: '₹200–300', test: (p) => p >= 200 && p < 300 },
-  { slug: 'o300', label: '₹300 & above', test: (p) => p >= 300 },
+  { slug: 'u400', label: 'Under ₹400', test: (p) => p < 400 },
+  { slug: '400-500', label: '₹400–499', test: (p) => p >= 400 && p < 500 },
+  { slug: 'o500', label: '₹500 & above', test: (p) => p >= 500 },
 ];
 const MAX_ITEMS = 12;
 const PAGE = 24;
@@ -272,7 +272,7 @@ export default function BuildHamper() {
 
       <section className="bh-section" aria-labelledby="bh-step1">
         <h2 id="bh-step1"><span className="bh-num">1</span> Choose your box</h2>
-        <p className="text-muted small">Pick a box in your budget. Glow boxes come with fairy lights, a theme sticker, a ribbon and a message card.</p>
+        <p className="text-muted small">Pick a box in your colour and budget. Every box is a rigid magnetic gift box with a satin bow. Photo and name boxes are personalised for you.</p>
         {loading && !boxes.length ? (
           <p className="text-muted">Loading boxes…</p>
         ) : !boxes.length ? (
