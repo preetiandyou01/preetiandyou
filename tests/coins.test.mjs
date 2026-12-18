@@ -78,8 +78,10 @@ function call(handler, path, action, body = {}, { cookie = '', headers = {} } = 
 
 test('admin uses coins on a WhatsApp order; the shopper sees their balance', async () => {
   resetTokenCache();
-  const mock = createMockShopify();
+  // Seed data sits before the coin program (13 Dec 2026); new orders are stamped 20 Dec.
+  // Both dates are fixed, so the test does not depend on today's date.
   const now = () => new Date('2026-12-20T10:00:00Z');
+  const mock = createMockShopify({ now: new Date('2026-12-08T10:00:00Z'), clock: now });
   const adminHandler = createAdminHandler({ env: ENV, fetchImpl: mock.fetch, now });
   const shopHandler = createArtistHandler({ env: ENV, fetchImpl: mock.fetch, now });
   const login = await call(adminHandler, '/api/admin', 'login', { email: ENV.ADMIN_EMAIL, password: ENV.ADMIN_PASSWORD }, { headers: { 'x-admin-request': '1' } });
