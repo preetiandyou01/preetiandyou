@@ -4,7 +4,10 @@
 
 const iso = (d) => new Date(d).toISOString();
 
-export function createMockShopify({ now = new Date() } = {}) {
+// now: the date the seed data is built around. clock: the time stamped on orders
+// created later through the API (defaults to now), so tests can seed data in the
+// past and still create orders at a fixed later time.
+export function createMockShopify({ now = new Date(), clock = () => now } = {}) {
   let seq = 1000;
   const gid = (type) => `gid://shopify/${type}/${(seq += 1)}`;
   const day = (offset) => iso(new Date(now.getTime() - offset * 86400_000));
@@ -356,7 +359,7 @@ export function createMockShopify({ now = new Date() } = {}) {
       }
       const shipping = (order.shippingLines || []).reduce((a, s) => a + Number(s.priceSet.shopMoney.amount), 0);
       const discount = Number(order.discountCode?.itemFixedDiscountCode?.amountSet?.shopMoney?.amount || 0);
-      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID', tags: order.tags, shipping, discount });
+      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID', tags: order.tags, shipping, discount, createdAt: iso(clock()) });
       created.note = order.note || null;
       return { orderCreate: ok({ order: created }) };
     },
