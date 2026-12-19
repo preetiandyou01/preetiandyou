@@ -5,6 +5,7 @@
 import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { JOINEE_KITS } from '../../src/data/joineeKits.js';
+import { createAccountStore, normalEmail } from './companyAccounts.js';
 
 export const ENQUIRY_TYPE = 'corporate_enquiry';
 export const LEAD_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
@@ -74,6 +75,7 @@ const parse = (node) => {
 
 export function createEnquiryStore({ env = process.env, fetchImpl = fetch, now = () => new Date() } = {}) {
   const gql = (query, variables) => adminGraphql(query, variables, { env, fetchImpl });
+  const accounts = createAccountStore({ env, fetchImpl, now });
   let ensured = false;
 
   async function ensureDefinition() {
@@ -134,13 +136,17 @@ export function createEnquiryStore({ env = process.env, fetchImpl = fetch, now =
   }
 
   /** Website: save the kits a company shortlisted on its dashboard. */
-  async function shortlist({ reference, token, kits } = {}) {
+  // A shortlist can come from the browser that sent the enquiry (token) or from the
+  // company's own login (same email as the enquiry).
+  async function shortlist({ reference, token, kits } = {}, account = null) {
     const id = `gid://shopify/Metaobject/${String(reference || '').replace(/\D/g, '')}`;
-    if (!/\d$/.test(id) || !safeEqual(token, enquiryToken(id, env))) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
+    const byToken = /\d$/.test(id) && safeEqual(token, enquiryToken(id, env));
+    if (!/\d$/.test(id) || (!byToken && !account)) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
     const chosen = [...new Set((Array.isArray(kits) ? kits : []).filter((k) => KIT_HANDLES.includes(k)))];
     const found = await gql(`query LeadObject($id: ID!) { metaobject(id: $id) { id handle updatedAt fields { key value } } }`, { id });
     if (!found.metaobject) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
     const current = parse(found.metaobject);
+    if (!byToken && normalEmail(current.email) !== account.email) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
     const data = Object.fromEntries(Object.entries(current).filter(([k]) => !['id', 'status', 'note', 'updatedAt'].includes(k)));
     data.kits = chosen;
     data.kitsAt = now().toISOString();
@@ -179,13 +185,28 @@ export function createEnquiryStore({ env = process.env, fetchImpl = fetch, now =
     return { deleted: id };
   }
 
+  /** Portal: the enquiries sent with this company's login email, without admin notes. */
+  async function forAccount(account) {
+    const mine = (await list()).filter((l) => normalEmail(l.email) === account.email);
+    return mine.map(({ note: _note, ...l }) => ({ ...l, reference: l.id.split("/").pop() }));
+  }
+
   return {
     create,
     shortlist,
+    forAccount,
+    accounts,
     async adminList() {
-      const leads = await list();
+      const [leads, logins] = await Promise.all([list(), accounts.list().catch(() => [])]);
+      const byEmail = new Map(logins.map((a) => [a.email, a]));
+      for (const l of leads) {
+        const a = byEmail.get(normalEmail(l.email));
+        l.login = a ? (a.disabled ? 'off' : 'on') : 'none';
+      }
       return { leads, newCount: leads.filter((l) => l.status === 'new').length };
     },
+    async adminLoginLink(body) { return accounts.adminResetLink(body); },
+    async adminLoginDisabled(body) { return accounts.adminSetDisabled(body); },
     async adminUpdate(body) { return { lead: await update(body) }; },
     async adminDelete(body) { return remove(body); },
   };

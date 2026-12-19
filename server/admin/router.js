@@ -52,6 +52,8 @@ const LEAD_ACTIONS = {
   'leads.list': 'adminList',
   'leads.update': 'adminUpdate',
   'leads.delete': 'adminDelete',
+  'leads.loginLink': 'adminLoginLink',
+  'leads.loginDisabled': 'adminLoginDisabled',
 };
 
 const MAX_BODY = 200_000;

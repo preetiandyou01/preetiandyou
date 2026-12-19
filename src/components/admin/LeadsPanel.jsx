@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Download, Mail, MessageCircle, Phone, RefreshCw, Trash2 } from 'lucide-react';
+import { Briefcase, Download, KeyRound, Mail, MessageCircle, Phone, RefreshCw, Trash2 } from 'lucide-react';
 import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, Notice, PanelHead } from './BizCommon';
 import { adminApi } from '../../lib/adminApi';
@@ -51,6 +51,28 @@ export default function LeadsPanel({ onCount }) {
     }
   };
 
+  // Company login (set by the company with its enquiry): reset link and on/off.
+  const loginLink = async (lead) => {
+    try {
+      const { url, days } = await adminApi('leads.loginLink', { email: lead.email, origin: window.location.origin });
+      const wa = `https://wa.me/${waNumber(lead.phone)}?text=${encodeURIComponent(`Hi ${lead.name}, here is the link to set a new password for your ${lead.company} account on Preeti & You (valid ${days} days): ${url}`)}`;
+      try { await navigator.clipboard.writeText(url); } catch { /* clipboard blocked */ }
+      setNotice({ type: 'success', text: `${lead.company}: reset link copied (valid ${days} days). Send it only to this company.`, link: wa });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    }
+  };
+
+  const setLogin = async (lead, disabled) => {
+    try {
+      await adminApi('leads.loginDisabled', { email: lead.email, disabled });
+      setData((d) => ({ ...d, leads: d.leads.map((l) => (l.email === lead.email ? { ...l, login: disabled ? 'off' : 'on' } : l)) }));
+      setNotice({ type: 'success', text: `${lead.company}: login turned ${disabled ? 'off' : 'on'}.` });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    }
+  };
+
   const remove = async (lead) => {
     if (!window.confirm(`Delete the enquiry from ${lead.company}? This cannot be undone.`)) return;
     try {
@@ -80,6 +102,7 @@ export default function LeadsPanel({ onCount }) {
         <button type="button" className="btn btn-outline" onClick={reload} disabled={loading}><RefreshCw size={15} /> Refresh</button>
       </PanelHead>
       <Notice notice={notice} onClose={() => setNotice(null)} />
+      {notice?.link && <p className="lead-kits"><a className="link" href={notice.link} target="_blank" rel="noreferrer">Send the reset link on WhatsApp</a></p>}
       <LoadError error={error} onRetry={reload} />
 
       <div className="biz-chips">
@@ -118,6 +141,7 @@ export default function LeadsPanel({ onCount }) {
                 <div><dt>Budget / kit</dt><dd>{BUDGET_LABEL[l.budget] || l.budget}</dd></div>
                 <div><dt>Needed by</dt><dd>{day(l.neededBy) || '—'}</dd></div>
                 <div><dt>Company logo</dt><dd>{l.branding ? 'Yes' : 'No'}</dd></div>
+                <div><dt>Company login</dt><dd>{l.login === 'on' ? 'Active' : l.login === 'off' ? 'Turned off' : 'None'}</dd></div>
               </dl>
               {kitNames(l.kits).length > 0 && (
                 <p className="lead-kits"><strong>Shortlisted:</strong> {kitNames(l.kits).join(', ')}</p>
@@ -127,6 +151,12 @@ export default function LeadsPanel({ onCount }) {
                 <a className="btn btn-primary btn-sm" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>
                 <a className="btn btn-outline btn-sm" href={`tel:${l.phone}`}><Phone size={14} /> {l.phone}</a>
                 <a className="btn btn-outline btn-sm" href={`mailto:${l.email}?subject=${encodeURIComponent(`Your gift kit enquiry – Preeti & You`)}`}><Mail size={14} /> {l.email}</a>
+                {l.login && l.login !== 'none' && (
+                  <>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => loginLink(l)}><KeyRound size={14} /> Password reset link</button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLogin(l, l.login === 'on')}>{l.login === 'on' ? 'Turn off login' : 'Turn on login'}</button>
+                  </>
+                )}
                 <button type="button" className="biz-icon-btn" onClick={() => remove(l)} aria-label={`Delete enquiry from ${l.company}`}><Trash2 size={15} /></button>
               </div>
               <div className="lead-note">

@@ -494,6 +494,17 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     LeadObjectCreate: handlers.MarketObjectCreate,
     LeadObjectUpdate: handlers.MarketObjectUpdate,
     LeadObjectDelete: handlers.MarketObjectDelete,
+    AccountDefinition: handlers.MarketDefinition,
+    AccountCreateDefinition: handlers.MarketCreateDefinition,
+    AccountByHandle: handlers.MarketConfig,
+    AccountList: handlers.MarketObjects,
+    AccountSave: handlers.MarketObjectUpdate,
+    AccountCreate: ({ metaobject }) => {
+      if (metaobjects.some((o) => o.type === metaobject.type && o.handle === metaobject.handle)) return { metaobjectCreate: ok({ userErrors: [{ message: 'Handle taken' }] }) };
+      const out = handlers.MarketObjectCreate({ metaobject });
+      if (out.metaobjectCreate.metaobject) out.metaobjectCreate.metaobject.handle = metaobject.handle;
+      return out;
+    },
   });
 
   async function mockFetch(url, init = {}) {

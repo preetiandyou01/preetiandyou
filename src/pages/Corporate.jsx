@@ -10,11 +10,12 @@ import { PAGE_BY_PATH, productsForLanding } from '../data/landingPages';
 import { KITS_PAGE, KIT_TYPE_OPTIONS, BUDGET_OPTIONS } from '../data/corporate';
 import { Faqs } from './GiftLanding';
 import KitDashboard from '../components/KitDashboard';
+import { ACCOUNT_PATH } from '../lib/companyApi';
 
 const WA_NUMBER = '917303757736';
 const today = () => new Date().toISOString().slice(0, 10);
 const SAVED_KEY = 'pay_kit_enquiry';
-const EMPTY = { company: '', name: '', email: '', phone: '', city: '', kitType: 'new-joinee', quantity: '', budget: '', neededBy: '', branding: true, message: '', website: '' };
+const EMPTY = { company: '', name: '', email: '', phone: '', city: '', kitType: 'new-joinee', quantity: '', budget: '', neededBy: '', branding: true, message: '', website: '', makeLogin: true, password: '' };
 
 function whatsappText(f) {
   const kit = KIT_TYPE_OPTIONS.find(([k]) => k === f.kitType)?.[1] || 'gift kits';
@@ -44,7 +45,7 @@ const loadSent = () => {
 function EnquiryForm() {
   const [sent] = useState(loadSent);
   const [form, setForm] = useState(sent?.form || EMPTY);
-  const [state, setState] = useState(sent ? { status: 'sent', error: '', reference: sent.reference, token: sent.token } : { status: 'idle', error: '', reference: '' });
+  const [state, setState] = useState(sent ? { status: 'sent', error: '', reference: sent.reference, token: sent.token, account: sent.account } : { status: 'idle', error: '', reference: '' });
   const started = useRef(0);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(whatsappText(form))}`;
@@ -56,12 +57,14 @@ function EnquiryForm() {
       const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, page: KITS_PAGE.path, elapsedMs: started.current ? Date.now() - started.current : 0 }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ ...form, password: form.makeLogin ? form.password : '', page: KITS_PAGE.path, elapsedMs: started.current ? Date.now() - started.current : 0 }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not send right now. Please message us on WhatsApp.');
-      const next = { status: 'sent', error: '', reference: data.reference || '', token: data.token || '' };
-      try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ form: { ...form, website: '' }, reference: next.reference, token: next.token })); } catch { /* private mode */ }
+      const next = { status: 'sent', error: '', reference: data.reference || '', token: data.token || '', account: data.account || null, loginError: data.loginError || '' };
+      // Never keep the password in the browser.
+      try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ form: { ...form, website: '', password: '' }, reference: next.reference, token: next.token, account: next.account })); } catch { /* private mode */ }
       setState(next);
     } catch (error) {
       setState({ status: 'error', error: error.message, reference: '' });
@@ -75,7 +78,7 @@ function EnquiryForm() {
       setForm(EMPTY);
       setState({ status: 'idle', error: '', reference: '' });
     };
-    return <KitDashboard enquiry={form} reference={state.reference} token={state.token} onReset={reset} />;
+    return <KitDashboard enquiry={form} reference={state.reference} token={state.token} account={state.account} loginError={state.loginError} onReset={reset} />;
   }
 
   return (
@@ -100,6 +103,13 @@ function EnquiryForm() {
         <label><span>Needed by</span><input className="input" type="date" min={today()} value={form.neededBy} onChange={(e) => set({ neededBy: e.target.value })} /></label>
         <label><span>City for delivery</span><input className="input" maxLength={60} value={form.city} onChange={(e) => set({ city: e.target.value })} placeholder="Gurugram, Noida, Delhi…" autoComplete="address-level2" /></label>
         <label className="corp-check"><input type="checkbox" checked={form.branding} onChange={(e) => set({ branding: e.target.checked })} /> <span>Add our company logo</span></label>
+        <div className="corp-wide corp-login">
+          <label className="corp-check"><input type="checkbox" checked={form.makeLogin} onChange={(e) => set({ makeLogin: e.target.checked })} /> <span>Create my company login to track enquiries, invoices and payments</span></label>
+          {form.makeLogin && (
+            <label><span>Choose a password * <small>(at least 8 characters)</small></span><input className="input" type="password" required minLength={8} maxLength={200} autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} /></label>
+          )}
+          <p className="corp-login-note">Already have a login? <Link className="link" to={ACCOUNT_PATH}>Log in to your company account</Link></p>
+        </div>
         <label className="corp-wide"><span>Anything else? (items you want, colours, joining dates)</span><textarea className="input" rows={3} maxLength={1500} value={form.message} onChange={(e) => set({ message: e.target.value })} /></label>
         {/* Hidden from people; bots fill it in. */}
         <label className="corp-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set({ website: e.target.value })} /></label>
