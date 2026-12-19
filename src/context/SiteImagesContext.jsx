@@ -1,10 +1,14 @@
-/* eslint-disable react/only-export-components -- useSiteImages/useSiteImage are the public hooks for this provider */
+/* eslint-disable react/only-export-components -- useSiteImages/useSiteImage/useSiteContent are the public hooks for this provider */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SITE_IMAGE_DEFAULTS } from '../lib/siteImages';
 import { read } from '../lib/storage';
+import { fetchSiteContent } from '../lib/contentApi';
 
 const SiteImagesContext = createContext(null);
 const STORAGE_KEY = 'preetiandyou.siteImages';
+// Last site content from the admin (announcement bar, hero text, images), so a repeat visit shows it at once.
+const CONTENT_KEY = 'preetiandyou.siteContent';
+const EMPTY_CONTENT = { announcements: [], hero: {}, images: {} };
 const FALLBACK_FAVICON = '/images/favicon.svg';
 
 function persist(overrides) {
@@ -18,8 +22,24 @@ function persist(overrides) {
 export function SiteImagesProvider({ children }) {
   const [overrides, setOverrides] = useState(() => read(STORAGE_KEY, {}));
   const [storageError, setStorageError] = useState('');
+  const [content, setContent] = useState(() => ({ ...EMPTY_CONTENT, ...read(CONTENT_KEY, {}) }));
 
-  const images = useMemo(() => ({ ...SITE_IMAGE_DEFAULTS, ...overrides }), [overrides]);
+  // Content published from the admin (saved in Shopify) is the same for every visitor.
+  useEffect(() => {
+    let alive = true;
+    fetchSiteContent()
+      .then((next) => {
+        if (!alive || !next) return;
+        const clean = { announcements: next.announcements || [], hero: next.hero || {}, images: next.images || {} };
+        setContent(clean);
+        try { localStorage.setItem(CONTENT_KEY, JSON.stringify(clean)); } catch { /* storage full: still shown this visit */ }
+      })
+      .catch(() => { /* keep the built-in content */ });
+    return () => { alive = false; };
+  }, []);
+
+  // Built-in defaults, then images published for everyone, then this browser's unpublished edits.
+  const images = useMemo(() => ({ ...SITE_IMAGE_DEFAULTS, ...content.images, ...overrides }), [content.images, overrides]);
 
   const commit = useCallback((next) => {
     try {
@@ -97,6 +117,9 @@ export function SiteImagesProvider({ children }) {
     () => ({
       images,
       overrides,
+      published: content.images,
+      content,
+      setPublishedContent: setContent,
       setImage,
       resetImage,
       resetAll,
@@ -104,7 +127,7 @@ export function SiteImagesProvider({ children }) {
       storageError,
       clearStorageError: () => setStorageError(''),
     }),
-    [images, overrides, setImage, resetImage, resetAll, importOverrides, storageError]
+    [images, overrides, content, setImage, resetImage, resetAll, importOverrides, storageError]
   );
 
   return <SiteImagesContext.Provider value={value}>{children}</SiteImagesContext.Provider>;
@@ -119,4 +142,9 @@ export function useSiteImages() {
 export function useSiteImage(key) {
   const { images } = useSiteImages();
   return (key && images[key]) || '';
+}
+
+/** Announcement bar and home hero text published from the admin (empty until loaded). */
+export function useSiteContent() {
+  return useSiteImages().content;
 }

@@ -202,3 +202,44 @@ export function localServiceSchema(page, place) {
     offers: { '@type': 'Offer', priceCurrency: 'INR', price: '0', description: 'Free delivery', url: absoluteUrl(page.path) },
   };
 }
+
+/* ------------------------------------------------------------------ blog */
+
+export const BLOG_DESCRIPTION = 'Gift ideas, how-to guides and stories from Preeti & You: personalised frames, polaroids, jewellery, crochet and hampers, with tips on choosing the right gift.';
+
+/** BlogPosting node for a post written in the admin. */
+export function blogPostingSchema(post) {
+  const url = absoluteUrl(`/blog/${post.handle}`);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: clipText(post.title, 110),
+    description: clipText(post.seoDescription || post.excerpt || '', 300),
+    url,
+    mainEntityOfPage: url,
+    ...(post.image?.url ? { image: [post.image.url] } : {}),
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
+    author: { '@type': 'Organization', name: post.author || SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absoluteUrl(SITE.logo) } },
+    isPartOf: { '@type': 'Blog', '@id': `${SITE.url}/blog#blog`, name: `${SITE.name} Blog` },
+    inLanguage: SITE.language,
+    ...(post.tags?.length ? { keywords: post.tags.join(', ') } : {}),
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.quick-answer'] },
+  };
+}
+
+/** ItemList of blog posts for /blog. */
+export const blogListSchema = (posts) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${SITE.name} Blog`,
+  numberOfItems: Math.min(posts.length, 30),
+  itemListElement: posts.slice(0, 30).map((post, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: absoluteUrl(`/blog/${post.handle}`),
+    name: post.title,
+  })),
+});

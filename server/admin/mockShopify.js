@@ -427,6 +427,67 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     },
   };
 
+  // ---- Blog and site content (content.js). Site content reuses the metaobject handlers.
+  const blogs = []; // { id, handle, title }
+  const articles = []; // Shopify-shaped article nodes
+  const articleMatches = (a, query = '') => query.split(/\s+/).filter(Boolean).every((part) => {
+    const [k, ...rest] = part.split(':');
+    const v = rest.join(':');
+    if (k === 'blog_id') return a.blogId.endsWith(`/${v}`);
+    if (k === 'handle') return a.handle === v;
+    if (k === 'published_status') return v === 'published' ? a.isPublished : v === 'unpublished' ? !a.isPublished : true;
+    return true;
+  });
+  const articleNode = (a) => ({
+    id: a.id, handle: a.handle, title: a.title, body: a.body, summary: a.summary, tags: a.tags, isPublished: a.isPublished,
+    publishedAt: a.publishedAt, createdAt: a.createdAt, updatedAt: a.updatedAt, author: a.author, image: a.image,
+    seoTitle: a.metafields.title_tag ? { value: a.metafields.title_tag } : null,
+    seoDescription: a.metafields.description_tag ? { value: a.metafields.description_tag } : null,
+  });
+  const applyArticle = (a, input) => {
+    for (const k of ['title', 'handle', 'body', 'summary', 'tags', 'author', 'image', 'isPublished']) if (input[k] !== undefined) a[k] = input[k];
+    if (input.isPublished) a.publishedAt = input.publishDate || a.publishedAt || iso(clock());
+    if (input.isPublished === false) a.publishedAt = null;
+    for (const m of input.metafields || []) a.metafields[m.key] = m.value;
+    a.updatedAt = iso(clock());
+  };
+  Object.assign(handlers, {
+    ContentBlogs: ({ query }) => ({ blogs: { nodes: blogs.filter((b) => `handle:${b.handle}` === query) } }),
+    ContentBlogCreate: ({ blog }) => {
+      const node = { id: gid('Blog'), handle: blog.handle, title: blog.title };
+      blogs.push(node);
+      return { blogCreate: ok({ blog: node }) };
+    },
+    ContentArticles: ({ query }) => ({ articles: page(articles.filter((a) => articleMatches(a, query)).map(articleNode)) }),
+    ContentArticleByHandle: ({ query }) => ({ articles: { nodes: articles.filter((a) => articleMatches(a, query)).slice(0, 1).map(articleNode) } }),
+    ContentArticle: ({ id }) => ({ article: articles.find((a) => a.id === id) ? articleNode(articles.find((a) => a.id === id)) : null }),
+    ContentArticleCreate: ({ article }) => {
+      if (articles.some((a) => a.handle === article.handle)) return { articleCreate: ok({ article: null, userErrors: [{ field: ['handle'], message: 'Handle has already been taken' }] }) };
+      const a = { id: gid('Article'), blogId: article.blogId, createdAt: iso(clock()), metafields: {}, tags: [], image: null, summary: '', publishedAt: null };
+      applyArticle(a, article);
+      articles.push(a);
+      return { articleCreate: ok({ article: articleNode(a) }) };
+    },
+    ContentArticleUpdate: ({ id, article }) => {
+      const a = articles.find((x) => x.id === id);
+      if (!a) return { articleUpdate: ok({ article: null, userErrors: [{ field: ['id'], message: 'Article does not exist' }] }) };
+      applyArticle(a, article);
+      return { articleUpdate: ok({ article: articleNode(a) }) };
+    },
+    ContentArticleDelete: ({ id }) => {
+      const i = articles.findIndex((a) => a.id === id);
+      if (i >= 0) articles.splice(i, 1);
+      return { articleDelete: ok({ deletedArticleId: id }) };
+    },
+    ContentSiteDefinition: handlers.MarketDefinition,
+    ContentSiteDefinitionCreate: handlers.MarketCreateDefinition,
+    ContentSite: handlers.MarketConfig,
+    ContentSiteSave: handlers.MarketConfigSave,
+    ContentStagedUpload: handlers.MarketStagedUpload,
+    ContentFileCreate: handlers.MarketFileCreate,
+    ContentFile: handlers.MarketFiles,
+  });
+
   async function mockFetch(url, init = {}) {
     const json = (status, body) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
     if (String(url).includes('/admin/oauth/access_token')) return json(200, { access_token: 'mock-token', expires_in: 86399 });
@@ -441,5 +502,5 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     return json(200, { data: handler(JSON.parse(JSON.stringify(variables || {}))) });
   }
 
-  return { fetch: mockFetch, calls, addOrder, state: { products, orders, customers, expenses, metaobjects, published } };
+  return { fetch: mockFetch, calls, addOrder, state: { products, orders, customers, expenses, metaobjects, published, blogs, articles } };
 }

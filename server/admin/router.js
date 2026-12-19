@@ -6,6 +6,7 @@ import {
 import { createActions } from './actions.js';
 import { createMarketplaceActions } from './marketplaceActions.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
+import { createContentStore } from './content.js';
 
 const ACTIONS = {
   dashboard: 'dashboard',
@@ -34,6 +35,20 @@ const MARKET_ACTIONS = {
   'market.payoutDelete': 'payoutDelete',
 };
 
+// Blog and site content (content.js)
+const CONTENT_ACTIONS = {
+  'content.posts': 'postsList',
+  'content.post': 'postGet',
+  'content.postSave': 'postSave',
+  'content.postDelete': 'postDelete',
+  'content.site': 'siteGet',
+  'content.siteSave': 'siteSave',
+  'content.upload': 'upload',
+};
+
+const MAX_BODY = 200_000;
+const MAX_UPLOAD_BODY = 4_200_000; // one photo per request (Vercel allows 4.5 MB)
+
 const failedLogins = new Map(); // ip -> { count, until }
 
 function send(res, status, body, headers = {}) {
@@ -44,14 +59,14 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-async function readBody(req) {
+async function readBody(req, limit = MAX_BODY) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') return req.body ? JSON.parse(req.body) : {};
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 200_000) throw new ShopifyError('Request too large.', { status: 413, code: 'too_large' });
+    if (size > limit) throw new ShopifyError('Request too large.', { status: 413, code: 'too_large' });
     chunks.push(chunk);
   }
   const text = Buffer.concat(chunks).toString('utf8');
@@ -69,6 +84,7 @@ function clientIp(req) {
 export function createAdminHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
   const actions = createActions({ env, fetchImpl, now });
   const market = createMarketplaceActions({ env, fetchImpl, now }).admin;
+  const content = createContentStore({ env, fetchImpl, ...(now ? { now } : {}) });
 
   return async function handler(req, res) {
     try {
@@ -78,7 +94,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
 
       const url = new URL(req.url, 'http://local');
       const action = url.searchParams.get('action') || '';
-      const body = await readBody(req);
+      const body = await readBody(req, action === 'content.upload' ? MAX_UPLOAD_BODY : MAX_BODY);
       const secret = sessionSecret(env);
       const secure = isSecure(req, env);
       const signedIn = verifySessionToken(readCookie(req.headers.cookie), secret);
@@ -117,6 +133,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
       if (!signedIn) return send(res, 401, { error: 'Please sign in again.', code: 'signed_out' });
 
       if (MARKET_ACTIONS[action]) return send(res, 200, await market[MARKET_ACTIONS[action]](body));
+      if (CONTENT_ACTIONS[action]) return send(res, 200, await content[CONTENT_ACTIONS[action]](body));
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });
       const result = await actions[method](body);

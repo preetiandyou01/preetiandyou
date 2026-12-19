@@ -144,3 +144,56 @@
   .lp-section { margin-top: 28px; }
   .lp-date { display: flex; }
 }
+
+/* ------------------------------------------------------------------ blog (/blog, /blog/<post>) */
+.blog-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin: 8px 0 28px; }
+.blog-card {
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: #fff; color: var(--ink); text-decoration: none; transition: border-color .2s, box-shadow .2s;
+}
+.blog-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+.blog-card img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: var(--primary-soft); }
+.blog-card > div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+.blog-card small { font-size: 12.5px; color: var(--muted-light); }
+.blog-card h2, .blog-card h3 { margin: 0; font-size: 18px; line-height: 1.35; }
+.blog-card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.blog-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--primary-dark); }
+@media (min-width: 900px) {
+  .blog-card-lead { grid-column: 1 / -1; flex-direction: row; }
+  .blog-card-lead img { width: 55%; aspect-ratio: 1200 / 630; }
+  .blog-card-lead > div { justify-content: center; padding: 24px 28px; }
+  .blog-card-lead h2 { font-size: 26px; }
+}
+.blog-card-skeleton, .blog-skeleton span { display: block; border-radius: var(--radius-lg); background: linear-gradient(90deg, #f6eef2, #fbf6f8, #f6eef2); background-size: 200% 100%; animation: blog-shimmer 1.2s linear infinite; }
+.blog-card-skeleton { height: 280px; }
+.blog-skeleton { display: grid; gap: 14px; max-width: 780px; padding: 24px 0; }
+.blog-skeleton span { height: 22px; }
+.blog-skeleton span:first-child { height: 44px; width: 80%; }
+@keyframes blog-shimmer { to { background-position: -200% 0; } }
+
+.blog-post-head .lp-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.blog-lede { font-size: 18px; line-height: 1.6; color: var(--muted); margin: 0 0 8px; }
+.blog-cover-img { width: 100%; max-width: 780px; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: var(--radius-lg); margin: 0 0 24px; }
+
+.blog-prose { font-size: 17px; line-height: 1.75; color: var(--ink); overflow-wrap: anywhere; }
+.blog-prose > :first-child { margin-top: 0; }
+.blog-prose h2 { font-size: 26px; line-height: 1.3; margin: 1.6em 0 .5em; }
+.blog-prose h3 { font-size: 21px; line-height: 1.35; margin: 1.4em 0 .4em; }
+.blog-prose h4 { font-size: 18px; margin: 1.2em 0 .3em; }
+.blog-prose p, .blog-prose ul, .blog-prose ol { margin: 0 0 1em; }
+.blog-prose ul, .blog-prose ol { padding-left: 1.4em; }
+.blog-prose li { margin: .3em 0; }
+.blog-prose a { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 2px; }
+.blog-prose blockquote { margin: 1.4em 0; padding: 12px 18px; border-left: 4px solid var(--primary); background: #fff6f9; border-radius: 0 12px 12px 0; font-style: italic; }
+.blog-prose img { display: block; max-width: 100%; height: auto; border-radius: 14px; }
+.blog-prose figure { margin: 1.6em 0; }
+.blog-prose figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted-light); text-align: center; }
+.blog-prose figcaption:empty { display: none; }
+.blog-prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.blog-prose table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 15px; }
+.blog-prose th, .blog-prose td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+.blog-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.blog-tag-row span { padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); font-size: 13px; color: var(--maroon); }
+.blog-cta { max-width: 780px; padding: 22px; border-radius: var(--radius-lg); background: #fff6f9; border: 1px solid var(--line); }
+.blog-cta h2 { margin-top: 0; }
+.blog-cta .btn { margin: 4px 8px 4px 0; }

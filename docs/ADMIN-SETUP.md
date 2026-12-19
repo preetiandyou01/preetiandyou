@@ -27,7 +27,8 @@ Iske liye neeche ke steps ek baar karne hain.
    read_products, write_products, read_inventory, write_inventory,
    read_locations, read_metaobject_definitions, write_metaobject_definitions,
    read_metaobjects, write_metaobjects,
-   read_publications, write_publications
+   read_publications, write_publications,
+   read_content, write_content
    ```
    `read_publications` / `write_publications` artist products ko approve karke Online Store + Headless par publish karne ke liye zaroori hain.
    Purane (60 din se pehle ke) orders bhi chahiye to `read_all_orders` bhi maango.
@@ -46,6 +47,7 @@ Vercel → project → **Settings → Environment Variables** mein ye add karo (
 | `ADMIN_EMAIL` | Admin login ka email |
 | `ADMIN_PASSWORD` | Ek strong naya password (kam se kam 12 characters) |
 | `ADMIN_SESSION_SECRET` | *(optional)* koi bhi lamba random text |
+| `VERCEL_DEPLOY_HOOK_URL` | *(optional)* Vercel Deploy Hook ka URL. Blog post publish/delete hone par site khud rebuild hoti hai (neeche **Blog** dekho) |
 
 Store domain pehle se `VITE_SHOPIFY_STORE_DOMAIN` se le liya jaata hai.
 
@@ -63,7 +65,18 @@ Phir **Deployments → latest → Redeploy** karo.
 - **Orders:** WhatsApp ka order “New order” se Shopify mein ban jaata hai (tag `whatsapp-order`) aur stock apne aap kam hota hai. Order ka status New → Packed → Shipped → Delivered order ke tags (`status:…`) mein save hota hai. Cancel karne par stock wapas aa jaata hai.
 - **Profit:** sales − product cost − kharcha. Product ka cost price **Products & Stock** mein bharo.
 - **Kharcha:** Shopify metaobject `business_expense` mein save hota hai. Ye pehli baar khud ban jaata hai.
-- **Marketing & Social** aur **Site images** browser mein hi chalte hain. Inke liye Shopify keys ki zaroorat nahi hai.
+- **Marketing & Social** browser mein hi chalta hai. Iske liye Shopify keys ki zaroorat nahi hai.
+- **Site images:** naya photo pehle sirf aapke browser mein dikhta hai. **Publish for all visitors** dabane par photo Shopify Files mein upload hota hai aur sabko dikhta hai.
+
+## Blog aur Site content
+
+- **Blog** tab: post likho (title, summary, content, cover photo, tags, SEO title/description). **Save draft** se post chhupi rehti hai; **Publish** se `/blog/<url>` par live hoti hai. Aage ki date daalo to post us din apne aap live hogi (Scheduled).
+- Posts Shopify ke blog **"Preeti & You Blog"** (handle `blog`) mein articles ke roop mein save hoti hain (Shopify admin → Online Store → Blog posts). Blog pehli post par khud ban jaata hai.
+- Content mein sirf safe formatting bachti hai (headings, bold, lists, links, photos, quotes). Script ya style apne aap hat jaate hain.
+- **Site content** tab: upar ki scrolling announcement bar ki lines aur home page heading ka text. Shopify metaobject `site_content` mein save hota hai; khaali chhodo to website ka purana text dikhta hai.
+- Badlav sab visitors ko **lagbhag 1 minute** mein dikhte hain.
+- **Google ke liye:** post turant website par dikhti hai. Google/AI ko ready HTML page aur sitemap entry agle deploy par milti hai. Ye publish par turant ho, iske liye Vercel → project → **Settings → Git → Deploy Hooks** mein ek hook banao (branch `main`) aur uska URL `VERCEL_DEPLOY_HOOK_URL` mein daalo. Build ke time bhi wahi Shopify keys (`SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`) chahiye, jo Vercel mein pehle se hain.
+- Iske liye Shopify app mein `read_content` aur `write_content` scopes chahiye (upar list mein hain). Purane setup mein ye add karke app ka naya version release karo.
 
 ## Artists (multivendor)
 

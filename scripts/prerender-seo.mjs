@@ -5,7 +5,7 @@
  *   dist/index.html                    the home page, with real content
  *   dist/app.html                      neutral shell for every other app route (vercel.json)
  *   dist/products/<handle>/index.html  title, meta, Product + FAQ schema, readable content
- *   dist/<page>/index.html             shop, gift pages, guides, info and policy pages
+ *   dist/<page>/index.html             shop, gift pages, guides, blog posts, info and policy pages
  *   dist/sitemap.xml                   every public URL
  *   dist/llms.txt, dist/llms-full.txt  plain-text store summary and full answers for AI assistants
  * Products come from the Shopify Storefront API; if it cannot be reached, the
@@ -23,7 +23,11 @@ import { placeSchema, localDeliveryLine } from '../src/data/localPages.js';
 import {
   SITE as STORE, STORE_ID, INDEX_ROBOTS, STORE_FAQS, absoluteUrl as abs, clipText as clip,
   breadcrumbSchema, faqSchema, itemListSchema, productSchema, productFaqs, webPageSchema, localServiceSchema,
+  blogPostingSchema, blogListSchema, BLOG_DESCRIPTION,
 } from '../src/lib/structuredData.js';
+import { createContentStore } from '../server/admin/content.js';
+import { isShopifyAdminConfigured } from '../server/admin/shopify.js';
+import { sanitizeHtml, htmlToText } from '../server/admin/sanitize.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -87,6 +91,15 @@ async function shopifyProducts() {
     sku: node.variants.edges[0]?.node.sku || node.handle,
     updatedAt: node.updatedAt,
   }));
+}
+
+/** Published blog posts from Shopify (written in Admin > Blog). Empty when the admin keys are not set. */
+async function blogPosts() {
+  if (!isShopifyAdminConfigured(process.env)) return { posts: [], note: 'admin keys not set' };
+  const store = createContentStore({ env: process.env });
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), 20_000));
+  const posts = await Promise.race([store.publicPosts(), timeout]);
+  return { posts, note: 'shopify' };
 }
 
 function localProducts() {
@@ -174,6 +187,15 @@ async function main() {
     console.warn(`prerender-seo: using local product data (${error.message})`);
     products = localProducts();
     source = 'local';
+  }
+
+  let posts = [];
+  try {
+    const result = await blogPosts();
+    posts = result.posts;
+    if (!posts.length) console.log(`prerender-seo: no blog posts (${result.note})`);
+  } catch (error) {
+    console.warn(`prerender-seo: blog posts skipped (${error.message})`);
   }
 
   const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
@@ -493,6 +515,43 @@ async function main() {
     }));
   }
 
+  /* ---- Blog (posts written in Admin > Blog, stored as Shopify articles) ---- */
+  const dateOf = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  write('/blog', page(template, {
+    url: '/blog',
+    title: 'Blog: Gift Ideas, Guides & Stories | Preeti & You',
+    description: BLOG_DESCRIPTION,
+    pageType: 'CollectionPage',
+    schema: [crumbs([['Home', '/'], ['Blog', '/blog']]), ...(posts.length ? [blogListSchema(posts)] : [])],
+    body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › Blog</nav>
+      <h1>The Preeti &amp; You blog</h1>
+      <p>Gift ideas, how-tos and stories behind our handmade and personalised gifts.</p>
+      ${posts.map((p) => `<article><h2><a href="/blog/${esc(p.handle)}">${esc(p.title)}</a></h2><p><time datetime="${esc(p.publishedAt)}">${dateOf(p.publishedAt)}</time> · ${p.readingMinutes} min read</p><p>${esc(p.excerpt)}</p></article>`).join('')}
+      <h2>Gift guides</h2>${linkList(GUIDES.map((g) => `/guides/${g.slug}`))}`,
+  }));
+  for (const post of posts) {
+    const url = `/blog/${post.handle}`;
+    const others = posts.filter((p) => p.handle !== post.handle).slice(0, 5);
+    write(url, page(template, {
+      url,
+      title: `${post.seoTitle || post.title} | Preeti & You`,
+      description: post.seoDescription || post.excerpt,
+      image: post.image?.url,
+      imageAlt: post.image?.alt,
+      type: 'article',
+      schema: [blogPostingSchema(post), crumbs([['Home', '/'], ['Blog', '/blog'], [post.title, url]])],
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog">Blog</a></nav>
+        <article><h1>${esc(post.title)}</h1>
+        <p>By ${esc(post.author)} · <time datetime="${esc(post.publishedAt)}">${dateOf(post.publishedAt)}</time> · ${post.readingMinutes} min read</p>
+        ${post.excerpt ? `<p class="quick-answer">${esc(post.excerpt)}</p>` : ''}
+        ${post.image ? `<img src="${esc(post.image.url)}" alt="${esc(post.image.alt || post.title)}" />` : ''}
+        ${sanitizeHtml(post.body)}
+        </article>
+        <p><a href="/shop">Shop personalised gifts</a></p>
+        ${others.length ? `<h2>More from the blog</h2><ul>${others.map((p) => `<li><a href="/blog/${esc(p.handle)}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}`,
+    }));
+  }
+
   /* ---- sitemap.xml ---- */
   const today = new Date().toISOString().slice(0, 10);
   // Category filters that now have their own landing page are listed by that page instead.
@@ -500,7 +559,8 @@ async function main() {
   const urls = [
     ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/artist', '0.4', today], ['/contact', '0.5', today],
     ['/dropshipping', '0.4', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
-    ['/gifts', '0.8', today], ['/guides', '0.7', today],
+    ['/gifts', '0.8', today], ['/guides', '0.7', today], ['/blog', '0.7', (posts[0]?.updatedAt || today).slice(0, 10)],
+    ...posts.map((p) => [`/blog/${p.handle}`, '0.7', (p.updatedAt || p.publishedAt || today).slice(0, 10)]),
     ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'area' ? '0.6' : lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
     ...GUIDES.map((g) => [`/guides/${g.slug}`, '0.7', g.updated]),
     ...categories.map((c) => [`/shop?category=${c}`, '0.5', today]),
@@ -546,8 +606,12 @@ ${PAGE_GROUPS.map((g) => `### ${g.label}\n${g.pages.map((p) => `- [${p.h1}](${ab
 ## Gift guides
 ${GUIDES.map((g) => `- [${g.title}](${abs(`/guides/${g.slug}`)}): ${g.answer}`).join('\n')}
 
-## Pages
+${posts.length ? `## Blog
+${posts.map((p) => `- [${p.title}](${abs(`/blog/${p.handle}`)}): ${clip(p.excerpt, 200)}`).join('\n')}
+
+` : ''}## Pages
 - [Shop all gifts](${abs('/shop')})
+- [Blog](${abs('/blog')})
 - [All gift ideas](${abs('/gifts')})
 - [Build your own hamper](${abs('/build-your-hamper')})
 - [FAQ](${abs('/faq')})
@@ -579,7 +643,13 @@ ${g.sections.map((s) => `#### ${s.h2}\n${[...(s.paras || []), ...(s.list || []).
 
 ${qa(g.faqs)}`).join('\n\n')}
 
-## Gift ideas
+${posts.length ? `## Blog posts
+${posts.map((p) => `### ${p.title}
+URL: ${abs(`/blog/${p.handle}`)} · Published ${(p.publishedAt || '').slice(0, 10)}
+
+${clip(htmlToText(p.body), 4000)}`).join('\n\n')}
+
+` : ''}## Gift ideas
 ${LANDING_PAGES.filter((lp) => lp.kind !== 'area').map((lp) => {
     const list = productsForLanding(products, lp).filter((p) => p.available !== false).slice(0, 8);
     return `### ${lp.h1}
@@ -603,7 +673,7 @@ ${productLines}
 `;
   fs.writeFileSync(path.join(dist, 'llms-full.txt'), llmsFull);
 
-  console.log(`prerender-seo: ${products.length} products from ${source}; wrote ${urls.length} sitemap URLs, page HTML, app.html, llms.txt and llms-full.txt`);
+  console.log(`prerender-seo: ${products.length} products from ${source}, ${posts.length} blog posts; wrote ${urls.length} sitemap URLs, page HTML, app.html, llms.txt and llms-full.txt`);
 }
 
 main().catch((error) => {

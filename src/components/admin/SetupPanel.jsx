@@ -2,7 +2,7 @@ import { CheckCircle2, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
 import useAdminQuery from './useAdminQuery';
 import { PanelHead } from './BizCommon';
 
-const SCOPES = 'read_orders, write_orders, read_customers, write_customers, read_products, write_products, read_inventory, write_inventory, read_locations, read_metaobject_definitions, write_metaobject_definitions, read_metaobjects, write_metaobjects';
+const SCOPES = 'read_orders, write_orders, read_customers, write_customers, read_products, write_products, read_inventory, write_inventory, read_locations, read_metaobject_definitions, write_metaobject_definitions, read_metaobjects, write_metaobjects, read_publications, write_publications, read_content, write_content';
 
 function SetupStatus() {
   const { data, error, loading, reload } = useAdminQuery('setup');

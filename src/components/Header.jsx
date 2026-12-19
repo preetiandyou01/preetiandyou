@@ -4,10 +4,11 @@ import {
   Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, Tag, Sparkles, LogOut, Package, LogIn, Gift, Home as HomeIcon,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { useSiteImages } from '../context/SiteImagesContext';
+import { useSiteContent, useSiteImages } from '../context/SiteImagesContext';
 import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
 
-const announcements = [
+// Shown until the owner sets their own in Admin > Site content.
+const DEFAULT_ANNOUNCEMENTS = [
   '🚚 Free Delivery on Every Order',
   '🎁 Pocket-friendly Gifts, Big Feels',
   '📸 Personalise with Your Photos — DM ‘GIFT’ on WhatsApp',
@@ -111,6 +112,8 @@ export default function Header() {
   };
 
   const cartCount = cart.totalQuantity || 0;
+  const published = useSiteContent().announcements;
+  const announcements = published?.length ? published : DEFAULT_ANNOUNCEMENTS;
 
   return (
     <>
