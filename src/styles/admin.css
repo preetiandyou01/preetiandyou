@@ -2632,3 +2632,22 @@ button.dash-kpi:focus-visible { outline: 2px solid var(--primary); outline-offse
 .site-hero-preview span { color: var(--primary); }
 .site-save { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .site-save small { color: var(--muted-light); }
+
+/* ------------------------------------------------------------------ Leads */
+.lead-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .lead-list { grid-template-columns: 1fr; } }
+.lead-card { border-left: 4px solid var(--line); }
+.lead-card.s-new { border-left-color: var(--primary); }
+.lead-card.s-contacted, .lead-card.s-quoted { border-left-color: #e0a100; }
+.lead-card.s-won { border-left-color: var(--success); }
+.lead-card.s-lost { opacity: .7; }
+.lead-meta { color: var(--muted-light); font-size: 12.5px; }
+.lead-status { width: auto; min-width: 130px; }
+.lead-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px 12px; margin: 0; }
+.lead-facts dt { font-size: 11.5px; color: var(--muted-light); text-transform: uppercase; letter-spacing: .03em; }
+.lead-facts dd { margin: 2px 0 0; font-weight: 700; font-size: 14px; }
+.lead-message { margin: 0; padding: 10px 12px; background: #fff6f9; border-radius: 10px; font-size: 14px; white-space: pre-wrap; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lead-actions .biz-icon-btn { margin-left: auto; }
+.lead-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lead-note .input { width: 100%; }

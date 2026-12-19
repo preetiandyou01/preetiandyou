@@ -486,6 +486,13 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     ContentStagedUpload: handlers.MarketStagedUpload,
     ContentFileCreate: handlers.MarketFileCreate,
     ContentFile: handlers.MarketFiles,
+    // corporate enquiries (enquiries.js) use the same metaobject shapes
+    LeadDefinition: handlers.MarketDefinition,
+    LeadCreateDefinition: handlers.MarketCreateDefinition,
+    LeadObjects: handlers.MarketObjects,
+    LeadObjectCreate: handlers.MarketObjectCreate,
+    LeadObjectUpdate: handlers.MarketObjectUpdate,
+    LeadObjectDelete: handlers.MarketObjectDelete,
   });
 
   async function mockFetch(url, init = {}) {

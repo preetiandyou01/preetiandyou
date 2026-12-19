@@ -9,6 +9,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import { GiftLandingPage, GiftsHub, GuidesIndex, GuidePage } from './pages/GiftLanding';
 import { BlogIndex, BlogPost } from './pages/Blog';
+import CorporateKits from './pages/Corporate';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
@@ -71,6 +72,8 @@ const router = createBrowserRouter([
       { path: '/privacy', element: <Privacy /> },
       { path: '/hiring', element: <Hiring /> },
       { path: '/dropshipping', element: <Dropshipping /> },
+      { path: '/corporate/new-joinee-kits', element: <CorporateKits /> },
+      { path: '/corporate', element: <Navigate to="/corporate/new-joinee-kits" replace /> },
       { path: '/gifts', element: <GiftsHub /> },
       { path: '/gifts/:slug', element: <GiftLandingPage /> },
       { path: '/gifts/:slug/:area', element: <GiftLandingPage /> },

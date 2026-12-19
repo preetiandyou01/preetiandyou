@@ -15,7 +15,7 @@ import { NotFound } from './Info';
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const labelFor = (path) => PAGE_BY_PATH[path]?.name || GUIDE_BY_SLUG[path.replace('/guides/', '')]?.title || (path === '/build-your-hamper' ? 'Build your own hamper' : path);
 
-function Faqs({ faqs }) {
+export function Faqs({ faqs }) {
   const [open, setOpen] = useState(0);
   return (
     <section className="lp-section" aria-labelledby="lp-faq">

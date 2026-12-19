@@ -23,8 +23,9 @@ import { placeSchema, localDeliveryLine } from '../src/data/localPages.js';
 import {
   SITE as STORE, STORE_ID, INDEX_ROBOTS, STORE_FAQS, absoluteUrl as abs, clipText as clip,
   breadcrumbSchema, faqSchema, itemListSchema, productSchema, productFaqs, webPageSchema, localServiceSchema,
-  blogPostingSchema, blogListSchema, BLOG_DESCRIPTION,
+  blogPostingSchema, blogListSchema, BLOG_DESCRIPTION, corporateServiceSchema,
 } from '../src/lib/structuredData.js';
+import { KITS_PAGE } from '../src/data/corporate.js';
 import { createContentStore } from '../server/admin/content.js';
 import { isShopifyAdminConfigured } from '../server/admin/shopify.js';
 import { sanitizeHtml, htmlToText } from '../server/admin/sanitize.js';
@@ -388,8 +389,36 @@ async function main() {
     body: `<h1>Corporate &amp; Bulk Gifting</h1>
       <p>Festive hampers, return favours and personalised gifts in bulk for offices, events, weddings and festivals, delivered across India.</p>
       <ul><li>Curated, personalised gifts with 2 design options.</li><li>Premium gift packaging for events and festivals.</li><li>Flexible bulk and custom pricing.</li></ul>
+      <p>Hiring? See our <a href="${KITS_PAGE.path}">new joinee kits and employee welcome hampers</a>.</p>
       <p>Enquire on WhatsApp ${PHONE} (DM “GIFT”) or email ${esc(STORE.email)} with the subject “Bulk Gifting Enquiry”.</p>`,
   });
+
+  /* ---- Corporate new joinee kits (src/data/corporate.js) ---- */
+  {
+    const k = KITS_PAGE;
+    const kitHampers = PAGE_BY_PATH['/collections/gift-hampers'];
+    const kitPicks = kitHampers ? productsForLanding(products, kitHampers).filter((p) => p.available !== false).slice(0, 6) : [];
+    write(k.path, page(template, {
+      url: k.path,
+      title: `${k.title} | Preeti & You`,
+      description: k.description,
+      schema: [
+        corporateServiceSchema(k),
+        crumbs([['Home', '/'], ['Corporate gifting', '/dropshipping'], ['New joinee kits', k.path]]),
+        faqSchema(k.faqs),
+      ],
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/dropshipping">Corporate gifting</a> › New joinee kits</nav>
+        <h1>${esc(k.h1)}</h1>
+        <p class="quick-answer">${esc(k.answer)}</p>
+        <h2>Why companies choose Preeti &amp; You</h2><ul>${k.reasons.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join('')}</ul>
+        <h2>What can go in a new joinee kit</h2><dl>${k.items.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+        <h2>How it works</h2><ol>${k.steps.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join('')}</ol>
+        <h2 id="quote">Get a quote</h2><p>Fill in the form on this page, message WhatsApp ${PHONE} or email ${esc(STORE.email)} with the number of kits, budget per kit and date.</p>
+        ${kitPicks.length ? `<h2>Hampers teams love</h2><ul>${kitPicks.map(card).join('')}</ul>` : ''}
+        <h2>We also make</h2><ul>${k.alsoFor.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        ${faqHtml(k.faqs)}`,
+    }));
+  }
 
   info('/hiring', 'Careers', {
     title: 'Careers at Preeti & You',
@@ -558,7 +587,7 @@ async function main() {
   const categories = ['gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts'];
   const urls = [
     ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/artist', '0.4', today], ['/contact', '0.5', today],
-    ['/dropshipping', '0.4', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
+    ['/dropshipping', '0.5', today], [KITS_PAGE.path, '0.8', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ['/gifts', '0.8', today], ['/guides', '0.7', today], ['/blog', '0.7', (posts[0]?.updatedAt || today).slice(0, 10)],
     ...posts.map((p) => [`/blog/${p.handle}`, '0.7', (p.updatedAt || p.publishedAt || today).slice(0, 10)]),
     ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'area' ? '0.6' : lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
@@ -617,6 +646,7 @@ ${posts.map((p) => `- [${p.title}](${abs(`/blog/${p.handle}`)}): ${clip(p.excerp
 - [FAQ](${abs('/faq')})
 - [Returns & refunds](${abs('/returns')})
 - [Corporate & bulk gifting](${abs('/dropshipping')})
+- [New joinee kits for companies](${abs(KITS_PAGE.path)}): ${KITS_PAGE.answer}
 - [About](${abs('/about')})
 - [Contact](${abs('/contact')})
 
@@ -665,6 +695,19 @@ ${LANDING_PAGES.filter((lp) => lp.kind === 'area').map((lp) => `- [${lp.place.na
 
 ## All products
 ${productLines}
+
+## Corporate: new joinee kits
+URL: ${abs(KITS_PAGE.path)}
+
+${KITS_PAGE.answer}
+
+What a kit can include:
+${KITS_PAGE.items.map(([t, d]) => `- ${t}: ${d}`).join('\n')}
+
+How it works:
+${KITS_PAGE.steps.map(([t, d], i) => `${i + 1}. ${t}: ${d}`).join('\n')}
+
+${qa(KITS_PAGE.faqs)}
 
 ## Policies
 - Returns: unused items that are not personalised can be returned or exchanged within 14 days of delivery in original packaging. Personalised gifts are replaced if they arrive damaged (unboxing video within 48 hours). Refunds reach the original payment method in 5–7 business days. ${abs('/returns')}

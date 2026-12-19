@@ -89,7 +89,34 @@ function contentApiDev() {
   }
 }
 
+// And the public corporate enquiry form (/api/enquiry).
+function enquiryApiDev() {
+  let handler = null
+  return {
+    name: 'enquiry-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/enquiry', async (req, res) => {
+        if (!handler) {
+          const { createEnquiryHandler } = await server.ssrLoadModule('/server/admin/enquiryRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createEnquiryHandler({ env, fetchImpl })
+        }
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev()],
 })

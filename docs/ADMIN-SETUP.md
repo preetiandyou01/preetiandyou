@@ -65,6 +65,7 @@ Phir **Deployments → latest → Redeploy** karo.
 - **Orders:** WhatsApp ka order “New order” se Shopify mein ban jaata hai (tag `whatsapp-order`) aur stock apne aap kam hota hai. Order ka status New → Packed → Shipped → Delivered order ke tags (`status:…`) mein save hota hai. Cancel karne par stock wapas aa jaata hai.
 - **Profit:** sales − product cost − kharcha. Product ka cost price **Products & Stock** mein bharo.
 - **Kharcha:** Shopify metaobject `business_expense` mein save hota hai. Ye pehli baar khud ban jaata hai.
+- **Leads:** website ke page **/corporate/new-joinee-kits** par companies new joinee kits / bulk gifts ka form bharti hain. Har enquiry Shopify metaobject `corporate_enquiry` mein save hoti hai aur Admin → **Leads** mein dikhti hai (naye leads ka badge). Wahan se WhatsApp/call/email karo, status (New → Contacted → Quote sent → Won/Lost) aur private note rakho, ya Excel (CSV) nikaalo.
 - **Marketing & Social** browser mein hi chalta hai. Iske liye Shopify keys ki zaroorat nahi hai.
 - **Site images:** naya photo pehle sirf aapke browser mein dikhta hai. **Publish for all visitors** dabane par photo Shopify Files mein upload hota hai aur sabko dikhta hai.
 
