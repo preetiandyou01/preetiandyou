@@ -28,9 +28,11 @@ Iske liye neeche ke steps ek baar karne hain.
    read_locations, read_metaobject_definitions, write_metaobject_definitions,
    read_metaobjects, write_metaobjects,
    read_publications, write_publications,
-   read_content, write_content
+   read_content, write_content,
+   read_files, write_files
    ```
    `read_publications` / `write_publications` artist products ko approve karke Online Store + Headless par publish karne ke liye zaroori hain.
+   `read_files` / `write_files` photos upload karne ke liye zaroori hain: blog cover photo, Site images, aur artist/vendor product photos.
    Purane (60 din se pehle ke) orders bhi chahiye to `read_all_orders` bhi maango.
 4. **Protected customer data** mein ye allow karo: name, email, phone, address. Iske bina customers ke naam aur phone nahi dikhenge.
 5. Version **Release** karo, phir app ko apne store (y3pxqz-xs) par **Install** karo.
@@ -77,7 +79,7 @@ Phir **Deployments → latest → Redeploy** karo.
 - **Site content** tab: upar ki scrolling announcement bar ki lines aur home page heading ka text. Shopify metaobject `site_content` mein save hota hai; khaali chhodo to website ka purana text dikhta hai.
 - Badlav sab visitors ko **lagbhag 1 minute** mein dikhte hain.
 - **Google ke liye:** post turant website par dikhti hai. Google/AI ko ready HTML page aur sitemap entry agle deploy par milti hai. Ye publish par turant ho, iske liye Vercel → project → **Settings → Git → Deploy Hooks** mein ek hook banao (branch `main`) aur uska URL `VERCEL_DEPLOY_HOOK_URL` mein daalo. Build ke time bhi wahi Shopify keys (`SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`) chahiye, jo Vercel mein pehle se hain.
-- Iske liye Shopify app mein `read_content` aur `write_content` scopes chahiye (upar list mein hain). Purane setup mein ye add karke app ka naya version release karo.
+- Iske liye Shopify app mein `read_content` aur `write_content` scopes chahiye, aur cover photo ke liye `read_files` aur `write_files` (sab upar list mein hain). Purane setup mein ye add karke app ka naya version release karo, phir Shopify admin → Settings → Apps → Store admin → **Open app** se naya access **Update** karo.
 
 ## Artists (multivendor)
 
