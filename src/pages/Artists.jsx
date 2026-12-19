@@ -139,7 +139,7 @@ export default function Artists() {
   return (
     <div className="ar-page">
       <Seo
-        title="Our Artists · Become an Artist"
+        title="Our Artists · Become a Vendor"
         description="Meet the artists behind Preeti & You and join our artist family. Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts across India."
         path="/artists"
         schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Our Artists', path: '/artists' }])}
@@ -155,7 +155,7 @@ export default function Artists() {
             jewellery designers and painters from across India create with us, and we are always looking for new talent.
           </p>
           <div className="ar-actions">
-            <Link className="btn btn-primary btn-lg" to="/artist">Become an Artist <ArrowRight size={16} /></Link>
+            <Link className="btn btn-primary btn-lg" to="/artist">Become a Vendor <ArrowRight size={16} /></Link>
             <a className="btn ar-btn-ghost btn-lg" href="#ar-artists">Meet the artists</a>
           </div>
           <ul className="ar-ticks">
@@ -185,7 +185,7 @@ export default function Artists() {
             <span className="ar-artist-pics"><img src={ARTIST_PHOTOS.studio} alt="" loading="lazy" /></span>
             <b>{artists.length ? 'Your name here' : 'Be our first featured artist'}</b>
             <p className="ar-artist-bio">Sketches, crochet, jewellery, paintings and more</p>
-            <span className="ar-artist-link">Become an Artist <ArrowRight size={14} /></span>
+            <span className="ar-artist-link">Become a Vendor <ArrowRight size={14} /></span>
           </Link>
         </ArtistSlider>
       </section>

@@ -28,16 +28,17 @@ const NEED = ['Your name and a store or brand name', 'Mobile number and city', '
 function Join({ user, notice, setNotice, onApplied }) {
   return (
     <div className="ar-page">
-      <Seo title="Become an Artist · Sell with Preeti & You" description="Handmade artists: sell your sketches, crochet, jewellery, paintings and personalised gifts on Preeti & You. Free to join, payouts on UPI." path="/artist" />
-      <div className="container"><Breadcrumbs items={[{ label: 'Our Artists', to: '/artists' }, { label: 'Become an Artist' }]} /></div>
+      <Seo title="Become a Vendor · Sell with Preeti & You" description="Artists and vendors: sell your handmade art, gifts, hampers and products on Preeti & You. Free to join, payouts on UPI." path="/artist" />
+      <div className="container"><Breadcrumbs items={[{ label: 'Our Artists', to: '/artists' }, { label: 'Become a Vendor' }]} /></div>
 
       <header className="container ar-hero">
         <div className="ar-hero-copy">
-          <span className="ar-kicker"><Palette size={14} /> Become an Artist</span>
-          <h1>Sell your <em>handmade</em> art with us</h1>
+          <span className="ar-kicker"><Palette size={14} /> Become a Vendor</span>
+          <h1>Sell your <em>art or products</em> with us</h1>
           <p>
-            Make sketches, crochet, jewellery, paintings, cards or personalised gifts? Join the Preeti &amp; You artist family.
-            Send a short form, and once our team approves you, upload your products and start selling across India.
+            Join as an <b>artist</b> if you make sketches, crochet, jewellery, paintings or personalised gifts by hand, or as a{' '}
+            <b>vendor</b> if you sell gift items, hampers or products. Send a short form, and once our team approves you,
+            upload your products and start selling across India.
           </p>
           <div className="ar-actions">
             {user ? (
@@ -89,7 +90,7 @@ function Join({ user, notice, setNotice, onApplied }) {
               <div className="biz-card ar-apply-login">
                 <span className="ar-apply-icon"><UserPlus size={24} /></span>
                 <h3>Log in to apply</h3>
-                <p>The artist form uses your Preeti &amp; You account, so you can track your approval, products and earnings in one place.</p>
+                <p>The vendor form uses your Preeti &amp; You account, so you can track your approval, products and earnings in one place.</p>
                 <div className="ar-actions ar-actions-center">
                   <Link className="btn btn-primary" to="/register?redirect=%2Fartist">Create account</Link>
                   <Link className="btn ar-btn-ghost" to="/login?redirect=%2Fartist">Log in</Link>
@@ -109,7 +110,7 @@ function Join({ user, notice, setNotice, onApplied }) {
 function ApplyForm({ artist, onDone, setNotice }) {
   const [form, setForm] = useState({
     name: artist?.name || '', storeName: artist?.storeName || '', phone: artist?.phone || '', city: artist?.city || '',
-    instagram: artist?.instagram || '', bio: artist?.bio || '', upiId: artist?.upiId || '',
+    instagram: artist?.instagram || '', bio: artist?.bio || '', upiId: artist?.upiId || '', sellerType: artist?.sellerType || 'artist',
   });
   const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -128,8 +129,20 @@ function ApplyForm({ artist, onDone, setNotice }) {
   };
   return (
     <form className="biz-card biz-form" onSubmit={submit}>
-      <h2>{artist ? 'Form dobara bhejo' : 'Artist banne ka form'}</h2>
+      <h2>{artist ? 'Form dobara bhejo' : 'Vendor banne ka form'}</h2>
       <p className="biz-muted">2 minute ka form. Approval ke baad aap apne products khud upload kar paoge.</p>
+      <fieldset className="mk-seller-type">
+        <legend>Aap kaun ho? *</legend>
+        {[
+          ['artist', 'Artist', 'Haath se banata/banati hoon: sketch, crochet, jewellery, painting, personalised gifts'],
+          ['vendor', 'Vendor', 'Products bechta/bechti hoon: gift items, hampers, decor, accessories'],
+        ].map(([value, label, hint]) => (
+          <label key={value} className={`mk-seller-opt${form.sellerType === value ? ' is-on' : ''}`}>
+            <input type="radio" name="sellerType" value={value} checked={form.sellerType === value} onChange={set('sellerType')} />
+            <span><b>{label}</b><small>{hint}</small></span>
+          </label>
+        ))}
+      </fieldset>
       <div className="biz-fields">
         <label className="admin-field"><span>Aapka naam *</span><input className="input" required value={form.name} onChange={set('name')} /></label>
         <label className="admin-field"><span>Store / brand naam * (product par dikhega)</span><input className="input" required maxLength={60} value={form.storeName} onChange={set('storeName')} /></label>

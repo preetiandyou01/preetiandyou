@@ -275,3 +275,28 @@ test('pure helpers: rates by time, validation, safe HTML', () => {
   assert.equal(e.artists.x.pending, 460, 'shipped (not delivered) earnings are pending');
   assert.equal(e.artists.x.payable, 0);
 });
+
+test('sellers choose artist or vendor; an older store gets the new field added', async () => {
+  const { mock, admin, artistLogin } = await setup();
+  // A store set up before seller_type existed.
+  await mock.fetch('https://mock.myshopify.com/admin/api/graphql.json', {
+    method: 'POST',
+    body: JSON.stringify({
+      query: 'mutation MarketCreateDefinition($definition: MetaobjectDefinitionCreateInput!) { x }',
+      variables: { definition: { type: 'artist_profile', fieldDefinitions: [{ key: 'name' }, { key: 'store_name' }, { key: 'status' }] } },
+    }),
+  });
+  const asha = await artistLogin('token-artist-a');
+  const bina = await artistLogin('token-artist-b');
+  assert.equal((await asha('apply', APPLY)).status, 200);
+  assert.equal((await bina('apply', { ...APPLY, name: 'Bina', storeName: 'Bina Gifts', sellerType: 'vendor' })).status, 200);
+  assert.equal((await asha('me')).body.artist.sellerType, 'artist');
+  assert.equal((await bina('me')).body.artist.sellerType, 'vendor');
+  const types = Object.fromEntries((await admin('market.overview')).body.artists.map((a) => [a.storeName, a.sellerType]));
+  assert.deepEqual(types, { 'Asha Crafts': 'artist', 'Bina Gifts': 'vendor' });
+  const def = await mock.fetch('https://mock.myshopify.com/admin/api/graphql.json', {
+    method: 'POST',
+    body: JSON.stringify({ query: 'query MarketDefinition($type: String!) { x }', variables: { type: 'artist_profile' } }),
+  }).then((r) => r.json());
+  assert.ok(def.data.metaobjectDefinitionByType.fieldDefinitions.some((f) => f.key === 'seller_type'));
+});

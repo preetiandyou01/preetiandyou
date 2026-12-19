@@ -112,7 +112,7 @@ export function AccountLayout() {
           })}
           <Link className="account-link" to="/artist">
             <Palette size={15} />
-            {artist ? <>My Artist Account <span className="small text-muted">· {ARTIST_STATUS[artist.status] || artist.status}</span></> : 'Become an Artist'}
+            {artist ? <>{artist.sellerType === 'vendor' ? 'My Vendor Account' : 'My Artist Account'} <span className="small text-muted">· {ARTIST_STATUS[artist.status] || artist.status}</span></> : 'Become a Vendor'}
           </Link>
           <button className="account-link" style={{ width: '100%', border: 0, background: 'transparent' }} onClick={logout}><LogOut size={15} /> Sign Out</button>
         </aside>
@@ -151,7 +151,7 @@ export function Dashboard() {
                 <b>🎨 Handmade gifts banate ho?</b>
                 <div className="small text-muted">Artist bano aur apne products Preeti &amp; You par becho.</div>
               </span>
-              <Link className="btn btn-outline btn-sm" to="/artist">Become an Artist</Link>
+              <Link className="btn btn-outline btn-sm" to="/artist">Become a Vendor</Link>
             </>
           )}
         </div>

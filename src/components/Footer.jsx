@@ -64,7 +64,7 @@ const quickLinks = [
   ['FAQ', '/faq'],
   ['Contact Us', '/contact'],
   ['Our Artists', '/artists'],
-  ['Become an Artist', '/artist'],
+  ['Become a Vendor', '/artist'],
 ];
 
 const trustBadges = [
