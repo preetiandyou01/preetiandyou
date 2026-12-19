@@ -1,0 +1,146 @@
+/* Gift landing pages, gift hub and guides (pages/GiftLanding.jsx). */
+
+.lp-page { padding-bottom: 56px; }
+.lp-hero { max-width: 820px; padding: 8px 0 8px; }
+.lp-hero h1 {
+  margin: 10px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.lp-answer { margin: 0 0 12px; font-size: 16.5px; line-height: 1.6; color: var(--ink-soft); }
+.lp-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+}
+.lp-meta { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.lp-meta b { color: var(--primary); }
+.lp-promise { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-soft); }
+.lp-promise li { display: inline-flex; align-items: center; gap: 6px; }
+.lp-promise svg { color: var(--primary); }
+
+.lp-section { margin-top: 36px; }
+.lp-section > h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.lp-section > p { max-width: 760px; line-height: 1.7; color: var(--ink-soft); }
+
+.lp-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pick;
+}
+.lp-picks li {
+  position: relative;
+  padding: 14px 16px 14px 48px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  counter-increment: pick;
+}
+.lp-picks li::before {
+  content: counter(pick);
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+}
+.lp-picks b { display: block; color: var(--ink); font-size: 15px; }
+
+.lp-faqs { display: grid; gap: 10px; max-width: 820px; }
+.lp-faq { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.lp-faq h3 { margin: 0; font-size: 15.5px; font-weight: 600; }
+.lp-faq button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lp-faq button svg { flex: none; transition: transform 0.2s; }
+.lp-faq.open button svg { transform: rotate(180deg); }
+.lp-faq p { margin: 0; padding: 0 16px 16px; line-height: 1.6; color: var(--ink-soft); }
+
+.lp-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.lp-chips a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+}
+.lp-chips a:hover { border-color: var(--primary); color: var(--primary); }
+
+.lp-guide-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.lp-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+}
+.lp-guide-card svg { color: var(--primary); }
+.lp-guide-card b { font-size: 16px; line-height: 1.35; }
+.lp-guide-card span { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.lp-guide-card:hover { border-color: var(--primary); }
+
+/* Guides */
+.lp-article article { max-width: 780px; }
+.lp-byline { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+.lp-answer-box { padding: 18px 20px; border-left: 4px solid var(--primary); border-radius: 12px; background: var(--blush); }
+.lp-answer-box b { display: block; margin-bottom: 6px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-dark); }
+.lp-answer-box p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink); }
+.lp-list { display: grid; gap: 12px; margin: 0; }
+.lp-list > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.lp-list dt { font-weight: 600; color: var(--ink); }
+.lp-list dd { margin: 4px 0 0; line-height: 1.6; color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .lp-answer { font-size: 15.5px; }
+  .lp-section { margin-top: 28px; }
+  .lp-date { display: flex; }
+}

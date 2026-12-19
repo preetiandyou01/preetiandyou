@@ -228,25 +228,6 @@ export function Dropshipping() {
   );
 }
 
-export function Blog() {
-  const posts = [
-    ['5 ways to make a personalized photo frame unforgettable', 'Photo Frames', 'Turn favourite memories into keepsakes with custom dates, notes and our 2 design options.'],
-    ['How to build the perfect birthday gift hamper', 'Gift Hampers', 'Combine trendy jewellery, keepsakes and heartfelt cards for a surprise they will always remember.'],
-    ['Thoughtful gifts under ₹299 that still feel special', 'Budget Gifting', 'Affordable luxury ideas for friends, colleagues and just-because surprises.'],
-    ['Choosing the right gift for every occasion', 'Occasion Guide', 'From anniversaries and Valentine’s Day to Rakhi and thank-you notes — a quick gifting checklist.'],
-  ];
-  return (
-    <InfoPage title="The Preeti & You Journal" eyebrow="Gifting Notes">
-      <p>Gifting ideas, occasion guides and little inspirations to make someone&apos;s day extraordinary.</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginTop: 24 }}>
-        {posts.map(([title, tag, excerpt]) => (
-          <div className="card card-body" key={title}><span className="badge">{tag}</span><h3 style={{ fontSize: 16, margin: '12px 0 8px' }}>{title}</h3><p className="small text-muted">{excerpt}</p></div>
-        ))}
-      </div>
-    </InfoPage>
-  );
-}
-
 export function Categories() {
   const { categories, products } = useStore();
   const roots = categories.filter((c) => !c.parentId);

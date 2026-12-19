@@ -10,6 +10,8 @@
  * `byYear` lists festivals that move with the lunar calendar (YYYY-MM-DD).
  */
 
+import { giftPagePath } from './giftPages.js';
+
 export const OCCASIONS = [
   { slug: 'christmas', name: 'Christmas', date: [12, 25], words: 'christmas|xmas|santa', fallback: 'hamper|surprise' },
   { slug: 'new-year', name: 'New Year', date: [1, 1], words: 'new year', fallback: 'christmas|hamper|surprise' },
@@ -83,7 +85,8 @@ const ALL = [...OCCASIONS.map((o) => ({ ...o, kind: 'occasion' })), ...RECIPIENT
 
 export const findGift = (slug) => ALL.find((g) => g.slug === slug);
 
-export const giftLink = (slug) => `/shop?gift=${slug}`;
+// Occasions and recipients with a landing page link there; the rest use the shop filter.
+export const giftLink = (slug) => giftPagePath(slug) || `/shop?gift=${slug}`;
 
 export const giftTitle = (gift) => (gift.kind === 'recipient' ? `Gifts for ${gift.name}` : `${gift.name} Gifts`);
 
