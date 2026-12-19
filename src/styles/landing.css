@@ -361,3 +361,45 @@
   .about-made { right: -4%; font-size: 12.5px; }
   .about-lines { left: -10%; width: 90px; }
 }
+
+/* Careers & internship page */
+.careers-page { max-width: 1000px; padding-bottom: 50px; }
+.cr-hero { text-align: center; padding: 34px 20px 30px; border-radius: 24px; background: linear-gradient(135deg, var(--primary-soft), var(--cream)); margin-bottom: 26px; }
+.cr-hero h1 { font-size: clamp(30px, 5vw, 46px); margin: 12px 0 10px; }
+.cr-hero h1 span { color: var(--primary); }
+.cr-hero p { max-width: 620px; margin: 0 auto 18px; color: var(--ink-soft); font-size: 16.5px; line-height: 1.65; }
+.cr-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--primary-dark); font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(214, 36, 106, .12); }
+.cr-job { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 30px); margin-bottom: 26px; }
+.cr-job-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cr-job-head h2 { margin: 2px 0 0; font-size: clamp(22px, 3vw, 28px); }
+.cr-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cr-open { padding: 5px 12px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 13px; }
+.cr-facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 14px 0 6px; }
+.cr-facts li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); font-size: 13.5px; color: var(--ink-soft); }
+.cr-job h3 { font-size: 17px; margin: 24px 0 12px; }
+.cr-perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.cr-perks div { padding: 16px; border-radius: 16px; background: var(--primary-soft); color: var(--primary-dark); display: grid; gap: 6px; align-content: start; }
+.cr-perks b { color: var(--ink); font-size: 15px; }
+.cr-perks p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+.cr-work { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.cr-work > div { padding: 16px; border-radius: 16px; border: 1px solid var(--line); }
+.cr-work b { display: block; margin-bottom: 8px; color: var(--primary-dark); }
+.cr-work ul, .cr-look { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cr-work li, .cr-look li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; color: var(--ink-soft); line-height: 1.5; }
+.cr-work li svg, .cr-look li svg { flex: none; margin-top: 4px; color: var(--primary); }
+.cr-steps { margin-bottom: 26px; }
+.cr-steps h2, .cr-apply h2 { font-size: 22px; margin: 0 0 14px; text-align: center; }
+.cr-steps ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.cr-steps li { padding: 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); display: grid; gap: 4px; }
+.cr-steps li span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 800; margin-bottom: 4px; }
+.cr-steps li p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.cr-apply { padding: clamp(18px, 3vw, 30px); border-radius: 20px; background: var(--cream); border: 1px solid var(--line); scroll-margin-top: 100px; }
+.cr-apply > p { text-align: center; margin: 0 0 16px; color: var(--ink-soft); }
+.cr-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cr-form label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.cr-form label.wide { grid-column: 1 / -1; }
+.cr-form textarea { resize: vertical; font: inherit; }
+.cr-err { color: #c62828; font-size: 13.5px; margin: 12px 0 0; }
+.cr-apply-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 12px; }
+.cr-apply .small { text-align: center; margin: 0; }
+@media (max-width: 560px) { .cr-form { grid-template-columns: 1fr; } }

@@ -60,6 +60,7 @@ const quickLinks = [
   ['Company Login', '/corporate/account'],
   ['Browse Categories', '/categories'],
   ['Our Story', '/about'],
+  ['Careers & Internship', '/careers'],
   ['Track Order', '/track-order'],
   ['Returns & Exchange', '/returns'],
   ['FAQ', '/faq'],
