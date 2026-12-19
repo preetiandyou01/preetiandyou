@@ -2647,6 +2647,7 @@ button.dash-kpi:focus-visible { outline: 2px solid var(--primary); outline-offse
 .lead-facts dt { font-size: 11.5px; color: var(--muted-light); text-transform: uppercase; letter-spacing: .03em; }
 .lead-facts dd { margin: 2px 0 0; font-weight: 700; font-size: 14px; }
 .lead-message { margin: 0; padding: 10px 12px; background: #fff6f9; border-radius: 10px; font-size: 14px; white-space: pre-wrap; }
+.lead-kits { margin: 0; padding: 8px 12px; background: #f1f7ff; border-radius: 10px; font-size: 13.5px; }
 .lead-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lead-actions .biz-icon-btn { margin-left: auto; }
 .lead-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

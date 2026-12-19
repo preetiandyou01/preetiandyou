@@ -121,3 +121,24 @@ test('leads need the admin session; the form works without Shopify keys only as 
   assert.equal(r.status, 503);
   assert.match(r.body.error, /WhatsApp/);
 });
+
+test('a company can save its kit shortlist to its own enquiry only', async () => {
+  const { admin, submit } = await setup();
+  const sent = await submit(FORM);
+  assert.equal(sent.status, 200, JSON.stringify(sent.body));
+  const { reference, token } = sent.body;
+  assert.ok(token, 'token returned with the enquiry');
+  const shortlist = (body) => submit(body, { url: '/api/enquiry?action=shortlist' });
+
+  const ok = await shortlist({ reference, token, kits: ['new-joinee-eco-desk-kit', 'not-a-kit', 'new-joinee-eco-desk-kit', 'new-joinee-premium-welcome-hamper'] });
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  assert.deepEqual(ok.body.kits, ['new-joinee-eco-desk-kit', 'new-joinee-premium-welcome-hamper']);
+
+  const lead = (await admin('leads.list')).body.leads[0];
+  assert.deepEqual(lead.kits, ['new-joinee-eco-desk-kit', 'new-joinee-premium-welcome-hamper']);
+  assert.equal(lead.company, 'Acme Tech Pvt Ltd');
+  assert.equal(lead.status, 'new');
+
+  assert.equal((await shortlist({ reference, token: 'forged', kits: [] })).status, 404);
+  assert.equal((await shortlist({ reference: '999', token, kits: [] })).status, 404);
+});
