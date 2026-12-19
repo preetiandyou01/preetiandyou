@@ -31,51 +31,84 @@ function InfoPage({ title, eyebrow, children, hero = true, description, schema, 
   );
 }
 
+const FOUNDER = { name: 'Preeti', role: 'Founder, Preeti & You', photo: '/images/about/founder.webp' };
+const WHY = [
+  ['Made with love', 'Every gift is chosen, printed and packed with care.'],
+  ['Personal touch', 'Your photos, names and words on every piece.'],
+  ['Beautiful packaging', 'Premium boxes that feel special to open.'],
+  ['Affordable luxury', 'Lovely gifts without overspending, from ₹299.'],
+];
+const OCCASIONS = [
+  ['Birthday', '/gifts/birthday'], ['Anniversary', '/gifts/anniversary'], ["Valentine's Day", '/gifts/valentines-day'],
+  ['Rakhi', '/gifts/rakhi'], ['Friendship', '/gifts/friendship-day'], ['Festive', '/gifts/diwali'], ['Just because', '/shop'],
+];
+
+/** /about: founder story with photo, in the style of a personal letter. */
 export function About() {
   return (
-    <InfoPage title="Our Story – About Preeti & You" eyebrow="Where Every Gift Tells a Story" pageType="AboutPage" crumb="About" description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.">
-      <p>At Preeti &amp; You, we believe that every gift carries a feeling, every surprise creates a memory, and every little gesture tells a beautiful story.</p>
-      <p>We started with a simple thought – making gifting more personal, beautiful and meaningful.</p>
-      <p>From personalized photo frames to thoughtfully curated gift hampers and trendy jewellery, we bring together everything you need to make your loved ones feel special.</p>
-      <p>Whether it&apos;s a birthday, anniversary, festival or just a random day to make someone smile, we are here to make every moment memorable.</p>
-      <p><b>Because the best gifts aren&apos;t just given, they&apos;re felt.</b></p>
-      <p className="text-amber bold">Preeti &amp; You – Where Every Gift Tells a Story.</p>
+    <div className="container about-page">
+      <Seo
+        title="Our Story – About Preeti & You"
+        description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India. Read our founder's story."
+        path="/about"
+        pageType="AboutPage"
+        schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
+      />
+      <Breadcrumbs items={[{ label: 'Our Story' }]} />
 
-      <h2>Why Preeti &amp; You?</h2>
-      <ul>
-        <li><b>Made With Love:</b> Every gift is selected with care.</li>
-        <li><b>Personalized Touch:</b> Make your gifts unique and memorable (with 2 design options).</li>
-        <li><b>Beautiful Packaging:</b> Premium presentation for every special moment.</li>
-        <li><b>Affordable Luxury:</b> Beautiful gifting without overspending (including curated gifts under ₹299).</li>
-        <li><b>Perfect For Every Occasion:</b> Birthdays, anniversaries, festivals and surprises.</li>
-      </ul>
-      <p><b>Your happiness is our favourite gift!</b></p>
+      <h1 className="about-title">The Preeti &amp; You Story</h1>
 
-      <h2>Gifts For Every Occasion</h2>
-      <p>Every occasion deserves a special celebration. Make someone&apos;s ordinary day extraordinary with Preeti &amp; You.</p>
-      <ul>
-        <li>Birthday Gifts</li>
-        <li>Anniversary Gifts</li>
-        <li>Valentine&apos;s Day Gifts</li>
-        <li>Rakhi Gifts</li>
-        <li>Friendship Gifts</li>
-        <li>Festive Gifts</li>
-        <li>Just Because Gifts</li>
-      </ul>
+      <figure className="about-photo">
+        <div className="about-card">
+          <img src={FOUNDER.photo} alt={`${FOUNDER.name}, ${FOUNDER.role}, holding a personalised birthday hamper`} width="900" height="1033" />
+        </div>
+        <span className="about-sticker about-vibes" aria-hidden="true">Good<br />Vibes</span>
+        <span className="about-sticker about-heart" aria-hidden="true"><Heart size={26} fill="currentColor" /></span>
+        <span className="about-sticker about-gift" aria-hidden="true"><Gift size={30} /></span>
+        <span className="about-sticker about-made" aria-hidden="true">Made with ♥</span>
+        <svg className="about-lines" viewBox="0 0 120 40" aria-hidden="true">
+          <path d="M2 8c15-6 25 6 40 0s25-6 40 0 25 6 36 0M2 20c15-6 25 6 40 0s25-6 40 0 25 6 36 0M2 32c15-6 25 6 40 0s25-6 40 0 25 6 36 0" />
+        </svg>
+      </figure>
 
-      <h2>Let&apos;s Make Someone Smile!</h2>
-      <p>
-        Looking for a special gift or want to customize something unique? Reach us at{' '}
-        <a className="link" href="mailto:preetiandyou01@gmail.com">preetiandyou01@gmail.com</a>, DM <b>‘GIFT’</b> on WhatsApp at{' '}
-        <a className="link" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">+91 73037 57736</a>, or follow us on Instagram{' '}
-        <a className="link" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">@preetiandyou</a>.
-      </p>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
-        <Link className="btn btn-primary" to="/shop">Shop Now <ArrowRight size={14} /></Link>
-        <Link className="btn btn-outline" to="/shop?category=gift-hampers">Explore Gift Hampers</Link>
-        <a className="btn btn-outline" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">Customize Your Gift</a>
-      </div>
-    </InfoPage>
+      <article className="about-letter">
+        <h2>Our Story..</h2>
+        <p className="about-hi">Hi, 👋</p>
+        <p>I started Preeti &amp; You with one simple thought: a gift should not just be given, it should be <b>felt</b>.</p>
+        <p>Every hamper you see here is put together with care. We choose each item, print your photos, add your little notes and pack every box by hand, so that the moment your loved one opens it, they know how much you care.</p>
+        <p>From personalised photo frames and polaroids to curated gift hampers and trendy jewellery, everything we make has one goal: to make someone smile, on a birthday, an anniversary, a festival or just a random day.</p>
+        <p>Thank you for trusting us with your special moments. Every order, every message and every happy photo you send us is the reason we keep doing this.</p>
+        <p className="about-sign">With Love ❤️<br /><b>{FOUNDER.name}</b><br /><span>({FOUNDER.role})</span></p>
+      </article>
+
+      <section className="about-section" aria-labelledby="about-why">
+        <h2 id="about-why">Why Preeti &amp; You?</h2>
+        <div className="about-why">
+          {WHY.map(([t, d]) => <div key={t}><b>{t}</b><p>{d}</p></div>)}
+        </div>
+      </section>
+
+      <section className="about-section" aria-labelledby="about-occ">
+        <h2 id="about-occ">Gifts for every occasion</h2>
+        <div className="about-occ">
+          {OCCASIONS.map(([t, to]) => <Link key={t} to={to}>{t}</Link>)}
+        </div>
+      </section>
+
+      <section className="about-cta">
+        <h2>Let&apos;s make someone smile!</h2>
+        <p>
+          Want something custom? Email <a className="link" href="mailto:preetiandyou01@gmail.com">preetiandyou01@gmail.com</a>, DM <b>‘GIFT’</b> on WhatsApp at{' '}
+          <a className="link" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">+91 73037 57736</a>, or follow{' '}
+          <a className="link" href="https://www.instagram.com/preetiandyou" target="_blank" rel="noreferrer">@preetiandyou</a> on Instagram.
+        </p>
+        <div className="about-cta-btns">
+          <Link className="btn btn-primary" to="/shop">Shop Now <ArrowRight size={14} /></Link>
+          <Link className="btn btn-outline" to="/shop?category=gift-hampers">Explore Gift Hampers</Link>
+          <a className="btn btn-outline" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">Customize Your Gift</a>
+        </div>
+      </section>
+    </div>
   );
 }
 

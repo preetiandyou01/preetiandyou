@@ -323,3 +323,41 @@
   .co-enquiry { grid-template-columns: 1fr auto; }
   .co-enquiry .co-muted { display: none; }
 }
+
+/* About page: founder story (photo card with stickers, then a personal letter) */
+.about-page { max-width: 980px; }
+.about-title { text-align: center; font-size: clamp(28px, 4vw, 40px); margin: 8px 0 26px; }
+.about-photo { position: relative; width: min(420px, 82vw); margin: 0 auto 44px; }
+.about-card { background: var(--primary-soft); padding: 16px 16px 46px; border-radius: 6px; transform: rotate(-3deg); box-shadow: 0 18px 40px rgba(169, 19, 79, .16); }
+.about-card img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.about-sticker { position: absolute; display: grid; place-items: center; text-align: center; font-weight: 800; line-height: 1; pointer-events: none; }
+.about-vibes { top: 8%; right: -14%; padding: 12px 14px; background: var(--primary); color: #fff; font-size: 20px; font-style: italic; transform: rotate(10deg); border-radius: 8px; box-shadow: 0 0 0 4px #fff, 0 8px 18px rgba(0,0,0,.15); }
+.about-heart { top: 38%; right: -11%; width: 62px; height: 62px; border-radius: 50%; background: #fff; color: var(--primary); box-shadow: 0 0 0 6px var(--primary-light), 0 8px 18px rgba(0,0,0,.12); transform: rotate(-8deg); }
+.about-gift { top: 6%; left: -13%; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: var(--primary-dark); box-shadow: 0 8px 18px rgba(0,0,0,.12); transform: rotate(-12deg); }
+.about-made { bottom: 9%; right: -8%; padding: 8px 14px; background: #fff; color: var(--primary-dark); font-size: 14px; border-radius: 999px; transform: rotate(-6deg); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
+.about-lines { position: absolute; bottom: 4%; left: -22%; width: 130px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.about-letter { max-width: 720px; margin: 0 auto 40px; font-size: 16.5px; line-height: 1.75; color: var(--ink-soft); }
+.about-letter h2 { font-size: 26px; margin: 0 0 12px; color: var(--ink); }
+.about-hi { font-size: 20px; font-weight: 700; color: var(--ink); }
+.about-sign { margin-top: 22px; line-height: 1.6; }
+.about-sign b { font-size: 20px; color: var(--ink); }
+.about-sign span { color: var(--muted); font-size: 14.5px; }
+.about-section { max-width: 820px; margin: 0 auto 34px; }
+.about-section h2, .about-cta h2 { font-size: 22px; margin: 0 0 14px; text-align: center; }
+.about-why { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.about-why div { padding: 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.about-why b { color: var(--primary-dark); }
+.about-why p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.about-occ { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.about-occ a { padding: 8px 16px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; font-size: 14px; text-decoration: none; }
+.about-occ a:hover { background: var(--primary); color: #fff; }
+.about-cta { max-width: 820px; margin: 0 auto 50px; padding: 26px; border-radius: 18px; background: var(--cream); border: 1px solid var(--line); text-align: center; }
+.about-cta p { margin: 0 0 16px; color: var(--ink-soft); }
+.about-cta-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 560px) {
+  .about-vibes { right: -6%; font-size: 16px; padding: 9px 10px; }
+  .about-heart { right: -6%; width: 48px; height: 48px; }
+  .about-gift { left: -6%; width: 46px; height: 46px; }
+  .about-made { right: -4%; font-size: 12.5px; }
+  .about-lines { left: -10%; width: 90px; }
+}
