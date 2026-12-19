@@ -426,15 +426,19 @@ export function StoreProvider({ children }) {
 
   // Sends the shopper to Shopify checkout. When they are signed in, the cart is
   // first linked to their account so checkout already knows their email.
+  // With an address from our checkout page, it is put on the cart first so
+  // Shopify's page opens with it already filled in.
   const goToCheckout = useCallback(
-    async ({ replace = false } = {}) => {
+    async ({ replace = false, address = null, email = '', phone = '' } = {}) => {
       let url = cart.checkoutUrl;
       const token = read(KEYS.token, null);
-      if (dataSource === 'shopify' && customerApi && cart.id && token) {
+      const signedIn = dataSource === 'shopify' && customerApi && token;
+      if (dataSource === 'shopify' && cart.id && (signedIn || email || phone)) {
         try {
           const next = await shopify.setBuyerIdentity(cart.id, {
-            customerAccessToken: token,
-            ...(user?.email ? { email: user.email } : {}),
+            ...(signedIn ? { customerAccessToken: token } : {}),
+            ...(user?.email || email ? { email: user?.email || email } : {}),
+            ...(phone ? { phone } : {}),
             countryCode: 'IN',
           });
           if (next?.checkoutUrl) url = next.checkoutUrl;
@@ -442,12 +446,19 @@ export function StoreProvider({ children }) {
           // Checkout still works without the link; the shopper just types their email.
         }
       }
+      if (dataSource === 'shopify' && cart.id && address) {
+        try {
+          await shopify.setCartDeliveryAddress(cart.id, address);
+        } catch {
+          // Shopify's page will ask for the address instead.
+        }
+      }
       if (!url) return false;
       if (replace) window.location.replace(url);
       else window.location.href = url;
       return true;
     },
-    [cart.checkoutUrl, cart.id, dataSource, user?.email]
+    [cart.checkoutUrl, cart.id, dataSource, user]
   );
 
   const clearCart = useCallback(() => {
@@ -460,9 +471,12 @@ export function StoreProvider({ children }) {
     async (code) => {
       const normalized = String(code || '').trim().toUpperCase();
       if (!normalized) {
-        setCouponCode('');
-        toast('Coupon removed', 'info');
+        toast('Enter a coupon code first', 'error');
         return false;
+      }
+      if (normalized === couponCode) {
+        toast('This coupon is already applied', 'info');
+        return true;
       }
       if (dataSource === 'shopify' && cart.id) {
         try {
@@ -472,7 +486,12 @@ export function StoreProvider({ children }) {
           if (ok) {
             setCouponCode(normalized);
             toast('Coupon applied');
-          } else toast('This coupon is not applicable', 'error');
+          } else {
+            // Put the previous coupon back instead of leaving a bad code on the cart.
+            const restored = await shopify.setDiscountCodes(cart.id, couponCode ? [couponCode] : []).catch(() => null);
+            if (restored) setCart({ ...restored, shipping: 0, discount: 0 });
+            toast('This coupon is not valid for your bag', 'error');
+          }
           return ok;
         } catch (error) {
           toast(error.message, 'error');
@@ -488,8 +507,25 @@ export function StoreProvider({ children }) {
       toast('Invalid coupon code', 'error');
       return false;
     },
-    [cart.id, toast, dataSource]
+    [cart.id, couponCode, toast, dataSource]
   );
+
+  const removeCoupon = useCallback(async () => {
+    if (!couponCode) return;
+    if (dataSource === 'shopify' && cart.id) {
+      try {
+        const next = await shopify.setDiscountCodes(cart.id, []);
+        setCart({ ...next, shipping: 0, discount: 0 });
+      } catch (error) {
+        toast(error.message, 'error');
+        return;
+      }
+    } else {
+      setCart((prev) => recalcLocalCart(prev.lines, ''));
+    }
+    setCouponCode('');
+    toast('Coupon removed', 'info');
+  }, [cart.id, couponCode, toast, dataSource]);
 
   /* -------------------------------- wishlist ----------------------------- */
 
@@ -641,6 +677,23 @@ export function StoreProvider({ children }) {
     [toast, refreshCustomer]
   );
 
+  const editAddress = useCallback(
+    async (id, address) => {
+      const token = read(KEYS.token, null);
+      if (customerApi && token && !String(id).startsWith('addr-')) {
+        await shopify.updateAddress(token, id, address);
+        await refreshCustomer(token);
+      } else {
+        setUser((prev) => ({
+          ...prev,
+          addresses: (prev?.addresses || []).map((a) => (a.id === id ? { ...a, ...address, id } : a)),
+        }));
+      }
+      toast('Address updated');
+    },
+    [toast, refreshCustomer]
+  );
+
   const removeAddress = useCallback(
     async (id) => {
       const token = read(KEYS.token, null);
@@ -731,6 +784,8 @@ export function StoreProvider({ children }) {
       removeLine,
       clearCart,
       applyCoupon,
+      removeCoupon,
+      editAddress,
       toggleWishlist,
       login,
       register,
@@ -746,7 +801,7 @@ export function StoreProvider({ children }) {
     [
       products, hamperItems, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
       dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, addHamperToCart, goToCheckout,
-      updateQuantity, removeLine, clearCart, applyCoupon, toggleWishlist, login, register,
+      updateQuantity, removeLine, clearCart, applyCoupon, removeCoupon, editAddress, toggleWishlist, login, register,
       logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
     ]
   );

@@ -308,6 +308,29 @@ export async function setBuyerIdentity(cartId, buyerIdentity) {
   return normalizeCart(data.cartBuyerIdentityUpdate);
 }
 
+// Puts the address chosen on our checkout into the cart, so Shopify's page
+// opens with it already selected. Newer API versions can replace the cart's
+// addresses in one go; older ones only add, which is still fine for a fresh
+// checkout.
+export async function setCartDeliveryAddress(cartId, deliveryAddress) {
+  const addresses = [{ address: { deliveryAddress }, selected: true, oneTimeUse: true }];
+  const run = async (name) => {
+    const data = await graphql(
+      `mutation DeliveryAddress($cartId: ID!, $addresses: [CartSelectableAddressInput!]!) {
+        ${name}(cartId: $cartId, addresses: $addresses) { cart { id } userErrors { message } }
+      }`,
+      { cartId, addresses }
+    );
+    const errors = data[name]?.userErrors || [];
+    if (errors.length) throw new Error(errors[0].message);
+  };
+  try {
+    await run('cartDeliveryAddressesReplace');
+  } catch {
+    await run('cartDeliveryAddressesAdd');
+  }
+}
+
 /* ------------------------------- customers ------------------------------ */
 
 const CUSTOMER_ADDRESS_FIELDS = `
