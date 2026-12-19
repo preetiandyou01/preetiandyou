@@ -20,11 +20,12 @@ import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import Orders from './pages/Orders';
 import Invoice from './pages/Invoice';
+import Careers from './pages/Careers';
 import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
 import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
 import {
   About, Contact, FAQ, TrackOrder, ReturnOrder, CancelOrder, Terms, Privacy,
-  Hiring, Dropshipping, Categories, NotFound,
+  Dropshipping, Categories, NotFound,
 } from './pages/Info';
 
 const router = createBrowserRouter([
@@ -71,7 +72,8 @@ const router = createBrowserRouter([
       { path: '/cancel-order', element: <CancelOrder /> },
       { path: '/terms', element: <Terms /> },
       { path: '/privacy', element: <Privacy /> },
-      { path: '/hiring', element: <Hiring /> },
+      { path: '/careers', element: <Careers /> },
+      { path: '/hiring', element: <Navigate to="/careers" replace /> },
       { path: '/dropshipping', element: <Dropshipping /> },
       { path: '/corporate/new-joinee-kits', element: <CorporateKits /> },
       { path: '/corporate/account', element: <CompanyAccount /> },

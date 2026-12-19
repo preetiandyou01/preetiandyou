@@ -246,17 +246,6 @@ export function Privacy() {
   );
 }
 
-export function Hiring() {
-  return (
-    <InfoPage title="Careers at Preeti & You" eyebrow="Join the Team">
-      <p>We&apos;re a creative gifting studio based in Delhi NCR that loves thoughtful design, celebrations and making people smile.</p>
-      <h2>Open roles</h2>
-      <ul><li>Gift &amp; Frame Designer — personalized layouts and keepsakes</li><li>Hamper Curation &amp; Packaging Specialist</li><li>Customer Experience Specialist — WhatsApp custom orders &amp; support</li><li>Social Media &amp; Content Creator (@preetiandyou)</li></ul>
-      <p>Send your portfolio and a short note to <a className="link" href="mailto:preetiandyou01@gmail.com?subject=Careers%20at%20Preeti%20%26%20You">preetiandyou01@gmail.com</a> with the role in the subject line.</p>
-    </InfoPage>
-  );
-}
-
 export function Dropshipping() {
   return (
     <InfoPage title="Corporate & Bulk Gifting" eyebrow="Grow With Us" description="Corporate and bulk gifting from Preeti & You: festive hampers, return favours and personalised gifts for events, weddings and teams, delivered across India.">

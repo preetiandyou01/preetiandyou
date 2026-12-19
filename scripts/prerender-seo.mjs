@@ -420,12 +420,15 @@ async function main() {
     }));
   }
 
-  info('/hiring', 'Careers', {
-    title: 'Careers at Preeti & You',
-    description: 'Work with Preeti & You, a creative gifting studio in Delhi NCR: gift and frame design, hamper curation, customer experience and social media roles.',
-    body: `<h1>Careers at Preeti &amp; You</h1>
-      <p>A creative gifting studio in Delhi NCR. Roles we hire for: gift and frame designer, hamper curation and packaging, customer experience on WhatsApp, and social media content creator.</p>
-      <p>Send your portfolio to ${esc(STORE.email)} with the role in the subject line.</p>`,
+  info('/careers', 'Careers', {
+    title: 'Careers & Internship at Preeti & You',
+    description: 'Join Preeti & You as a Social Media & CRM intern for 3 months. Work closely with the founder and get a completion certificate, a gift hamper and appreciation money.',
+    body: `<h1>Grow with Preeti &amp; You</h1>
+      <h2>Open position: Social Media &amp; CRM Intern (3 months)</h2>
+      <p>Creative social media for @preetiandyou, CRM management for customer DMs, WhatsApp enquiries and orders, and working closely with the founder.</p>
+      <h2>What you get after completion</h2>
+      <ul><li>Completion certificate</li><li>A Preeti &amp; You gift hamper</li><li>Appreciation money</li></ul>
+      <p>Apply on WhatsApp ${PHONE} or email ${esc(STORE.email)} with the subject “Internship application”.</p>`,
   });
 
   info('/categories', 'Categories', {
@@ -587,7 +590,7 @@ async function main() {
   const categories = ['gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts'];
   const urls = [
     ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/artist', '0.4', today], ['/contact', '0.5', today],
-    ['/dropshipping', '0.5', today], [KITS_PAGE.path, '0.8', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
+    ['/dropshipping', '0.5', today], [KITS_PAGE.path, '0.8', today], ['/careers', '0.5', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ['/gifts', '0.8', today], ['/guides', '0.7', today], ['/blog', '0.7', (posts[0]?.updatedAt || today).slice(0, 10)],
     ...posts.map((p) => [`/blog/${p.handle}`, '0.7', (p.updatedAt || p.publishedAt || today).slice(0, 10)]),
     ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'area' ? '0.6' : lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),

@@ -14,7 +14,7 @@ export const PAGE_BANNERS = {
   '/cancel-order': 'page.cancel-order',
   '/terms': 'page.terms',
   '/privacy': 'page.privacy',
-  '/hiring': 'page.hiring',
+  '/careers': 'page.hiring',
   '/dropshipping': 'page.dropshipping',
   '/blog': 'page.blog',
   '/categories': 'page.categories',
