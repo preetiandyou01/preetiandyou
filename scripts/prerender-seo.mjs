@@ -28,7 +28,9 @@ for (const file of ['.env', '.env.local', '.env.production']) {
   }
 }
 
-const SITE = (process.env.VITE_SITE_URL || 'https://www.preetiandyou.com').replace(/\/$/, '');
+// Fixed on purpose: the sitemap and canonicals must always use the real domain,
+// never a preview or *.vercel.app address from VITE_SITE_URL.
+const SITE = 'https://www.preetiandyou.com';
 const DOMAIN = (process.env.VITE_SHOPIFY_STORE_DOMAIN || '').trim();
 const TOKEN = (process.env.VITE_SHOPIFY_STOREFRONT_TOKEN || '').trim();
 const VERSION = (process.env.VITE_SHOPIFY_API_VERSION || '2025-10').trim();
