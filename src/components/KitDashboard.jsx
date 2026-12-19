@@ -4,6 +4,7 @@ import { Check, CheckCircle2, Heart, MessageCircle, ShoppingBag } from 'lucide-r
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../lib/format';
 import { JOINEE_KITS } from '../data/joineeKits';
+import { ACCOUNT_PATH } from '../lib/companyApi';
 
 const WA_NUMBER = '917303757736';
 const MAX_ONLINE = 500; // bigger orders go through a quote
@@ -33,12 +34,12 @@ function KitPreview({ kit, product, company, joinee }) {
  * Shown on /corporate/new-joinee-kits after a company sends the quote form:
  * the same 5 welcome kits for every company, previewed with its own name.
  */
-export default function KitDashboard({ enquiry, reference, token, onReset }) {
+export default function KitDashboard({ enquiry, reference, token, account, loginError, onReset, initialKits = [], inPortal = false }) {
   const { getProductAsync, addToCart } = useStore();
   const [products, setProducts] = useState({});
   const [joinee, setJoinee] = useState('');
   const [qty, setQty] = useState(() => Math.min(Math.max(Number(enquiry.quantity) || 1, 1), MAX_ONLINE));
-  const [picked, setPicked] = useState([]);
+  const [picked, setPicked] = useState(initialKits);
   const [saved, setSaved] = useState({ status: 'idle', text: '' });
   const [adding, setAdding] = useState('');
   const company = enquiry.company.trim();
@@ -67,7 +68,8 @@ export default function KitDashboard({ enquiry, reference, token, onReset }) {
       const res = await fetch('/api/enquiry?action=shortlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reference, token, kits: picked }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ reference, ...(token ? { token } : {}), kits: picked }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save. Please send it on WhatsApp.');
@@ -104,7 +106,7 @@ export default function KitDashboard({ enquiry, reference, token, onReset }) {
     <div className="kit-dash" role="region" aria-label={`Welcome kits for ${company}`}>
       <div className="kit-dash-head">
         <div>
-          <p className="kit-dash-ok"><CheckCircle2 size={18} aria-hidden="true" /> Enquiry received{reference ? ` · #${reference}` : ''}</p>
+          {!inPortal && <p className="kit-dash-ok"><CheckCircle2 size={18} aria-hidden="true" /> Enquiry received{reference ? ` · #${reference}` : ''}</p>}
           <h3>{first ? `${first}, here` : 'Here'} are 5 welcome kits for {company}</h3>
           <p className="kit-dash-sub">
             Each kit carries your company name or logo and the joinee&apos;s name. Try a name below to preview it.
@@ -117,6 +119,11 @@ export default function KitDashboard({ enquiry, reference, token, onReset }) {
           {enquiry.neededBy && <div><dt>Needed by</dt><dd>{new Date(`${enquiry.neededBy}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</dd></div>}
         </dl>
       </div>
+
+      {!inPortal && account && (
+        <p className="kit-login-ok">Your company login is ready ({account.email}). <Link className="link" to={ACCOUNT_PATH}>Open my company account</Link> to see enquiries, invoices and payments any time.</p>
+      )}
+      {!inPortal && loginError && <p className="kit-login-err">{loginError} <Link className="link" to={ACCOUNT_PATH}>Log in</Link></p>}
 
       <div className="kit-dash-controls">
         <label><span>Preview a joinee name</span><input className="input" maxLength={30} value={joinee} onChange={(e) => setJoinee(e.target.value)} placeholder="e.g. Aditi" /></label>
@@ -154,11 +161,11 @@ export default function KitDashboard({ enquiry, reference, token, onReset }) {
       <div className="kit-dash-foot">
         <p>{picked.length ? `${picked.length} kit${picked.length > 1 ? 's' : ''} shortlisted.` : 'Shortlist the kits you like and send them to us.'}</p>
         <div className="kit-dash-btns">
-          <button type="button" className="btn btn-primary" disabled={!picked.length || !token || saved.status === 'saving'} onClick={saveShortlist}>
+          <button type="button" className="btn btn-primary" disabled={!picked.length || !(token || inPortal || account) || saved.status === 'saving'} onClick={saveShortlist}>
             {saved.status === 'saving' ? 'Sending…' : 'Send my shortlist'}
           </button>
           <a className="btn btn-outline" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Discuss on WhatsApp</a>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>Send another enquiry</button>
+          {onReset && <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>Send another enquiry</button>}
         </div>
         {saved.text && <p className={saved.status === 'error' ? 'corp-error' : 'kit-saved'} role="status">{saved.text}</p>}
         <p className="kit-note">Prices are per kit. For more than {MAX_ONLINE} kits, your own items or a different budget, we send a custom quote.</p>

@@ -286,3 +286,40 @@
   .kit-dash-controls label { flex: 1 1 140px; }
 }
 .corp-also { margin: 0 0 12px; padding-left: 20px; line-height: 1.8; }
+
+/* Company login on the kits form */
+.corp-login { display: grid; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed var(--line); }
+.corp-login .corp-check { align-self: start; padding-bottom: 0; }
+.corp-login label:not(.corp-check) { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.corp-login small { font-weight: 400; color: var(--muted); }
+.corp-login-note { margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); }
+.kit-login-ok, .kit-login-err { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+.kit-login-ok { background: #e9f7ef; color: #1d6b3c; }
+.kit-login-err { background: #fff6e5; color: #8a5a00; }
+
+/* Company account portal */
+.co-page { max-width: 1100px; }
+.co-card { padding: 20px; border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--line); }
+.co-card h2 { margin: 0 0 12px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.co-login { max-width: 440px; margin: 10px auto 40px; display: grid; gap: 12px; }
+.co-login label, .co-password label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.co-login small, .co-password small { font-weight: 400; color: var(--muted); }
+.co-muted { margin: 0; font-size: 13.5px; color: var(--muted); }
+.co-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: flex-end; margin: 8px 0 18px; }
+.co-head h1 { margin: 6px 0 2px; font-size: 28px; }
+.co-head-btns { display: flex; gap: 8px; }
+.co-section { margin: 0 0 26px; }
+.co-section > h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; margin: 0 0 12px; }
+.co-enquiries { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.co-enquiry { width: 100%; display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; text-align: left; font: inherit; cursor: pointer; }
+.co-enquiry.is-open { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(255, 46, 116, .15); }
+.co-status { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f1f1f4; color: var(--ink); white-space: nowrap; }
+.co-status-new { background: #fff0f5; color: var(--primary); }
+.co-status-quoted, .co-status-contacted { background: #fff6e5; color: #8a5a00; }
+.co-status-won { background: #e9f7ef; color: #1d6b3c; }
+.co-soon p { margin: 0 0 6px; }
+.co-password { max-width: 440px; display: grid; gap: 12px; }
+@media (max-width: 560px) {
+  .co-enquiry { grid-template-columns: 1fr auto; }
+  .co-enquiry .co-muted { display: none; }
+}
