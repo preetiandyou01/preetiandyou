@@ -7,7 +7,9 @@ import { useLocation } from 'react-router-dom';
 
 export const SITE = {
   name: 'Preeti & You',
-  url: (import.meta.env.VITE_SITE_URL || 'https://www.preetiandyou.com').replace(/\/$/, ''),
+  // Fixed on purpose: canonicals, Open Graph and schema must always name the
+  // real domain, never a preview or *.vercel.app address from VITE_SITE_URL.
+  url: 'https://www.preetiandyou.com',
   tagline: 'Where Every Gift Tells a Story',
   description:
     'Preeti & You is an Indian online gift store for personalised photo frames, custom polaroids, gift hampers and trendy jewellery. Free delivery on every order across India.',
