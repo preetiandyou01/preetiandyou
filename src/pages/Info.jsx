@@ -1,15 +1,21 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Mail, Phone, MessageCircle, MapPin, Clock, PackageCheck, Truck, ChevronDown, ArrowRight, Heart, Gift } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { slugify } from '../lib/format';
 import { Seo, STORE_FAQS, faqSchema, breadcrumbSchema } from '../lib/seo';
 
-function InfoPage({ title, eyebrow, children, hero = true, description, schema, noindex }) {
+function InfoPage({ title, eyebrow, children, hero = true, description, schema, noindex, path, pageType, crumb }) {
+  const location = useLocation();
+  const pagePath = path || location.pathname;
+  const schemas = [
+    ...(Array.isArray(schema) ? schema : [schema]),
+    noindex ? null : breadcrumbSchema([{ name: 'Home', path: '/' }, { name: crumb || title, path: pagePath }]),
+  ].filter(Boolean);
   return (
     <div className="container">
-      <Seo title={title} description={description || `${title} — ${eyebrow || 'Preeti & You'}. Personalised gifts, photo frames, hampers and jewellery with free delivery across India.`} noindex={noindex} schema={schema} />
+      <Seo title={title} description={description || `${title} — ${eyebrow || 'Preeti & You'}. Personalised gifts, photo frames, hampers and jewellery with free delivery across India.`} noindex={noindex} schema={schemas} path={pagePath} pageType={pageType} />
       <Breadcrumbs items={[{ label: title }]} />
       {hero && (
         <div className="info-hero">
@@ -27,7 +33,7 @@ function InfoPage({ title, eyebrow, children, hero = true, description, schema, 
 
 export function About() {
   return (
-    <InfoPage title="Our Story – About Preeti & You" eyebrow="Where Every Gift Tells a Story" description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.">
+    <InfoPage title="Our Story – About Preeti & You" eyebrow="Where Every Gift Tells a Story" pageType="AboutPage" crumb="About" description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.">
       <p>At Preeti &amp; You, we believe that every gift carries a feeling, every surprise creates a memory, and every little gesture tells a beautiful story.</p>
       <p>We started with a simple thought – making gifting more personal, beautiful and meaningful.</p>
       <p>From personalized photo frames to thoughtfully curated gift hampers and trendy jewellery, we bring together everything you need to make your loved ones feel special.</p>
@@ -75,7 +81,7 @@ export function About() {
 
 export function Contact() {
   return (
-    <InfoPage title="Let's Make Someone Smile!" eyebrow="Contact Preeti & You">
+    <InfoPage title="Contact Preeti & You – WhatsApp, Phone & Email" crumb="Contact" eyebrow="Let's Make Someone Smile!" pageType="ContactPage" description="Contact Preeti & You for custom gifts and order help: WhatsApp or call +91 73037 57736, email preetiandyou01@gmail.com. Monday–Saturday, 10 AM–7 PM IST.">
       <p>Looking for a special gift or want to customize something unique? We would love to help you find the perfect gift.</p>
       <div className="contact-grid" style={{ margin: '24px 0' }}>
         <div className="contact-tile">
@@ -120,13 +126,14 @@ const faqs = [
 export function FAQ() {
   const [open, setOpen] = useState(0);
   return (
-    <InfoPage title="Frequently Asked Questions" eyebrow="Quick Answers" description="Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment." schema={[faqSchema(faqs), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }])]}>
+    <InfoPage title="Frequently Asked Questions" crumb="FAQ" eyebrow="Quick Answers" description="Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment." schema={[faqSchema(faqs)]}>
       <p>Everything you need to know about gifting with Preeti &amp; You. Can&apos;t find your answer? <Link className="link" to="/contact">Get in touch</Link>.</p>
       <div style={{ marginTop: 24 }}>
         {faqs.map(([question, answer], index) => (
           <div className="faq-item" key={question}>
             <button onClick={() => setOpen(open === index ? -1 : index)}>{question}<ChevronDown size={15} style={{ transform: open === index ? 'rotate(180deg)' : 'none' }} /></button>
-            {open === index && <div className="faq-body">{answer}</div>}
+            {/* Kept in the page when closed so search engines can read the answers. */}
+            <div className="faq-body" hidden={open !== index}>{answer}</div>
           </div>
         ))}
       </div>
@@ -151,7 +158,7 @@ export function TrackOrder() {
 
 export function ReturnOrder() {
   return (
-    <InfoPage title="Returns & Refunds" eyebrow="Return Policy">
+    <InfoPage title="Returns & Refunds Policy" crumb="Returns" path="/returns" eyebrow="Return Policy" description="Preeti & You return policy: unused items that are not personalised can be returned within 14 days of delivery; damaged personalised gifts are replaced. Refunds in 5–7 business days.">
       <p>We want you and your loved ones to love every gift. If something isn&apos;t right, uncustomized items can be returned within 14 days of delivery.</p>
       <h2>Return eligibility</h2>
       <ul><li>Item must be unused and in original packaging with tags.</li><li>Return request must be raised within 14 days of delivery.</li><li>Personalized photo frames and custom-made gifts are non-returnable unless damaged or defective on arrival (please share an unboxing video within 48 hours).</li></ul>
@@ -180,13 +187,13 @@ export function CancelOrder() {
 
 export function Terms() {
   return (
-    <InfoPage title="Terms & Conditions" eyebrow="Legal">
+    <InfoPage title="Terms & Conditions" eyebrow="Legal" description="Terms for shopping at Preeti & You: orders, payments, prices inclusive of taxes, and returns.">
       <h2>Using this store</h2>
       <p>By browsing or placing an order on Preeti &amp; You, you agree to these terms. Product descriptions, images and prices are provided for guidance and may change without notice.</p>
       <h2>Orders and payments</h2>
       <p>Orders are confirmed only after successful payment. Prices are inclusive of applicable taxes unless stated otherwise. Delivery charges, if any, are displayed at checkout.</p>
       <h2>Returns and exchanges</h2>
-      <p>Returns are handled as described in our <Link className="link" to="/return-order">Returns &amp; Refunds</Link> policy.</p>
+      <p>Returns are handled as described in our <Link className="link" to="/returns">Returns &amp; Refunds</Link> policy.</p>
       <h2>Contact</h2><p>Questions about these terms? Email <a className="link" href="mailto:preetiandyou01@gmail.com">preetiandyou01@gmail.com</a>.</p>
     </InfoPage>
   );
@@ -194,7 +201,7 @@ export function Terms() {
 
 export function Privacy() {
   return (
-    <InfoPage title="Privacy Policy" eyebrow="Your Data">
+    <InfoPage title="Privacy Policy" eyebrow="Your Data" description="How Preeti & You collects and uses your name, contact details and address to make and deliver your gifts. Payments are handled securely by Shopify.">
       <p>We collect only the information needed to process your gift orders, personalization details and delivery updates — such as your name, contact details, delivery address and order history.</p>
       <h2>How we use your information</h2>
       <ul><li>To customize, pack and deliver your gifts, and to provide support.</li><li>To send order updates and design previews on WhatsApp or email.</li><li>To improve our gift collections and website experience.</li></ul>
@@ -219,7 +226,7 @@ export function Hiring() {
 
 export function Dropshipping() {
   return (
-    <InfoPage title="Corporate & Bulk Gifting" eyebrow="Grow With Us">
+    <InfoPage title="Corporate & Bulk Gifting" eyebrow="Grow With Us" description="Corporate and bulk gifting from Preeti & You: festive hampers, return favours and personalised gifts for events, weddings and teams, delivered across India.">
       <p>Looking for festive hampers, return favours or bulk personalized gifts? Partner with Preeti &amp; You for curated hampers, photo frames and keepsakes tailored to your occasion.</p>
       <h2>Why partner with us</h2>
       <ul><li>Curated, personalized gifting catalogue with 2 design options</li><li>Premium gift packaging ready for events, weddings and festivals</li><li>Dedicated support from Delhi NCR across India</li><li>Flexible bulk &amp; custom pricing</li></ul>
