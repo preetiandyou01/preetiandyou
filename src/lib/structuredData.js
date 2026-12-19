@@ -182,3 +182,23 @@ export function productFaqs(product, priceText) {
       : 'Yes. It can be returned or exchanged within 14 days of delivery if unused and in its original packaging.'],
   ];
 }
+
+/**
+ * Local delivery for a Delhi NCR page: a Service by the store with the place it serves.
+ * `place` is a schema.org Place node (see placeSchema in src/data/localPages.js).
+ */
+export function localServiceSchema(page, place) {
+  if (!place) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${absoluteUrl(page.path)}#service`,
+    name: page.h1,
+    serviceType: 'Personalised gift delivery',
+    description: page.description,
+    url: absoluteUrl(page.path),
+    provider: { '@id': STORE_ID },
+    areaServed: place,
+    offers: { '@type': 'Offer', priceCurrency: 'INR', price: '0', description: 'Free delivery', url: absoluteUrl(page.path) },
+  };
+}

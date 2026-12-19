@@ -19,9 +19,10 @@ import { fileURLToPath } from 'node:url';
 import { LANDING_PAGES, PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFaqs, isGiftProduct } from '../src/data/landingPages.js';
 import { GUIDES, GUIDE_AUTHOR } from '../src/data/guides.js';
 import { categoryPagePath } from '../src/data/giftPages.js';
+import { placeSchema, localDeliveryLine } from '../src/data/localPages.js';
 import {
   SITE as STORE, STORE_ID, INDEX_ROBOTS, STORE_FAQS, absoluteUrl as abs, clipText as clip,
-  breadcrumbSchema, faqSchema, itemListSchema, productSchema, productFaqs, webPageSchema,
+  breadcrumbSchema, faqSchema, itemListSchema, productSchema, productFaqs, webPageSchema, localServiceSchema,
 } from '../src/lib/structuredData.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -249,7 +250,7 @@ async function main() {
       <p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, custom polaroids, portrait sketches, crochet gifts, gift hampers and trendy jewellery, and deliver them free anywhere in India.</p>
       ${keyFacts}
       <h2>Shop by gift type</h2><ul>${collections.map((lp) => `<li><a href="${esc(lp.path)}">${esc(lp.name)}</a></li>`).join('')}<li><a href="/build-your-hamper">Build your own hamper</a></li></ul>
-      ${PAGE_GROUPS.filter((g) => g.kind !== 'collection' && g.kind !== 'combo').map((g) => `<h2>Gifts ${esc(g.label.toLowerCase())}</h2>${linkList(g.pages.map((lp) => lp.path))}`).join('')}
+      ${PAGE_GROUPS.filter((g) => g.kind !== 'collection' && g.kind !== 'combo').map((g) => `<h2>Gifts ${esc(g.label[0].toLowerCase() + g.label.slice(1))}</h2>${linkList(g.pages.map((lp) => lp.path))}`).join('')}
       <h2>Bestselling gifts</h2><ul>${liveGifts.slice(0, 24).map(card).join('')}</ul>
       <p><a href="/shop">Shop all ${giftList.length} gifts</a> · <a href="/gifts">All gift ideas</a></p>
       <h2>Gift guides</h2>${linkList(GUIDES.map((g) => `/guides/${g.slug}`))}
@@ -408,16 +409,22 @@ async function main() {
     const dateLine = occasionDateLine(lp);
     const live = list.filter((p) => p.available !== false && p.price > 0);
     const from = live.length ? Math.min(...live.map((p) => p.price)) : 0;
+    // Breadcrumb trail: Gift ideas › (Gifts in Delhi NCR ›) (Gifts in Delhi ›) page.
+    const trail = [];
+    for (let up = lp.parent; up && up.path !== '/gifts'; up = PAGE_BY_PATH[up.path]?.parent) trail.unshift([up.name, up.path]);
+    trail.unshift(['Gift ideas', '/gifts']);
+    const place = placeSchema(lp);
     write(lp.path, page(template, {
       url: lp.path,
       title: `${lp.title} | Preeti & You`,
       description: lp.description,
       image: live[0]?.images[0],
       pageType: 'CollectionPage',
-      schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts'], [lp.name, lp.path]]), ...(list.length ? [itemListSchema(list, lp.h1)] : []), faqSchema(faqs)],
-      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/gifts">Gift ideas</a></nav>
+      schema: [crumbs([['Home', '/'], ...trail, [lp.name, lp.path]]), localServiceSchema(lp, place), ...(list.length ? [itemListSchema(list, lp.h1)] : []), faqSchema(faqs)],
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a>${trail.map(([n, u]) => ` › <a href="${esc(u)}">${esc(n)}</a>`).join('')}</nav>
         <h1>${esc(lp.h1)}</h1>
         <p>${esc(lp.intro)}</p>
+        ${place ? `<p>${esc(localDeliveryLine(lp.place.name))}</p>` : ''}
         ${dateLine ? `<p>${esc(dateLine)} Order 7–10 days ahead for personalised gifts.</p>` : ''}
         <p>${list.length} gifts${from ? `, from ${rupees(from)}` : ''}. Prices include taxes. Free delivery across India. 2 design options before printing. WhatsApp: ${PHONE}.</p>
         ${lp.picks?.length ? `<h2>Popular picks</h2><ol>${lp.picks.map(([n, why]) => `<li><b>${esc(n)}</b>: ${esc(why)}</li>`).join('')}</ol>` : ''}

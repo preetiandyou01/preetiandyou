@@ -5,6 +5,8 @@ import { useStore } from '../context/StoreContext';
 import { ProductGrid } from '../components/ProductCard';
 import { Breadcrumbs } from '../components/Common';
 import { Seo, SITE, breadcrumbSchema, faqSchema, itemListSchema } from '../lib/seo';
+import { localServiceSchema } from '../lib/structuredData';
+import { placeSchema, localDeliveryLine } from '../data/localPages';
 import { PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFaqs } from '../data/landingPages';
 import { GUIDES, GUIDE_BY_SLUG, GUIDE_AUTHOR } from '../data/guides';
 import { findGift } from '../data/giftFinder';
@@ -69,7 +71,14 @@ export function GiftLandingPage() {
   const from = live.length ? Math.min(...live.map((p) => Number(p.price))) : 0;
   const dateLine = occasionDateLine(page);
   const faqs = pageFaqs(page);
-  const parent = page.kind === 'collection' ? { name: 'Gift types', path: '/gifts' } : { name: 'Gift ideas', path: '/gifts' };
+  const parent = page.parent || (page.kind === 'collection' ? { name: 'Gift types', path: '/gifts' } : { name: 'Gift ideas', path: '/gifts' });
+  // Delhi NCR pages: Gift ideas › Gifts in Delhi NCR › (Gifts in Delhi ›) page.
+  const trail = [
+    ...(parent.path !== '/gifts' ? [{ name: 'Gift ideas', path: '/gifts' }] : []),
+    ...(PAGE_BY_PATH[parent.path]?.parent && PAGE_BY_PATH[parent.path].parent.path !== '/gifts' ? [PAGE_BY_PATH[parent.path].parent] : []),
+    parent,
+  ];
+  const place = placeSchema(page);
   const guides = GUIDES.filter((g) => g.productsFrom === page.path || g.related.includes(page.path) || page.related.includes(`/guides/${g.slug}`));
 
   return (
@@ -80,17 +89,19 @@ export function GiftLandingPage() {
         path={page.path}
         image={live[0]?.images?.[0]}
         schema={[
-          breadcrumbSchema([{ name: 'Home', path: '/' }, parent, { name: page.name, path: page.path }]),
+          breadcrumbSchema([{ name: 'Home', path: '/' }, ...trail, { name: page.name, path: page.path }]),
+          localServiceSchema(page, place),
           list.length ? itemListSchema(list, page.h1) : null,
           faqSchema(faqs),
         ]}
       />
-      <Breadcrumbs items={[{ label: parent.name, to: parent.path }, { label: page.name }]} />
+      <Breadcrumbs items={[...trail.map((c) => ({ label: c.name, to: c.path })), { label: page.name }]} />
 
       <header className="lp-hero">
         <h1>{page.h1}</h1>
         {/* Direct answer first: what search engines and AI assistants quote. */}
         <p className="lp-answer">{page.intro}</p>
+        {place && <p className="lp-date"><Truck size={16} aria-hidden="true" /> {localDeliveryLine(page.place.name)}</p>}
         {dateLine && <p className="lp-date"><CalendarDays size={16} aria-hidden="true" /> {dateLine} Order 7–10 days ahead for personalised gifts.</p>}
         <p className="lp-meta">
           {list.length > 0 && <>{list.length} gifts{from ? <> · from <b>{rupees(from)}</b></> : null} · </>}prices include taxes
