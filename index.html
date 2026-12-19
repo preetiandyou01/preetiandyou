@@ -17,15 +17,16 @@
     <!-- Default tags for crawlers that do not run JavaScript. The app replaces them per page (data-static-seo). -->
     <title data-static-seo>Preeti &amp; You — Personalised Gifts, Photo Frames, Hampers &amp; Jewellery</title>
     <meta data-static-seo name="description" content="Shop personalised gifts online at Preeti &amp; You: custom photo frames, polaroids, gift hampers and jewellery with free delivery on every order across India." />
+    <meta data-static-seo name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link data-static-seo rel="canonical" href="https://www.preetiandyou.com/" />
     <meta data-static-seo property="og:type" content="website" />
     <meta data-static-seo property="og:site_name" content="Preeti &amp; You" />
+    <meta data-static-seo property="og:locale" content="en_IN" />
     <meta data-static-seo property="og:title" content="Preeti &amp; You — Personalised Gifts with Free Delivery" />
     <meta data-static-seo property="og:description" content="Custom photo frames, polaroids, gift hampers and jewellery. Free delivery on every order across India." />
     <meta data-static-seo property="og:url" content="https://www.preetiandyou.com/" />
     <meta data-static-seo property="og:image" content="https://www.preetiandyou.com/images/brand/og-image.png" />
     <meta data-static-seo name="twitter:card" content="summary_large_image" />
-    <meta property="og:locale" content="en_IN" />
 
     <script type="application/ld+json">
       {
@@ -47,17 +48,40 @@
             "address": { "@type": "PostalAddress", "addressRegion": "Delhi NCR", "addressCountry": "IN" },
             "currenciesAccepted": "INR",
             "sameAs": ["https://www.instagram.com/preetiandyou"],
+            "knowsAbout": ["Personalised gifts", "Custom photo frames", "Polaroid prints", "Gift hampers", "Portrait sketches", "Crochet gifts", "Jewellery"],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Personalised gifts",
+              "itemListElement": [
+                { "@type": "OfferCatalog", "name": "Photo frames", "url": "https://www.preetiandyou.com/collections/photo-frames" },
+                { "@type": "OfferCatalog", "name": "Gift hampers", "url": "https://www.preetiandyou.com/collections/gift-hampers" },
+                { "@type": "OfferCatalog", "name": "Personalised gifts", "url": "https://www.preetiandyou.com/collections/personalised-gifts" },
+                { "@type": "OfferCatalog", "name": "Jewellery", "url": "https://www.preetiandyou.com/collections/jewellery" },
+                { "@type": "OfferCatalog", "name": "Crochet gifts", "url": "https://www.preetiandyou.com/collections/crochet-gifts" },
+                { "@type": "OfferCatalog", "name": "Portrait sketches", "url": "https://www.preetiandyou.com/collections/portrait-sketches" }
+              ]
+            },
             "contactPoint": {
               "@type": "ContactPoint",
               "telephone": "+91-7303757736",
               "contactType": "customer service",
-              "availableLanguage": ["English", "Hindi"]
+              "availableLanguage": ["English", "Hindi"],
+              "email": "preetiandyou01@gmail.com",
+              "areaServed": "IN",
+              "hoursAvailable": {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                "opens": "10:00",
+                "closes": "19:00"
+              }
             },
             "hasMerchantReturnPolicy": {
               "@type": "MerchantReturnPolicy",
               "applicableCountry": "IN",
               "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-              "merchantReturnDays": 14
+              "merchantReturnDays": 14,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "url": "https://www.preetiandyou.com/returns"
             }
           },
           {
@@ -80,7 +104,7 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <h1>Preeti &amp; You — Personalised Gifts Online in India</h1>
+      <p><b>Preeti &amp; You — Personalised Gifts Online in India</b></p>
       <p>Custom photo frames, polaroids, gift hampers and jewellery with free delivery on every order. WhatsApp: +91 73037 57736.</p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

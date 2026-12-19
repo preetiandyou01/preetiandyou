@@ -2,18 +2,27 @@
 /**
  * Runs after `vite build`. Writes crawlable HTML for search engines and AI
  * assistants that do not run JavaScript:
- *   dist/products/<handle>/index.html  title, meta, Product schema, readable content
- *   dist/shop, dist/faq, dist/about    the same for the main pages
+ *   dist/index.html                    the home page, with real content
+ *   dist/app.html                      neutral shell for every other app route (vercel.json)
+ *   dist/products/<handle>/index.html  title, meta, Product + FAQ schema, readable content
+ *   dist/<page>/index.html             shop, gift pages, guides, info and policy pages
  *   dist/sitemap.xml                   every public URL
- *   dist/llms.txt                      plain-text store summary with the product list
+ *   dist/llms.txt, dist/llms-full.txt  plain-text store summary and full answers for AI assistants
  * Products come from the Shopify Storefront API; if it cannot be reached, the
  * local src/data/new-products.json is used instead so the build never fails.
+ * Schema and store facts come from src/lib/structuredData.js, the same module
+ * the React app uses, so both always agree.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANDING_PAGES, PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFaqs } from '../src/data/landingPages.js';
+import { LANDING_PAGES, PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFaqs, isGiftProduct } from '../src/data/landingPages.js';
 import { GUIDES, GUIDE_AUTHOR } from '../src/data/guides.js';
+import { categoryPagePath } from '../src/data/giftPages.js';
+import {
+  SITE as STORE, STORE_ID, INDEX_ROBOTS, STORE_FAQS, absoluteUrl as abs, clipText as clip,
+  breadcrumbSchema, faqSchema, itemListSchema, productSchema, productFaqs, webPageSchema,
+} from '../src/lib/structuredData.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -28,21 +37,17 @@ for (const file of ['.env', '.env.local', '.env.production']) {
   }
 }
 
-// Fixed on purpose: the sitemap and canonicals must always use the real domain,
-// never a preview or *.vercel.app address from VITE_SITE_URL.
-const SITE = 'https://www.preetiandyou.com';
+// Always the real domain (see structuredData.js), never VITE_SITE_URL.
+const SITE = STORE.url;
 const DOMAIN = (process.env.VITE_SHOPIFY_STORE_DOMAIN || '').trim();
 const TOKEN = (process.env.VITE_SHOPIFY_STOREFRONT_TOKEN || '').trim();
 const VERSION = (process.env.VITE_SHOPIFY_API_VERSION || '2025-10').trim();
-const PHONE = '+91 73037 57736';
+const PHONE = STORE.phone;
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const abs = (p) => (/^https?:/.test(p) ? p : `${SITE}${p}`);
-const clip = (text, n = 160) => {
-  const t = String(text || '').replace(/\s+/g, ' ').trim();
-  return t.length > n ? `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : t;
-};
-const slug = (v) => String(v || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Same rule as slugify() in src/lib/format.js, so category slugs match the app.
+const slug = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const crumbs = (items) => breadcrumbSchema(items.map(([name, p]) => ({ name, path: p })));
 
 async function shopifyProducts() {
   if (!DOMAIN || !TOKEN) throw new Error('Shopify env not set');
@@ -77,6 +82,7 @@ async function shopifyProducts() {
     currency: node.priceRange.minVariantPrice.currencyCode,
     available: node.availableForSale,
     images: node.images.edges.map(({ node: img }) => img.url),
+    imageAlts: node.images.edges.map(({ node: img }) => img.altText || ''),
     sku: node.variants.edges[0]?.node.sku || node.handle,
     updatedAt: node.updatedAt,
   }));
@@ -85,6 +91,7 @@ async function shopifyProducts() {
 function localProducts() {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'src/data/new-products.json'), 'utf8'));
   return data.products.map((p) => ({
+    tags: p.tags || [],
     handle: p.handle,
     title: p.title,
     description: p.description,
@@ -93,34 +100,46 @@ function localProducts() {
     currency: 'INR',
     available: true,
     images: (p.src || []).map((_, i) => `/images/products/new/${p.handle}-${i + 1}.jpg`),
+    imageAlts: [],
     sku: p.sku,
   }));
 }
 
 const FAQS = [
-  ['What does Preeti & You sell?', 'Personalised gifts online in India: custom collage and wall photo frames, custom polaroid prints, gift hampers and trendy jewellery such as pendant necklaces, charm bracelets and earring sets.'],
-  ['How much do gifts cost?', 'Gifts are pocket-friendly. The current price is shown on each product page and includes all taxes; delivery is always free.'],
-  ['Is delivery free?', 'Yes. Delivery is free on every order across India, with no minimum order value.'],
-  ['How long does delivery take?', 'Usually 4–7 business days anywhere in India. Personalised gifts may take 1–2 extra days to prepare.'],
-  ['Can I personalise a gift?', `Yes. After ordering, send your photos, names or message on WhatsApp at ${PHONE} (DM ‘GIFT’). Personalised gifts come with 2 design options.`],
-  ['Can I return or exchange a gift?', 'Items that are not personalised can be returned or exchanged within 14 days if unused and in original packaging. Personalised items are replaced if they arrive damaged.'],
+  ...STORE_FAQS,
+  ['Can I cancel my order?', `You can cancel an order before it is customised or shipped. Message us on WhatsApp (${PHONE}) with your order number.`],
 ];
 
-function page(template, { url, title, description, image, type = 'website', schema = [], body }) {
+/** Fills the template's head and #root for one URL. */
+function page(template, { url, title, description, image, imageAlt, type = 'website', pageType, schema = [], body, product }) {
+  const text = clip(description, 160);
+  const img = abs(image || STORE.ogImage);
+  const ld = [webPageSchema({ path: url, title, description: text, type: pageType, image }), ...schema].filter(Boolean);
   const head = [
     `<title data-static-seo>${esc(title)}</title>`,
-    `<meta data-static-seo name="description" content="${esc(description)}" />`,
+    `<meta data-static-seo name="description" content="${esc(text)}" />`,
+    `<meta data-static-seo name="robots" content="${INDEX_ROBOTS}" />`,
     `<link data-static-seo rel="canonical" href="${esc(abs(url))}" />`,
     `<meta data-static-seo property="og:type" content="${type}" />`,
     `<meta data-static-seo property="og:site_name" content="Preeti &amp; You" />`,
+    `<meta data-static-seo property="og:locale" content="${STORE.locale}" />`,
     `<meta data-static-seo property="og:title" content="${esc(title)}" />`,
-    `<meta data-static-seo property="og:description" content="${esc(description)}" />`,
+    `<meta data-static-seo property="og:description" content="${esc(text)}" />`,
     `<meta data-static-seo property="og:url" content="${esc(abs(url))}" />`,
-    `<meta data-static-seo property="og:image" content="${esc(abs(image || '/images/brand/og-image.png'))}" />`,
+    `<meta data-static-seo property="og:image" content="${esc(img)}" />`,
+    `<meta data-static-seo property="og:image:alt" content="${esc(imageAlt || title)}" />`,
+    ...(product ? [
+      `<meta data-static-seo property="product:price:amount" content="${Number(product.price).toFixed(2)}" />`,
+      `<meta data-static-seo property="product:price:currency" content="${esc(product.currency || 'INR')}" />`,
+      `<meta data-static-seo property="product:availability" content="${product.available === false ? 'out of stock' : 'in stock'}" />`,
+    ] : []),
+    `<meta data-static-seo name="twitter:title" content="${esc(title)}" />`,
+    `<meta data-static-seo name="twitter:description" content="${esc(text)}" />`,
+    `<meta data-static-seo name="twitter:image" content="${esc(img)}" />`,
     `<meta data-static-seo name="twitter:card" content="summary_large_image" />`,
-    ...schema.map((s) => `<script data-static-seo type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`),
+    ...ld.map((s) => `<script data-static-seo type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ');
-  let html = template.replace(/<!-- Default tags[\s\S]*?<meta data-static-seo name="twitter:card"[^>]*>/, head);
+  const html = template.replace(/<!-- Default tags[\s\S]*?<meta data-static-seo name="twitter:card"[^>]*>/, head);
   // Readable content inside #root; React replaces it as soon as the app starts.
   return html.replace('<div id="root"></div>', `<div id="root"><div class="prerender">${body}</div></div>`);
 }
@@ -131,47 +150,20 @@ function write(url, html) {
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
 
-const productSchema = (p) => ({
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: p.title,
-  description: p.description || p.title,
-  image: p.images.map(abs),
-  sku: p.sku,
-  brand: { '@type': 'Brand', name: 'Preeti & You' },
-  category: p.productType || undefined,
-  url: abs(`/products/${p.handle}`),
-  offers: {
-    '@type': 'Offer',
-    url: abs(`/products/${p.handle}`),
-    priceCurrency: p.currency || 'INR',
-    price: Number(p.price).toFixed(2),
-    availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-    itemCondition: 'https://schema.org/NewCondition',
-    shippingDetails: {
-      '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
-      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
-    },
-    hasMerchantReturnPolicy: {
-      '@type': 'MerchantReturnPolicy',
-      applicableCountry: 'IN',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 14,
-    },
-  },
-});
-
-const crumbs = (items) => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(url) })),
-});
-
 async function main() {
   const templatePath = path.join(dist, 'index.html');
   if (!fs.existsSync(templatePath)) throw new Error('Run vite build first: dist/index.html is missing');
   const template = fs.readFileSync(templatePath, 'utf8');
+  if (!/<!-- Default tags[\s\S]*?data-static-seo name="twitter:card"/.test(template)) {
+    throw new Error('index.html default SEO block not found; prerendered pages would keep the home page tags');
+  }
+
+  // Every route without its own file (cart, account, a product added after this build …)
+  // gets this shell: same app, no canonical, so it never claims to be the home page.
+  fs.writeFileSync(
+    path.join(dist, 'app.html'),
+    template.replace(/\s*<link data-static-seo rel="canonical"[^>]*>/, '').replace(/\s*<meta data-static-seo property="og:url"[^>]*>/, ''),
+  );
 
   let products;
   let source = 'shopify';
@@ -185,75 +177,231 @@ async function main() {
 
   const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
   const card = (p) => `<li><a href="/products/${esc(p.handle)}">${esc(p.title)}</a> — ${rupees(p.price)}${p.productType ? ` · ${esc(p.productType)}` : ''}</li>`;
-
-  for (const p of products) {
-    const cat = slug(p.productType);
-    const description = clip(`${p.title} at ${rupees(p.price)} with free delivery across India. ${p.description || ''}`);
-    write(`/products/${p.handle}`, page(template, {
-      url: `/products/${p.handle}`,
-      title: `${p.title} – ${rupees(p.price)} | Preeti & You`,
-      description,
-      image: p.images[0],
-      type: 'product',
-      schema: [productSchema(p), crumbs([['Home', '/'], ['Shop', '/shop'], ...(cat ? [[p.productType, `/shop?category=${cat}`]] : []), [p.title, `/products/${p.handle}`]])],
-      body: `<nav><a href="/">Home</a> › <a href="/shop">Shop</a></nav>
-        <h1>${esc(p.title)}</h1>
-        ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)}" width="600" />` : ''}
-        <p><b>Price:</b> ${rupees(p.price)} (inclusive of all taxes) · <b>Delivery:</b> free across India · ${p.available ? 'In stock' : 'Out of stock'}</p>
-        <p>${esc(p.description || '')}</p>
-        <p>Personalise or ask a question on WhatsApp: ${PHONE}.</p>`,
-    }));
-  }
+  const faqHtml = (faqs, heading = 'Frequently asked questions') => `<h2>${esc(heading)}</h2>${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
+  const nameOf = (u) => PAGE_BY_PATH[u]?.name || GUIDES.find((g) => `/guides/${g.slug}` === u)?.title || (u === '/build-your-hamper' ? 'Build your own hamper' : u);
+  const linkList = (paths) => `<ul>${paths.map((u) => `<li><a href="${esc(u)}">${esc(nameOf(u))}</a></li>`).join('')}</ul>`;
+  const categoryPath = (p) => {
+    const c = slug(p.productType);
+    return c ? (categoryPagePath(c) || `/shop?category=${c}`) : '/shop';
+  };
+  const keyFacts = `<ul>
+        <li>Free delivery on every order across India, usually in 4–7 business days.</li>
+        <li>Prices include all taxes. Secure checkout by Shopify.</li>
+        <li>Personalised gifts: send photos or names on WhatsApp ${PHONE}; 2 design options before printing.</li>
+        <li>Returns within 14 days on items that are not personalised.</li>
+      </ul>`;
 
   // Single items for Build Your Hamper are sold inside a hamper, not on /shop.
   const isItem = (p) => (p.tags || []).includes('hamper-item');
   const shopList = products.filter((p) => !isItem(p));
   const hamperItems = products.filter(isItem);
+  const giftList = products.filter(isGiftProduct);
+  const liveGifts = giftList.filter((p) => p.available !== false && p.price > 0);
 
+  /* ---- Products ---- */
+  for (const p of products) {
+    const catPath = categoryPath(p);
+    const price = rupees(p.price);
+    const faqs = productFaqs(p, price);
+    const related = giftList.filter((o) => o.handle !== p.handle && o.productType === p.productType && o.available !== false).slice(0, 6);
+    const description = clip(`${p.title} at ${price} with free delivery across India. ${p.description || ''}`);
+    write(`/products/${p.handle}`, page(template, {
+      url: `/products/${p.handle}`,
+      title: `${p.title} – ${price} | Preeti & You`,
+      description,
+      image: p.images[0],
+      imageAlt: p.imageAlts?.[0] || p.title,
+      type: 'product',
+      pageType: 'ItemPage',
+      product: p,
+      schema: [
+        productSchema(p),
+        crumbs([['Home', '/'], ['Shop', '/shop'], ...(p.productType ? [[p.productType, catPath]] : []), [p.title, `/products/${p.handle}`]]),
+        faqSchema(faqs),
+      ],
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/shop">Shop</a>${p.productType ? ` › <a href="${esc(catPath)}">${esc(p.productType)}</a>` : ''}</nav>
+        <h1>${esc(p.title)}</h1>
+        ${p.images.slice(0, 3).map((src, i) => `<img src="${esc(src)}" alt="${esc(p.imageAlts?.[i] || `${p.title}${i ? ` – photo ${i + 1}` : ''}`)}" width="600" loading="lazy" />`).join('')}
+        <dl>
+          <dt>Price</dt><dd>${price} (inclusive of all taxes)</dd>
+          <dt>Delivery</dt><dd>Free across India, usually 4–7 business days</dd>
+          <dt>Availability</dt><dd>${p.available === false ? 'Out of stock' : 'In stock'}</dd>
+          ${p.productType ? `<dt>Category</dt><dd><a href="${esc(catPath)}">${esc(p.productType)}</a></dd>` : ''}
+          <dt>Sold by</dt><dd>Preeti &amp; You, Delhi NCR</dd>
+        </dl>
+        <h2>About this gift</h2>
+        ${String(p.description || '').split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('')}
+        ${faqHtml(faqs, 'Questions about this gift')}
+        ${related.length ? `<h2>You may also like</h2><ul>${related.map(card).join('')}</ul>` : ''}
+        <p>Ask a question or personalise on WhatsApp: ${PHONE}.</p>`,
+    }));
+  }
+
+  /* ---- Home ---- */
+  const collections = LANDING_PAGES.filter((lp) => lp.kind === 'collection');
+  write('/', page(template, {
+    url: '/',
+    title: 'Preeti & You — Personalised Gifts, Photo Frames, Hampers & Jewellery',
+    description: 'Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery with free delivery on every order across India.',
+    pageType: 'WebPage',
+    schema: [faqSchema(STORE_FAQS.slice(0, 6)), liveGifts.length ? itemListSchema(liveGifts, 'Bestselling gifts') : null],
+    body: `<h1>Personalised Gifts Online in India</h1>
+      <p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, custom polaroids, portrait sketches, crochet gifts, gift hampers and trendy jewellery, and deliver them free anywhere in India.</p>
+      ${keyFacts}
+      <h2>Shop by gift type</h2><ul>${collections.map((lp) => `<li><a href="${esc(lp.path)}">${esc(lp.name)}</a></li>`).join('')}<li><a href="/build-your-hamper">Build your own hamper</a></li></ul>
+      ${PAGE_GROUPS.filter((g) => g.kind !== 'collection' && g.kind !== 'combo').map((g) => `<h2>Gifts ${esc(g.label.toLowerCase())}</h2>${linkList(g.pages.map((lp) => lp.path))}`).join('')}
+      <h2>Bestselling gifts</h2><ul>${liveGifts.slice(0, 24).map(card).join('')}</ul>
+      <p><a href="/shop">Shop all ${giftList.length} gifts</a> · <a href="/gifts">All gift ideas</a></p>
+      <h2>Gift guides</h2>${linkList(GUIDES.map((g) => `/guides/${g.slug}`))}
+      ${faqHtml(STORE_FAQS.slice(0, 6), 'Gifting questions, answered')}`,
+  }));
+
+  /* ---- Shop and hamper builder ---- */
   write('/shop', page(template, {
     url: '/shop',
-    title: 'Shop All Gifts Online – Free Delivery | Preeti & You',
+    title: 'Buy All Gifts Online – Free Delivery | Preeti & You',
     description: 'Shop personalised photo frames, polaroids, gift hampers and jewellery at Preeti & You. Free delivery on every order across India.',
-    schema: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'All gifts', itemListElement: shopList.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) }],
-    body: `<h1>Shop All Gifts</h1><ul>${shopList.map(card).join('')}</ul>`,
+    pageType: 'CollectionPage',
+    schema: [itemListSchema(shopList, 'All gifts'), crumbs([['Home', '/'], ['Shop', '/shop']])],
+    body: `<h1>Shop All Gifts</h1><p>${shopList.length} gifts. Prices include taxes; delivery is free across India.</p>
+      <h2>Shop by gift type</h2><ul>${collections.map((lp) => `<li><a href="${esc(lp.path)}">${esc(lp.name)}</a></li>`).join('')}</ul>
+      <h2>All gifts</h2><ul>${shopList.map(card).join('')}</ul>`,
   }));
 
   write('/build-your-hamper', page(template, {
     url: '/build-your-hamper',
     title: 'Build Your Own Gift Hamper – Free Delivery | Preeti & You',
     description: 'Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with jewellery, jhumkas, hair accessories, beauty, chocolates and cards.',
-    body: `<h1>Build Your Own Hamper</h1><p>Step 1: choose an occasion box (Birthday, Love &amp; Anniversary, Sorry, Christmas &amp; New Year). Step 2: add the gifts you like. We pack everything together with lights, a ribbon and your message. Free delivery across India.</p><ul>${hamperItems.map(card).join('')}</ul>`,
+    schema: [crumbs([['Home', '/'], ['Build your own hamper', '/build-your-hamper']]), {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: 'How to build your own gift hamper at Preeti & You',
+      step: [
+        { '@type': 'HowToStep', name: 'Choose an occasion box', text: 'Pick a Birthday, Love & Anniversary, Sorry, or Christmas & New Year box.' },
+        { '@type': 'HowToStep', name: 'Add the gifts you like', text: 'Fill it with jewellery, hair accessories, beauty items, chocolates and cards.' },
+        { '@type': 'HowToStep', name: 'Add your message', text: 'We pack everything together with lights, a ribbon and your message, and deliver free across India.' },
+      ],
+    }],
+    body: `<h1>Build Your Own Hamper</h1><p>Step 1: choose an occasion box (Birthday, Love &amp; Anniversary, Sorry, Christmas &amp; New Year). Step 2: add the gifts you like. We pack everything together with lights, a ribbon and your message. Free delivery across India.</p><ul>${hamperItems.map(card).join('')}</ul>
+      <p>Read the guide: <a href="/guides/build-the-perfect-gift-hamper">How to build the perfect gift hamper</a>.</p>`,
   }));
 
-  write('/faq', page(template, {
-    url: '/faq',
+  /* ---- Store information and policy pages ---- */
+  const info = (url, crumb, { title, description, pageType, schema = [], body }) => write(url, page(template, {
+    url, title, description, pageType,
+    schema: [...schema, crumbs([['Home', '/'], [crumb, url]])],
+    body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › ${esc(crumb)}</nav>${body}`,
+  }));
+
+  info('/faq', 'FAQ', {
     title: 'Frequently Asked Questions | Preeti & You',
-    description: 'Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation and returns.',
-    schema: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
+    description: 'Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment.',
+    schema: [faqSchema(FAQS)],
     body: `<h1>Frequently Asked Questions</h1>${FAQS.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}`,
-  }));
+  });
 
-  write('/about', page(template, {
-    url: '/about',
+  info('/about', 'About', {
     title: 'Our Story – About Preeti & You',
     description: 'Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India.',
-    body: `<h1>About Preeti &amp; You</h1><p>Preeti &amp; You is an online gift store from Delhi NCR. We make personalised photo frames, polaroids, gift hampers and jewellery, with free delivery across India. WhatsApp: ${PHONE}.</p>`,
-  }));
+    pageType: 'AboutPage',
+    body: `<h1>About Preeti &amp; You</h1>
+      <p>Preeti &amp; You is an online gift store from Delhi NCR, India, with the tagline “${esc(STORE.tagline)}”. We make gifting personal: personalised photo frames, custom polaroids, curated gift hampers, portrait sketches, crochet gifts and trendy jewellery.</p>
+      <h2>Why Preeti &amp; You?</h2>
+      <ul><li>Personalised with 2 design options before printing.</li><li>Premium gift packaging for every occasion.</li><li>Pocket-friendly prices, including gifts under ₹299.</li><li>Free delivery on every order across India.</li></ul>
+      <h2>Gifts for every occasion</h2>${linkList(PAGE_GROUPS.find((g) => g.kind === 'occasion').pages.map((lp) => lp.path))}
+      <p>Contact: WhatsApp ${PHONE}, email ${esc(STORE.email)}, Instagram @preetiandyou.</p>`,
+  });
 
+  info('/contact', 'Contact', {
+    title: 'Contact Preeti & You – WhatsApp, Phone & Email',
+    description: `Contact Preeti & You for custom gifts and order help: WhatsApp or call ${PHONE}, email ${STORE.email}. Monday–Saturday, 10 AM–7 PM IST.`,
+    pageType: 'ContactPage',
+    body: `<h1>Contact Preeti &amp; You</h1>
+      <dl>
+        <dt>WhatsApp (DM “GIFT”)</dt><dd><a href="${esc(STORE.whatsapp)}">${PHONE}</a></dd>
+        <dt>Phone</dt><dd><a href="tel:${STORE.phoneE164}">${PHONE}</a></dd>
+        <dt>Email</dt><dd><a href="mailto:${esc(STORE.email)}">${esc(STORE.email)}</a></dd>
+        <dt>Instagram</dt><dd><a href="${esc(STORE.instagram)}">@preetiandyou</a></dd>
+        <dt>Location</dt><dd>${esc(STORE.area)} · ships across India</dd>
+        <dt>Business hours</dt><dd>${esc(STORE.hours)}</dd>
+      </dl>
+      <p>For quick answers about personalisation, delivery, returns and payment, see the <a href="/faq">FAQ</a>.</p>`,
+  });
+
+  info('/returns', 'Returns', {
+    title: 'Returns & Refunds Policy | Preeti & You',
+    description: 'Preeti & You return policy: unused items that are not personalised can be returned within 14 days of delivery; damaged personalised gifts are replaced. Refunds in 5–7 business days.',
+    body: `<h1>Returns &amp; Refunds Policy</h1>
+      <h2>Return eligibility</h2>
+      <ul><li>Items that are not personalised can be returned or exchanged within 14 days of delivery.</li><li>The item must be unused and in its original packaging with tags.</li><li>Personalised photo frames and custom-made gifts cannot be returned, but are replaced if they arrive damaged or defective (share an unboxing video within 48 hours).</li></ul>
+      <h2>How to return</h2><ol><li>Open My Orders in your account and choose the order.</li><li>Select Return / Exchange and give the reason.</li><li>We arrange a pickup or replacement and confirm the refund.</li></ol>
+      <h2>Refunds</h2><p>Refunds go to the original payment method after the product is received and checked, usually within 5–7 business days.</p>
+      <p>Help on WhatsApp: ${PHONE}.</p>`,
+  });
+
+  info('/terms', 'Terms & Conditions', {
+    title: 'Terms & Conditions | Preeti & You',
+    description: 'Terms for shopping at Preeti & You: orders, payments, prices inclusive of taxes, and returns.',
+    body: `<h1>Terms &amp; Conditions</h1>
+      <h2>Using this store</h2><p>By browsing or ordering on Preeti &amp; You you agree to these terms. Product descriptions, images and prices are for guidance and may change without notice.</p>
+      <h2>Orders and payments</h2><p>Orders are confirmed after successful payment. Prices include applicable taxes unless stated otherwise.</p>
+      <h2>Returns and exchanges</h2><p>See the <a href="/returns">Returns &amp; Refunds policy</a>.</p>
+      <h2>Contact</h2><p>Email ${esc(STORE.email)}.</p>`,
+  });
+
+  info('/privacy', 'Privacy Policy', {
+    title: 'Privacy Policy | Preeti & You',
+    description: 'How Preeti & You collects and uses your name, contact details and address to make and deliver your gifts. Payments are handled securely by Shopify.',
+    body: `<h1>Privacy Policy</h1>
+      <p>We collect only what is needed to make and deliver your gift: your name, contact details, delivery address, personalisation details and order history.</p>
+      <h2>How we use it</h2><ul><li>To personalise, pack and deliver your gifts and give support.</li><li>To send order updates and design previews on WhatsApp or email.</li><li>To improve our gifts and website.</li></ul>
+      <h2>Payments</h2><p>Payments are processed securely by Shopify. We do not store card, UPI or wallet details.</p>
+      <h2>Your choices</h2><p>Update your details in your account or email ${esc(STORE.email)} to ask for your data to be removed.</p>`,
+  });
+
+  info('/dropshipping', 'Corporate & Bulk Gifting', {
+    title: 'Corporate & Bulk Gifting | Preeti & You',
+    description: 'Corporate and bulk gifting from Preeti & You: festive hampers, return favours and personalised gifts for events, weddings and teams, delivered across India.',
+    body: `<h1>Corporate &amp; Bulk Gifting</h1>
+      <p>Festive hampers, return favours and personalised gifts in bulk for offices, events, weddings and festivals, delivered across India.</p>
+      <ul><li>Curated, personalised gifts with 2 design options.</li><li>Premium gift packaging for events and festivals.</li><li>Flexible bulk and custom pricing.</li></ul>
+      <p>Enquire on WhatsApp ${PHONE} (DM “GIFT”) or email ${esc(STORE.email)} with the subject “Bulk Gifting Enquiry”.</p>`,
+  });
+
+  info('/hiring', 'Careers', {
+    title: 'Careers at Preeti & You',
+    description: 'Work with Preeti & You, a creative gifting studio in Delhi NCR: gift and frame design, hamper curation, customer experience and social media roles.',
+    body: `<h1>Careers at Preeti &amp; You</h1>
+      <p>A creative gifting studio in Delhi NCR. Roles we hire for: gift and frame designer, hamper curation and packaging, customer experience on WhatsApp, and social media content creator.</p>
+      <p>Send your portfolio to ${esc(STORE.email)} with the role in the subject line.</p>`,
+  });
+
+  info('/categories', 'Categories', {
+    title: 'Gift Categories | Preeti & You',
+    description: 'Browse Preeti & You gifts by recipient, occasion, gift type and budget: photo frames, hampers, jewellery and gifts under ₹299.',
+    pageType: 'CollectionPage',
+    body: `<h1>Browse Gift Categories</h1>${PAGE_GROUPS.map((g) => `<h2>${esc(g.label)}</h2>${linkList(g.pages.map((lp) => lp.path))}`).join('')}`,
+  });
+
+  /* ---- Artists ---- */
   write('/artists', page(template, {
     url: '/artists',
     title: 'Our Artists · Become an Artist | Preeti & You',
     description: 'Meet the artists behind Preeti & You and join our artist family. Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts across India.',
+    pageType: 'CollectionPage',
+    schema: [crumbs([['Home', '/'], ['Our Artists', '/artists']])],
     body: '<h1>Our Dream Artist Family</h1><p>Sketch artists, crochet makers, jewellery designers and painters from across India create with Preeti &amp; You. Joining is free: send the artist form, upload your products after approval, and get paid on UPI.</p><p><a href="/artist">Become an Artist</a></p>',
   }));
 
-  /* ---- Gift landing pages, gift hub and guides (src/data/landingPages.js, guides.js) ---- */
-  const faqHtml = (faqs) => `<h2>Frequently asked questions</h2>${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
-  const faqLd = (faqs) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-  const listLd = (list, name) => ({ '@context': 'https://schema.org', '@type': 'ItemList', name, itemListElement: list.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/products/${p.handle}`), name: p.title })) });
-  const nameOf = (u) => PAGE_BY_PATH[u]?.name || GUIDES.find((g) => `/guides/${g.slug}` === u)?.title || (u === '/build-your-hamper' ? 'Build your own hamper' : u);
-  const linkList = (paths) => `<ul>${paths.map((u) => `<li><a href="${esc(u)}">${esc(nameOf(u))}</a></li>`).join('')}</ul>`;
+  write('/artist', page(template, {
+    url: '/artist',
+    title: 'Become an Artist · Sell with Preeti & You',
+    description: 'Handmade artists: sell your sketches, crochet, jewellery, paintings and personalised gifts on Preeti & You. Free to join, payouts on UPI.',
+    schema: [crumbs([['Home', '/'], ['Our Artists', '/artists'], ['Become an Artist', '/artist']])],
+    body: '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/artists">Our Artists</a></nav><h1>Become an Artist</h1><p>Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts with Preeti &amp; You. It is free to join: fill in the artist form, upload your products once approved, and receive payouts on UPI. We handle the store, checkout and delivery across India.</p>',
+  }));
 
+  /* ---- Gift landing pages, gift hub and guides (src/data/landingPages.js, guides.js) ---- */
   for (const lp of LANDING_PAGES) {
     const list = productsForLanding(products, lp);
     const faqs = pageFaqs(lp);
@@ -265,8 +413,9 @@ async function main() {
       title: `${lp.title} | Preeti & You`,
       description: lp.description,
       image: live[0]?.images[0],
-      schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts'], [lp.name, lp.path]]), ...(list.length ? [listLd(list, lp.h1)] : []), faqLd(faqs)],
-      body: `<nav><a href="/">Home</a> › <a href="/gifts">Gift ideas</a></nav>
+      pageType: 'CollectionPage',
+      schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts'], [lp.name, lp.path]]), ...(list.length ? [itemListSchema(list, lp.h1)] : []), faqSchema(faqs)],
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/gifts">Gift ideas</a></nav>
         <h1>${esc(lp.h1)}</h1>
         <p>${esc(lp.intro)}</p>
         ${dateLine ? `<p>${esc(dateLine)} Order 7–10 days ahead for personalised gifts.</p>` : ''}
@@ -282,6 +431,7 @@ async function main() {
     url: '/gifts',
     title: 'Gift Ideas by Person, Occasion & Budget | Preeti & You',
     description: 'Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India.',
+    pageType: 'CollectionPage',
     schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts']])],
     body: `<h1>Gift ideas</h1><p>Find the right gift by who it is for, the occasion or your budget. Free delivery across India.</p>
       ${PAGE_GROUPS.map((g) => `<h2>${esc(g.label)}</h2>${linkList(g.pages.map((p) => p.path))}`).join('')}
@@ -292,27 +442,42 @@ async function main() {
     url: '/guides',
     title: 'Gift Guides & Ideas | Preeti & You',
     description: 'Gift guides from Preeti & You: Valentine’s Week, birthday and anniversary ideas, how to choose a photo frame and how to build a gift hamper.',
+    pageType: 'CollectionPage',
     schema: [crumbs([['Home', '/'], ['Gift guides', '/guides']])],
     body: `<h1>Gift guides</h1>${GUIDES.map((g) => `<h2><a href="/guides/${g.slug}">${esc(g.title)}</a></h2><p>${esc(g.description)}</p>`).join('')}`,
   }));
 
   for (const g of GUIDES) {
     const url = `/guides/${g.slug}`;
-    const source = PAGE_BY_PATH[g.productsFrom];
-    const picks = source ? productsForLanding(products, source).filter((p) => p.available !== false).slice(0, 8) : [];
+    const sourcePage = PAGE_BY_PATH[g.productsFrom];
+    const picks = sourcePage ? productsForLanding(products, sourcePage).filter((p) => p.available !== false).slice(0, 8) : [];
     write(url, page(template, {
       url,
       title: `${g.title} | Preeti & You`,
       description: g.description,
       type: 'article',
       schema: [
-        { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, datePublished: g.published, dateModified: g.updated, author: { '@type': 'Organization', name: GUIDE_AUTHOR, url: SITE }, publisher: { '@type': 'Organization', name: 'Preeti & You', logo: { '@type': 'ImageObject', url: abs('/images/brand/logo-512.png') } }, mainEntityOfPage: abs(url) },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          '@id': `${abs(url)}#article`,
+          headline: g.title,
+          description: g.description,
+          abstract: g.answer,
+          datePublished: g.published,
+          dateModified: g.updated,
+          inLanguage: STORE.language,
+          author: { '@type': 'Organization', name: GUIDE_AUTHOR, url: SITE },
+          publisher: { '@id': STORE_ID },
+          mainEntityOfPage: abs(url),
+          speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.quick-answer'] },
+        },
         crumbs([['Home', '/'], ['Gift guides', '/guides'], [g.title, url]]),
-        faqLd(g.faqs),
+        faqSchema(g.faqs),
       ],
-      body: `<nav><a href="/">Home</a> › <a href="/guides">Gift guides</a></nav>
-        <article><h1>${esc(g.title)}</h1><p>By ${esc(GUIDE_AUTHOR)} · Updated ${g.updated}</p>
-        <p><b>Quick answer:</b> ${esc(g.answer)}</p>
+      body: `<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Gift guides</a></nav>
+        <article><h1>${esc(g.title)}</h1><p>By ${esc(GUIDE_AUTHOR)} · Updated <time datetime="${g.updated}">${g.updated}</time></p>
+        <p class="quick-answer"><b>Quick answer:</b> ${esc(g.answer)}</p>
         ${g.sections.map((s) => `<h2>${esc(s.h2)}</h2>${(s.paras || []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<dl>${s.list.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>` : ''}`).join('')}
         </article>
         ${picks.length ? `<h2>Shop the ideas</h2><ul>${picks.map(card).join('')}</ul>` : ''}
@@ -321,22 +486,24 @@ async function main() {
     }));
   }
 
+  /* ---- sitemap.xml ---- */
   const today = new Date().toISOString().slice(0, 10);
   // Category filters that now have their own landing page are listed by that page instead.
   const categories = ['gifts-for-her', 'gifts-for-couples', 'friendship-gifts', 'birthday-gifts', 'anniversary-gifts', 'festive-gifts'];
   const urls = [
-    ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/contact', '0.5', today],
-    ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
+    ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/artist', '0.4', today], ['/contact', '0.5', today],
+    ['/dropshipping', '0.4', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ['/gifts', '0.8', today], ['/guides', '0.7', today],
     ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
     ...GUIDES.map((g) => [`/guides/${g.slug}`, '0.7', g.updated]),
     ...categories.map((c) => [`/shop?category=${c}`, '0.5', today]),
     ...products.map((p) => [`/products/${p.handle}`, '0.8', (p.updatedAt || today).slice(0, 10)]),
   ];
+  const byUrl = new Map(products.map((p) => [`/products/${p.handle}`, p]));
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(([u, priority, lastmod]) => {
-    const product = products.find((p) => `/products/${p.handle}` === u);
+    const product = byUrl.get(u);
     const imgs = product ? product.images.slice(0, 3).map((src) => `\n    <image:image><image:loc>${esc(abs(src))}</image:loc></image:image>`).join('') : '';
     return `  <url>\n    <loc>${esc(abs(u))}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>${imgs}\n  </url>`;
   }).join('\n')}
@@ -344,11 +511,8 @@ ${urls.map(([u, priority, lastmod]) => {
 `;
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
 
-  const llms = `# Preeti & You
-
-> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, gift hampers and trendy jewellery at pocket-friendly prices (taxes included), with free delivery on every order across India.
-
-## Key facts
+  /* ---- llms.txt (summary) and llms-full.txt (full answers) for AI assistants ---- */
+  const facts = `## Key facts
 - Website: ${SITE}
 - Based in: Delhi NCR, India. Ships across India.
 - Prices: pocket-friendly, in INR, taxes included. Current prices are listed below and on each product page.
@@ -356,10 +520,18 @@ ${urls.map(([u, priority, lastmod]) => {
 - Personalisation: send photos, names or a message on WhatsApp ${PHONE} (DM "GIFT"); 2 design options are shared before printing.
 - Returns: items that are not personalised can be returned or exchanged within 14 days; damaged personalised items are replaced.
 - Payment: secure online checkout powered by Shopify.
-- Contact: WhatsApp ${PHONE}, email preetiandyou01@gmail.com, Instagram @preetiandyou.
+- Contact: WhatsApp ${PHONE}, email ${STORE.email}, Instagram @preetiandyou. Hours: ${STORE.hours}.`;
+  const intro = `# Preeti & You
+
+> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, portrait sketches, crochet gifts, gift hampers and trendy jewellery at pocket-friendly prices (taxes included), with free delivery on every order across India.`;
+  const productLines = giftList.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}${p.productType ? `, ${p.productType}` : ''}${p.available === false ? ', out of stock' : ''}. ${clip(p.description, 180)}`).join('\n');
+
+  const llms = `${intro}
+
+${facts}
 
 ## Products
-${products.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}${p.productType ? `, ${p.productType}` : ''}. ${clip(p.description, 180)}`).join('\n')}
+${productLines}
 
 ## Gift ideas
 ${PAGE_GROUPS.map((g) => `### ${g.label}\n${g.pages.map((p) => `- [${p.h1}](${abs(p.path)}): ${p.description}`).join('\n')}`).join('\n\n')}
@@ -372,12 +544,56 @@ ${GUIDES.map((g) => `- [${g.title}](${abs(`/guides/${g.slug}`)}): ${g.answer}`).
 - [All gift ideas](${abs('/gifts')})
 - [Build your own hamper](${abs('/build-your-hamper')})
 - [FAQ](${abs('/faq')})
+- [Returns & refunds](${abs('/returns')})
+- [Corporate & bulk gifting](${abs('/dropshipping')})
 - [About](${abs('/about')})
 - [Contact](${abs('/contact')})
+
+## Optional
+- [Full answers, gift guides and every gift page](${abs('/llms-full.txt')})
 `;
   fs.writeFileSync(path.join(dist, 'llms.txt'), llms);
 
-  console.log(`prerender-seo: ${products.length} products from ${source}; wrote product pages, sitemap.xml and llms.txt`);
+  const qa = (faqs) => faqs.map(([q, a]) => `**${q}**\n${a}`).join('\n\n');
+  const llmsFull = `${intro}
+
+${facts}
+
+## Frequently asked questions
+${qa(FAQS)}
+
+## Gift guides
+${GUIDES.map((g) => `### ${g.title}
+URL: ${abs(`/guides/${g.slug}`)} · Updated ${g.updated}
+
+Quick answer: ${g.answer}
+
+${g.sections.map((s) => `#### ${s.h2}\n${[...(s.paras || []), ...(s.list || []).map(([t, d]) => `- ${t}: ${d}`)].join('\n')}`).join('\n\n')}
+
+${qa(g.faqs)}`).join('\n\n')}
+
+## Gift ideas
+${LANDING_PAGES.map((lp) => {
+    const list = productsForLanding(products, lp).filter((p) => p.available !== false).slice(0, 8);
+    return `### ${lp.h1}
+URL: ${abs(lp.path)}
+
+${lp.intro}
+${lp.picks?.length ? `\nPopular picks:\n${lp.picks.map(([n, why]) => `- ${n}: ${why}`).join('\n')}\n` : ''}${list.length ? `\nGifts:\n${list.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}`).join('\n')}\n` : ''}
+${qa(lp.faqs || [])}`;
+  }).join('\n\n')}
+
+## All products
+${productLines}
+
+## Policies
+- Returns: unused items that are not personalised can be returned or exchanged within 14 days of delivery in original packaging. Personalised gifts are replaced if they arrive damaged (unboxing video within 48 hours). Refunds reach the original payment method in 5–7 business days. ${abs('/returns')}
+- Cancellation: before the order is personalised or shipped, on WhatsApp ${PHONE}.
+- Privacy: only order, contact and delivery details are kept; payments are handled by Shopify. ${abs('/privacy')}
+`;
+  fs.writeFileSync(path.join(dist, 'llms-full.txt'), llmsFull);
+
+  console.log(`prerender-seo: ${products.length} products from ${source}; wrote ${urls.length} sitemap URLs, page HTML, app.html, llms.txt and llms-full.txt`);
 }
 
 main().catch((error) => {

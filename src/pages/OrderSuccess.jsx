@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Check, ShoppingBag, MapPin, Mail } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatDate } from '../lib/format';
+import { Seo } from '../lib/seo';
 
 export default function OrderSuccess() {
   const { orderId } = useParams();
@@ -10,6 +11,7 @@ export default function OrderSuccess() {
 
   return (
     <div className="container">
+      <Seo title="Order placed" noindex />
       <div className="success-wrap">
         <div className="success-icon"><Check size={40} /></div>
         <h1 style={{ fontSize: 30, marginBottom: 10 }}>Your order is placed!</h1>

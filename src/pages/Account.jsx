@@ -4,6 +4,7 @@ import { LayoutDashboard, Package, Heart, MapPin, Settings, RotateCcw, LogOut, T
 import { useStore } from '../context/StoreContext';
 import { artistApi, connectArtist } from '../lib/artistApi';
 import { formatDate } from '../lib/format';
+import { Seo } from '../lib/seo';
 
 const linkIcons = {
   dashboard: LayoutDashboard, orders: Package, returns: RotateCcw, wishlist: Heart,
@@ -94,6 +95,7 @@ export function AccountLayout() {
 
   return (
     <div className="container">
+      <Seo title="My Account" noindex />
       <div className="account-layout">
         <aside className="account-side">
           <div className="account-user">

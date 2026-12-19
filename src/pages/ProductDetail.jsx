@@ -11,7 +11,8 @@ import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
-import { Seo, productSchema, breadcrumbSchema } from '../lib/seo';
+import { Seo, productSchema, breadcrumbSchema, productFaqs, faqSchema } from '../lib/seo';
+import { categoryPagePath } from '../data/giftPages';
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
@@ -45,7 +46,8 @@ function Accordion({ title, children, defaultOpen = false }) {
       <button type="button" className="accordion-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         {title} <ChevronDown size={16} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
       </button>
-      {open && <div className="accordion-body">{children}</div>}
+      {/* Kept in the page when closed so search engines can read the answers. */}
+      <div className="accordion-body" hidden={!open}>{children}</div>
     </div>
   );
 }
@@ -147,10 +149,13 @@ export default function ProductDetail() {
     ['SKU', variant?.sku || product.sku],
   ].filter(([, value]) => value);
 
+  // Categories with their own collection page link there, not to a /shop filter that redirects.
+  const categoryPath = categorySlug ? (categoryPagePath(categorySlug) || `/shop?category=${categorySlug}`) : '/shop';
+  const questions = productFaqs(product, rupees(displayPrice));
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Shop', path: '/shop' },
-    ...(product.productType && categorySlug ? [{ name: product.productType, path: `/shop?category=${categorySlug}` }] : []),
+    ...(product.productType && categorySlug ? [{ name: product.productType, path: categoryPath }] : []),
     { name: product.title, path: `/products/${product.handle}` },
   ];
   const summary = String(product.description || '').replace(/\s+/g, ' ').trim();
@@ -169,11 +174,12 @@ export default function ProductDetail() {
         image={images[0]}
         type="product"
         path={`/products/${product.handle}`}
-        schema={[productSchema(product, { price: displayPrice, available: variant?.available ?? product.available, sku: variant?.sku }), breadcrumbSchema(crumbs)]}
+        product={{ price: displayPrice, currency: product.currency, available: variant?.available ?? product.available }}
+        schema={[productSchema(product, { price: displayPrice, available: variant?.available ?? product.available, sku: variant?.sku }), breadcrumbSchema(crumbs), faqSchema(questions)]}
       />
       <Breadcrumbs items={[
         { label: 'Shop Gifts', to: '/shop' },
-        ...(product.productType ? [{ label: product.productType, to: categorySlug ? `/shop?category=${categorySlug}` : '/shop' }] : []),
+        ...(product.productType ? [{ label: product.productType, to: categoryPath }] : []),
         { label: product.title },
       ]} />
 
@@ -372,6 +378,14 @@ export default function ProductDetail() {
             <Accordion title="Delivery & Returns">
               Delivery is free on every order. Orders are typically delivered in 4–7 business days. Uncustomized items can be returned or exchanged within 14 days in unused, original condition.
             </Accordion>
+            <Accordion title="Questions about this gift">
+              {questions.map(([question, answer]) => (
+                <div key={question} style={{ marginBottom: 12 }}>
+                  <h3 style={{ fontSize: 14, margin: '0 0 4px' }}>{question}</h3>
+                  <p style={{ margin: 0 }}>{answer}</p>
+                </div>
+              ))}
+            </Accordion>
           </div>
         </div>
       </div>
@@ -397,7 +411,7 @@ export default function ProductDetail() {
 
       {similar.length > 0 && (
         <section className="section">
-          <SectionHead title="You May Also Like" description="More thoughtful gifts from Preeti & You" action={categorySlug ? `/shop?category=${categorySlug}` : '/shop'} />
+          <SectionHead title="You May Also Like" description="More thoughtful gifts from Preeti & You" action={categoryPath} />
           <ProductRow products={similar} />
         </section>
       )}
