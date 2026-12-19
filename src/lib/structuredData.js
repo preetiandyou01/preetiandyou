@@ -243,3 +243,28 @@ export const blogListSchema = (posts) => ({
     name: post.title,
   })),
 });
+
+/* ------------------------------------------------------------------ corporate gifting */
+
+/** Service node for the corporate new joinee kits page. */
+export function corporateServiceSchema(page) {
+  const url = absoluteUrl(page.path);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: 'New joinee kits and employee welcome hampers',
+    serviceType: 'Corporate gifting: employee onboarding kits',
+    description: page.description,
+    url,
+    provider: { '@id': STORE_ID },
+    areaServed: { '@type': 'Country', name: 'India' },
+    audience: { '@type': 'BusinessAudience', name: 'Companies, HR and people teams' },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'What a kit can include',
+      itemListElement: page.items.map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Product', name, description } })),
+    },
+    potentialAction: { '@type': 'CommunicateAction', name: 'Get a quote', target: `${url}#quote` },
+  };
+}

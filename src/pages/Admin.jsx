@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
+  ArrowLeft, Briefcase, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
   Plus, Search, Settings, ShoppingBag, Store, Users, Wallet, X,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
@@ -14,6 +14,7 @@ import ExpensesPanel from '../components/admin/ExpensesPanel';
 import SetupPanel from '../components/admin/SetupPanel';
 import ArtistsPanel from '../components/admin/ArtistsPanel';
 import BlogPanel from '../components/admin/BlogPanel';
+import LeadsPanel from '../components/admin/LeadsPanel';
 import SiteContentPanel from '../components/admin/SiteContentPanel';
 import { adminApi } from '../lib/adminApi';
 import '../styles/admin.css';
@@ -29,6 +30,7 @@ const TABS = [
   { id: 'orders', label: 'Orders', icon: ShoppingBag, live: true, group: 'General', badge: 'toShip' },
   { id: 'customers', label: 'Customers', icon: Users, live: true, group: 'General' },
   { id: 'products', label: 'Products & Stock', icon: Package, live: true, group: 'General', badge: 'lowStock' },
+  { id: 'leads', label: 'Leads', icon: Briefcase, live: true, group: 'General', badge: 'newLeads' },
   { id: 'artists', label: 'Artists', icon: Palette, live: true, group: 'General' },
   { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true, group: 'General' },
   { id: 'blog', label: 'Blog', icon: FileText, live: true, group: 'Grow' },
@@ -51,6 +53,16 @@ export default function Admin() {
   const [drawer, setDrawer] = useState(false);
   const [topSearch, setTopSearch] = useState('');
   const [badges, setBadges] = useState({});
+  // Keep the leads badge when the dashboard reports its own numbers.
+  const onSummary = useCallback((summary) => setBadges((b) => ({ ...b, ...summary })), []);
+
+  // New corporate enquiries show as a badge on the Leads tab.
+  useEffect(() => {
+    if (mode !== 'live') return undefined;
+    let alive = true;
+    adminApi('leads.list').then((r) => alive && setBadges((b) => ({ ...b, newLeads: r.newCount }))).catch(() => {});
+    return () => { alive = false; };
+  }, [mode]);
 
   useEffect(() => {
     if (!drawer) return undefined;
@@ -227,13 +239,15 @@ export default function Admin() {
           {needsServer ? (
             <SetupPanel local />
           ) : current.id === 'dashboard' ? (
-            <DashboardPanel go={go} onSummary={setBadges} />
+            <DashboardPanel go={go} onSummary={onSummary} />
           ) : current.id === 'orders' ? (
             <OrdersPanel key={intent?.at || 'orders'} intent={intent} />
           ) : current.id === 'customers' ? (
             <CustomersPanel key={intent?.at || 'customers'} intent={intent} />
           ) : current.id === 'products' ? (
             <ProductsPanel key={intent?.at || 'products'} intent={intent} />
+          ) : current.id === 'leads' ? (
+            <LeadsPanel onCount={(n) => setBadges((b) => ({ ...b, newLeads: n }))} />
           ) : current.id === 'artists' ? (
             <ArtistsPanel />
           ) : current.id === 'expenses' ? (

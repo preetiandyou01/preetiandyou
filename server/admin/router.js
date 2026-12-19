@@ -7,6 +7,7 @@ import { createActions } from './actions.js';
 import { createMarketplaceActions } from './marketplaceActions.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 import { createContentStore } from './content.js';
+import { createEnquiryStore } from './enquiries.js';
 
 const ACTIONS = {
   dashboard: 'dashboard',
@@ -44,6 +45,13 @@ const CONTENT_ACTIONS = {
   'content.site': 'siteGet',
   'content.siteSave': 'siteSave',
   'content.upload': 'upload',
+};
+
+// Corporate enquiries from the website form (enquiries.js)
+const LEAD_ACTIONS = {
+  'leads.list': 'adminList',
+  'leads.update': 'adminUpdate',
+  'leads.delete': 'adminDelete',
 };
 
 const MAX_BODY = 200_000;
@@ -85,6 +93,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
   const actions = createActions({ env, fetchImpl, now });
   const market = createMarketplaceActions({ env, fetchImpl, now }).admin;
   const content = createContentStore({ env, fetchImpl, ...(now ? { now } : {}) });
+  const leads = createEnquiryStore({ env, fetchImpl, ...(now ? { now } : {}) });
 
   return async function handler(req, res) {
     try {
@@ -134,6 +143,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
 
       if (MARKET_ACTIONS[action]) return send(res, 200, await market[MARKET_ACTIONS[action]](body));
       if (CONTENT_ACTIONS[action]) return send(res, 200, await content[CONTENT_ACTIONS[action]](body));
+      if (LEAD_ACTIONS[action]) return send(res, 200, await leads[LEAD_ACTIONS[action]](body));
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });
       const result = await actions[method](body);

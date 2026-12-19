@@ -229,6 +229,7 @@ export function Dropshipping() {
     <InfoPage title="Corporate & Bulk Gifting" eyebrow="Grow With Us" description="Corporate and bulk gifting from Preeti & You: festive hampers, return favours and personalised gifts for events, weddings and teams, delivered across India.">
       <p>Looking for festive hampers, return favours or bulk personalized gifts? Partner with Preeti &amp; You for curated hampers, photo frames and keepsakes tailored to your occasion.</p>
       <h2>Why partner with us</h2>
+      <p><b>Hiring?</b> See our <Link className="link" to="/corporate/new-joinee-kits">new joinee kits and employee welcome hampers</Link> and get a quote in a minute.</p>
       <ul><li>Curated, personalized gifting catalogue with 2 design options</li><li>Premium gift packaging ready for events, weddings and festivals</li><li>Dedicated support from Delhi NCR across India</li><li>Flexible bulk &amp; custom pricing</li></ul>
       <p>Enquire by emailing <a className="link" href="mailto:preetiandyou01@gmail.com?subject=Bulk%20Gifting%20Enquiry">preetiandyou01@gmail.com</a>, or DM <b>‘GIFT’</b> on <a className="link" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
     </InfoPage>

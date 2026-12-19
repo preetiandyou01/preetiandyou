@@ -56,6 +56,7 @@ const quickLinks = [
   ['Gift Ideas', '/gifts'],
   ['Gift Guides', '/guides'],
   ['Blog', '/blog'],
+  ['New Joinee Kits', '/corporate/new-joinee-kits'],
   ['Browse Categories', '/categories'],
   ['Our Story', '/about'],
   ['Track Order', '/track-order'],
