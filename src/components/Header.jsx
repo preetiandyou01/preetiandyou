@@ -286,7 +286,7 @@ export default function Header() {
                   <Link to="/" className="nv-row nv-row-soft"><span><HomeIcon size={16} /> Home</span></Link>
                   <Link to="/categories" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Browse Categories</span></Link>
                   <Link to="/shop?sort=discount" className="nv-row nv-row-soft"><span><Tag size={16} /> Best Deals</span></Link>
-                  <Link to="/artists" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Our Artists · Become an Artist</span></Link>
+                  <Link to="/artists" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Our Artists · Become a Vendor</span></Link>
                   <Link to="/wishlist" className="nv-row nv-row-soft"><span><Heart size={16} /> Wishlist</span>{wishlist.length > 0 && <em>{wishlist.length}</em>}</Link>
                   {user && <Link to="/account/orders" className="nv-row nv-row-soft"><span><Package size={16} /> My Orders</span></Link>}
                 </>

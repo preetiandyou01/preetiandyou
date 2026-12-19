@@ -54,6 +54,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
   ]);
   const metaobjects = []; // { id, type, handle, updatedAt, fields }
   const definitions = new Set();
+  const definitionFields = new Map();
   const publications = [
     { id: 'gid://shopify/Publication/1', catalog: { title: 'Channel Catalog 1 for Online Store' } },
     { id: 'gid://shopify/Publication/2', catalog: { title: 'Channel Catalog 2 for Point of Sale' } },
@@ -165,9 +166,15 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
 
   const handlers = {
     ArtistCustomer: ({ token }) => ({ customer: customerTokens.get(token) || null }),
-    MarketDefinition: ({ type }) => ({ metaobjectDefinitionByType: definitions.has(type) ? { id: `def-${type}` } : null }),
+    MarketDefinition: ({ type }) => ({ metaobjectDefinitionByType: definitions.has(type) ? { id: `def-${type}`, fieldDefinitions: (definitionFields.get(type) || []).map((key) => ({ key })) } : null }),
+    MarketAddFields: ({ id, definition }) => {
+      const type = id.replace(/^def-/, '');
+      definitionFields.set(type, [...(definitionFields.get(type) || []), ...definition.fieldDefinitions.map((f) => f.create.key)]);
+      return { metaobjectDefinitionUpdate: ok({ metaobjectDefinition: { id } }) };
+    },
     MarketCreateDefinition: ({ definition }) => {
       definitions.add(definition.type);
+      definitionFields.set(definition.type, (definition.fieldDefinitions || []).map((f) => f.key));
       return { metaobjectDefinitionCreate: ok({ metaobjectDefinition: { id: `def-${definition.type}` } }) };
     },
     MarketObjects: ({ type }) => ({ metaobjects: page(metaobjects.filter((o) => o.type === type)) }),

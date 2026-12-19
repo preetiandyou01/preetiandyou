@@ -438,19 +438,19 @@ async function main() {
   /* ---- Artists ---- */
   write('/artists', page(template, {
     url: '/artists',
-    title: 'Our Artists · Become an Artist | Preeti & You',
+    title: 'Our Artists · Become a Vendor | Preeti & You',
     description: 'Meet the artists behind Preeti & You and join our artist family. Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts across India.',
     pageType: 'CollectionPage',
     schema: [crumbs([['Home', '/'], ['Our Artists', '/artists']])],
-    body: '<h1>Our Dream Artist Family</h1><p>Sketch artists, crochet makers, jewellery designers and painters from across India create with Preeti &amp; You. Joining is free: send the artist form, upload your products after approval, and get paid on UPI.</p><p><a href="/artist">Become an Artist</a></p>',
+    body: '<h1>Our Dream Artist Family</h1><p>Sketch artists, crochet makers, jewellery designers and painters from across India create with Preeti &amp; You. Joining is free: send the artist form, upload your products after approval, and get paid on UPI.</p><p><a href="/artist">Become a Vendor</a></p>',
   }));
 
   write('/artist', page(template, {
     url: '/artist',
-    title: 'Become an Artist · Sell with Preeti & You',
-    description: 'Handmade artists: sell your sketches, crochet, jewellery, paintings and personalised gifts on Preeti & You. Free to join, payouts on UPI.',
-    schema: [crumbs([['Home', '/'], ['Our Artists', '/artists'], ['Become an Artist', '/artist']])],
-    body: '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/artists">Our Artists</a></nav><h1>Become an Artist</h1><p>Sell your handmade sketches, crochet, jewellery, paintings and personalised gifts with Preeti &amp; You. It is free to join: fill in the artist form, upload your products once approved, and receive payouts on UPI. We handle the store, checkout and delivery across India.</p>',
+    title: 'Become a Vendor · Sell with Preeti & You',
+    description: 'Artists and vendors: sell your handmade art, gifts, hampers and products on Preeti & You. Free to join, payouts on UPI.',
+    schema: [crumbs([['Home', '/'], ['Our Artists', '/artists'], ['Become a Vendor', '/artist']])],
+    body: '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/artists">Our Artists</a></nav><h1>Become a Vendor</h1><p>Artists and vendors can sell with Preeti &amp; You: handmade sketches, crochet, jewellery, paintings and personalised gifts, or gift items, hampers and products. It is free to join: fill in the vendor form, choose artist or vendor, upload your products once approved, and receive payouts on UPI. We handle the store, checkout and delivery across India.</p>',
   }));
 
   /* ---- Gift landing pages, gift hub and guides (src/data/landingPages.js, guides.js) ---- */

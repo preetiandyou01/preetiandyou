@@ -216,6 +216,7 @@ export function createMarketplaceActions(opts = {}) {
       const fields = {
         name, phone, city: clip(body.city, 80), instagram: clip(body.instagram, 200), bio: clip(body.bio, 1000),
         upi_id: clip(body.upiId, 100), email: session.email,
+        seller_type: body.sellerType === 'vendor' ? 'vendor' : 'artist',
       };
       if (artist) {
         need(['pending', 'rejected'].includes(artist.status), 'Aapka account pehle se approved hai. Profile mein badlav karo.');

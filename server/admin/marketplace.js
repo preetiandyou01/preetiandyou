@@ -26,6 +26,7 @@ export const ARTIST_CATEGORIES = [
 const CATEGORY_BY_SLUG = Object.fromEntries(ARTIST_CATEGORIES.map((c) => [c.slug, c]));
 
 export const ARTIST_STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
+export const SELLER_TYPES = ['artist', 'vendor'];
 export const TAG = {
   marketplace: 'marketplace',
   artist: (slug) => `artist-${slug}`,
@@ -227,6 +228,7 @@ export function normalizeArtist(node) {
     instagram: f.instagram || '',
     bio: f.bio || '',
     upiId: f.upi_id || '',
+    sellerType: SELLER_TYPES.includes(f.seller_type) ? f.seller_type : 'artist',
     status: ARTIST_STATUSES.includes(f.status) ? f.status : 'pending',
     remark: f.remark || '',
     updatedAt: node.updatedAt || null,
@@ -234,7 +236,7 @@ export function normalizeArtist(node) {
 }
 
 /** What an artist (or the public) may see about an artist. No UPI for others. */
-export const publicArtist = (a) => ({ storeName: a.storeName, slug: a.slug, city: a.city, instagram: a.instagram, bio: a.bio });
+export const publicArtist = (a) => ({ storeName: a.storeName, slug: a.slug, city: a.city, instagram: a.instagram, bio: a.bio, sellerType: a.sellerType });
 
 export function normalizePayout(node) {
   const f = fieldsOf(node);
@@ -341,6 +343,7 @@ const DEFINITIONS = {
       ['instagram', 'Instagram / portfolio', 'single_line_text_field'],
       ['bio', 'About', 'multi_line_text_field'],
       ['upi_id', 'UPI ID (payouts)', 'single_line_text_field'],
+      ['seller_type', 'Artist or vendor', 'single_line_text_field'],
       ['status', 'Status', 'single_line_text_field', true],
       ['remark', 'Admin remark', 'multi_line_text_field'],
     ],
@@ -375,7 +378,7 @@ export function createMarketplace({ env = process.env, fetchImpl = fetch, now = 
   async function ensureDefinition(type) {
     if (ensured.has(type)) return;
     const data = await gql(
-      `query MarketDefinition($type: String!) { metaobjectDefinitionByType(type: $type) { id } }`,
+      `query MarketDefinition($type: String!) { metaobjectDefinitionByType(type: $type) { id fieldDefinitions { key } } }`,
       { type }
     );
     if (!data.metaobjectDefinitionByType) {
@@ -396,6 +399,22 @@ export function createMarketplace({ env = process.env, fetchImpl = fetch, now = 
         }
       );
       assertNoUserErrors(created.metaobjectDefinitionCreate, 'Could not set up the artist marketplace');
+    } else if (data.metaobjectDefinitionByType.fieldDefinitions) {
+      // Fields added after the store was set up (e.g. seller_type) are created here.
+      const have = new Set(data.metaobjectDefinitionByType.fieldDefinitions.map((f) => f.key));
+      const missing = DEFINITIONS[type].fields.filter(([key]) => !have.has(key));
+      if (missing.length) {
+        const updated = await gql(
+          `mutation MarketAddFields($id: ID!, $definition: MetaobjectDefinitionUpdateInput!) {
+            metaobjectDefinitionUpdate(id: $id, definition: $definition) { metaobjectDefinition { id } userErrors { field message } }
+          }`,
+          {
+            id: data.metaobjectDefinitionByType.id,
+            definition: { fieldDefinitions: missing.map(([key, name, t]) => ({ create: { key, name, type: t, required: false } })) },
+          }
+        );
+        assertNoUserErrors(updated.metaobjectDefinitionUpdate, 'Could not update the artist marketplace');
+      }
     }
     ensured.add(type);
   }

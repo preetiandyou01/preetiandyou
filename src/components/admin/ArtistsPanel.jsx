@@ -60,7 +60,7 @@ function ArtistRow({ artist, earning, onStatus, busy }) {
   return (
     <div className="biz-card mk-artist">
       <div className="biz-card-head">
-        <h2>{artist.storeName} <span className="biz-muted">· {artist.name}</span></h2>
+        <h2>{artist.storeName} <span className="biz-muted">· {artist.name}</span> <span className={`biz-badge mk-type-${artist.sellerType || 'artist'}`}>{artist.sellerType === 'vendor' ? 'Vendor' : 'Artist'}</span></h2>
         <span className={`biz-badge mk-a-${artist.status}`}>{ARTIST_LABELS[artist.status]}</span>
       </div>
       <p className="biz-muted">

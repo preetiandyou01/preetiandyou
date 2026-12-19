@@ -1,4 +1,4 @@
-// Shared sections for the artist pages: /artists (Our Artists) and /artist (Become an Artist).
+// Shared sections for the artist pages: /artists (Our Artists) and /artist (Become a Vendor).
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, BadgeIndianRupee, Brush, Camera, Gem, HandHeart, Mail, Palette,
@@ -107,9 +107,9 @@ export function ArtistFaq() {
 
 export function ArtistCta({
   title = 'Ready to share your art with India?',
-  text = 'Join our artist family today. It is free, and our team will help you every step of the way.',
+  text = 'Join as an artist or a vendor today. It is free, and our team will help you every step of the way.',
   to = '/artist',
-  label = 'Become an Artist',
+  label = 'Become a Vendor',
 }) {
   return (
     <div className="container">
