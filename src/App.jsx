@@ -8,6 +8,7 @@ import Artists from './pages/Artists';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import { GiftLandingPage, GiftsHub, GuidesIndex, GuidePage } from './pages/GiftLanding';
+import { BlogIndex, BlogPost } from './pages/Blog';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
@@ -76,7 +77,8 @@ const router = createBrowserRouter([
       { path: '/collections/:slug', element: <GiftLandingPage /> },
       { path: '/guides', element: <GuidesIndex /> },
       { path: '/guides/:slug', element: <GuidePage /> },
-      { path: '/blog', element: <Navigate to="/guides" replace /> },
+      { path: '/blog', element: <BlogIndex /> },
+      { path: '/blog/:handle', element: <BlogPost /> },
       { path: '*', element: <NotFound /> },
     ],
   },

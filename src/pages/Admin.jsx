@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, Gift, Image as ImageIcon, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
+  ArrowLeft, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
   Plus, Search, Settings, ShoppingBag, Store, Users, Wallet, X,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
@@ -13,6 +13,8 @@ import ProductsPanel from '../components/admin/ProductsPanel';
 import ExpensesPanel from '../components/admin/ExpensesPanel';
 import SetupPanel from '../components/admin/SetupPanel';
 import ArtistsPanel from '../components/admin/ArtistsPanel';
+import BlogPanel from '../components/admin/BlogPanel';
+import SiteContentPanel from '../components/admin/SiteContentPanel';
 import { adminApi } from '../lib/adminApi';
 import '../styles/admin.css';
 import '../styles/market.css';
@@ -29,6 +31,8 @@ const TABS = [
   { id: 'products', label: 'Products & Stock', icon: Package, live: true, group: 'General', badge: 'lowStock' },
   { id: 'artists', label: 'Artists', icon: Palette, live: true, group: 'General' },
   { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true, group: 'General' },
+  { id: 'blog', label: 'Blog', icon: FileText, live: true, group: 'Grow' },
+  { id: 'content', label: 'Site content', icon: Type, live: true, group: 'Grow' },
   { id: 'social', label: 'Marketing & Social', icon: Megaphone, group: 'Grow' },
   { id: 'images', label: 'Site images', icon: ImageIcon, group: 'Grow' },
   { id: 'setup', label: 'Setup', icon: Settings, group: 'Account' },
@@ -234,10 +238,14 @@ export default function Admin() {
             <ArtistsPanel />
           ) : current.id === 'expenses' ? (
             <ExpensesPanel />
+          ) : current.id === 'blog' ? (
+            <BlogPanel />
+          ) : current.id === 'content' ? (
+            <SiteContentPanel />
           ) : current.id === 'social' ? (
             <SocialStudio />
           ) : current.id === 'images' ? (
-            <SiteImagesPanel />
+            <SiteImagesPanel live={mode === 'live'} />
           ) : (
             <SetupPanel local={mode === 'local'} />
           )}

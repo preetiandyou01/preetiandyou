@@ -5,6 +5,7 @@ import {
   Cake, Gem, PartyPopper, TreePine, Flower2, HandHeart, House, Users, Package, Palette, Smile,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useSiteContent } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
@@ -141,17 +142,21 @@ function SectionHead({ title, description, action, actionLabel = 'View all' }) {
 const HERO_ART = '/images/homepage/hero-gifts';
 
 function Hero({ fromPrice }) {
+  // Text set in Admin > Site content replaces the built-in hero copy, line by line.
+  const hero = useSiteContent().hero || {};
   return (
     <section className="fr-hero">
       <div className="container fr-hero-inner">
-        <span className="fr-eyebrow">Personalised gifts &amp; hampers for every occasion</span>
+        <span className="fr-eyebrow">{hero.eyebrow || 'Personalised gifts & hampers for every occasion'}</span>
         <h1>
-          Little gifts, big feelings.{' '}<br />
-          For your <span className="fr-accent">special someone.</span>
+          {hero.title || 'Little gifts, big feelings.'}{' '}<br />
+          {hero.accent ? <span className="fr-accent">{hero.accent}</span> : <>For your <span className="fr-accent">special someone.</span></>}
         </h1>
         <p className="fr-hero-text">
-          Photo frames, polaroids, jewellery, crochet and hampers, made with your photos and words.
-          {fromPrice ? <> Starting at <b>{rupees(fromPrice)}</b>,</> : null} with free delivery across India.
+          {hero.text || <>
+            Photo frames, polaroids, jewellery, crochet and hampers, made with your photos and words.
+            {fromPrice ? <> Starting at <b>{rupees(fromPrice)}</b>,</> : null} with free delivery across India.
+          </>}
         </p>
         <div className="fr-hero-cta">
           <Link className="btn btn-primary btn-lg" to="/shop">Shop gifts <ArrowRight size={16} /></Link>

@@ -61,7 +61,35 @@ function artistApiDev() {
   }
 }
 
+// Same for the public content API (/api/content): announcement bar, hero text, images, blog posts.
+function contentApiDev() {
+  let handler = null
+  return {
+    name: 'content-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/content', async (req, res) => {
+        if (!handler) {
+          const { createContentHandler } = await server.ssrLoadModule('/server/admin/contentRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createContentHandler({ env, fetchImpl })
+        }
+        req.url = `/api/content${req.url === '/' ? '' : req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev()],
 })

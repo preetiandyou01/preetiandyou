@@ -55,6 +55,7 @@ const quickLinks = [
   ['Best Deals', '/shop?sort=discount'],
   ['Gift Ideas', '/gifts'],
   ['Gift Guides', '/guides'],
+  ['Blog', '/blog'],
   ['Browse Categories', '/categories'],
   ['Our Story', '/about'],
   ['Track Order', '/track-order'],

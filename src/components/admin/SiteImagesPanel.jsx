@@ -1,21 +1,29 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, Check, Download, Image as ImageIcon, Link2, RotateCcw, Ruler, Trash2, Upload,
+  AlertTriangle, Check, Download, Globe, Image as ImageIcon, Link2, RotateCcw, Ruler, Trash2, Upload,
 } from 'lucide-react';
 import { IMAGE_GROUPS, SITE_IMAGE_DEFAULTS, ALL_SLOTS } from '../../lib/siteImages';
 import { useSiteImages } from '../../context/SiteImagesContext';
 import { fileToImageDataUrl } from '../../lib/imageFile';
+import { adminApi } from '../../lib/adminApi';
+import { clearContentCache } from '../../lib/contentApi';
 
 const ACCEPTED_URL = /^(https?:\/\/|\/|data:image\/)/i;
 
-/** The original "Site images" tool: change logo, banners and fallback images (saved in this browser). */
-export default function SiteImagesPanel() {
-  const { images, overrides, setImage, resetImage, resetAll, importOverrides, storageError } = useSiteImages();
+/**
+ * Change logo, banners and fallback images. Edits show in this browser first;
+ * with Shopify connected (live), "Publish" uploads them to Shopify Files and
+ * saves them in Site content so every visitor sees them.
+ */
+export default function SiteImagesPanel({ live = false }) {
+  const { images, overrides, published = {}, setPublishedContent, setImage, resetImage, resetAll, importOverrides, storageError } = useSiteImages();
+  const [publishing, setPublishing] = useState(false);
   const [drafts, setDrafts] = useState({});
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState(null);
   const importRef = useRef(null);
   const customCount = Object.keys(overrides).length;
+  const publishedCount = Object.keys(published).length;
 
   const flash = (type, text) => setNotice({ type, text });
 
@@ -54,7 +62,53 @@ export default function SiteImagesPanel() {
     }
   };
 
-  const resetSlot = (slot) => {
+  const savePublished = async (nextImages) => {
+    const { content } = await adminApi('content.siteSave', { content: { images: nextImages } });
+    clearContentCache();
+    setPublishedContent?.((prev) => ({ ...prev, images: content.images }));
+    return content.images;
+  };
+
+  /** Upload any embedded images, then save every custom image for all visitors. */
+  const publish = async () => {
+    if (!customCount) return;
+    setPublishing(true);
+    try {
+      const next = { ...published };
+      for (const [key, value] of Object.entries(overrides)) {
+        if (value.startsWith('data:')) {
+          const { url } = await adminApi('content.upload', { dataUrl: value, filename: key });
+          next[key] = url;
+        } else if (/^(https:\/\/|\/(?!\/))/.test(value)) {
+          next[key] = value;
+        }
+      }
+      for (const key of Object.keys(next)) if (next[key] === SITE_IMAGE_DEFAULTS[key]) delete next[key];
+      await savePublished(next);
+      resetAll();
+      setDrafts({});
+      flash('success', 'Published. Every visitor now sees these images (it can take about a minute).');
+    } catch (error) {
+      flash('error', error.message);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const resetSlot = async (slot) => {
+    if (!overrides[slot.key] && live && published[slot.key]) {
+      if (!window.confirm(`Put the default ${slot.label} back for every visitor?`)) return;
+      try {
+        const next = { ...published };
+        delete next[slot.key];
+        await savePublished(next);
+        setDrafts((prev) => ({ ...prev, [slot.key]: SITE_IMAGE_DEFAULTS[slot.key] || '' }));
+        flash('success', `${slot.label} is back to the default for everyone.`);
+      } catch (error) {
+        flash('error', error.message);
+      }
+      return;
+    }
     resetImage(slot.key);
     setDrafts((prev) => ({ ...prev, [slot.key]: SITE_IMAGE_DEFAULTS[slot.key] || '' }));
     flash('success', `${slot.label} reset to the site default.`);
@@ -103,7 +157,12 @@ export default function SiteImagesPanel() {
         <button className="btn btn-outline btn-sm" onClick={() => importRef.current?.click()}><Upload size={14} /> Import JSON</button>
         <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importJson} />
         <button className="btn btn-outline btn-sm" onClick={downloadJson}><Download size={14} /> Export JSON</button>
-        <button className="btn btn-outline btn-sm" onClick={resetEverything} disabled={!customCount}><Trash2 size={14} /> Reset all</button>
+        <button className="btn btn-outline btn-sm" onClick={resetEverything} disabled={!customCount}><Trash2 size={14} /> {live ? 'Discard unpublished' : 'Reset all'}</button>
+        {live && (
+          <button className="btn btn-primary btn-sm" onClick={publish} disabled={!customCount || publishing}>
+            <Globe size={14} /> {publishing ? 'Publishing…' : `Publish for all visitors${customCount ? ` (${customCount})` : ''}`}
+          </button>
+        )}
       </div>
       <section className="admin-intro">
         <h1>Change images &amp; banners</h1>
@@ -119,13 +178,24 @@ export default function SiteImagesPanel() {
             storefront visuals.
           </span>
         </div>
-        <div className="admin-note">
-          <AlertTriangle size={16} />
-          <span>
-            This dashboard is local to this browser. To publish your changes for every visitor, download
-            <b> site-images.json</b> and replace <code>src/data/site-images.json</code>, then rebuild / redeploy the site.
-          </span>
-        </div>
+        {live ? (
+          <div className="admin-note">
+            <Globe size={16} />
+            <span>
+              New images show only in this browser until you press <b>Publish for all visitors</b>. Publishing uploads them
+              to Shopify, so every customer sees them on every device.
+              {publishedCount ? ` ${publishedCount} image${publishedCount === 1 ? ' is' : 's are'} published right now.` : ''}
+            </span>
+          </div>
+        ) : (
+          <div className="admin-note">
+            <AlertTriangle size={16} />
+            <span>
+              Shopify is not connected, so changes stay in this browser only. Connect Shopify (Setup tab) to publish
+              them for every visitor, or download <b>site-images.json</b> and replace <code>src/data/site-images.json</code>.
+            </span>
+          </div>
+        )}
         {(notice || storageError) && (
           <div className={`admin-notice ${storageError || notice?.type === 'error' ? 'error' : 'success'}`}>
             {storageError || notice?.text}
@@ -143,7 +213,8 @@ export default function SiteImagesPanel() {
           <div className="admin-grid">
             {group.slots.map((slot) => {
               const value = images[slot.key] || '';
-              const custom = Boolean(overrides[slot.key]);
+              const custom = Boolean(overrides[slot.key]) || Boolean(published[slot.key]);
+              const unpublished = Boolean(overrides[slot.key]);
               return (
                 <article className="admin-card" key={slot.key}>
                   <div
@@ -155,7 +226,7 @@ export default function SiteImagesPanel() {
                     ) : (
                       <span className="admin-preview-empty"><ImageIcon size={22} /> {slot.emptyLabel || 'No image'}</span>
                     )}
-                    {custom && <span className="admin-pill">Custom</span>}
+                    {custom && <span className="admin-pill">{live && unpublished ? 'Not published' : 'Custom'}</span>}
                   </div>
                   <div className="admin-card-body">
                     <div className="admin-card-head">
@@ -215,7 +286,7 @@ export default function SiteImagesPanel() {
 
       <footer className="admin-footer">
         <Check size={14} /> {ALL_SLOTS.length} image slots available ·{' '}
-        {customCount ? `${customCount} customised` : 'everything is using the defaults'}
+        {customCount ? `${customCount} changed in this browser` : publishedCount ? `${publishedCount} published` : 'everything is using the defaults'}
       </footer>
     </>
   );
