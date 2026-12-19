@@ -28,8 +28,10 @@ function whatsappCartLink(cart) {
 }
 
 export default function Cart() {
-  const { cart, updateQuantity, removeLine, applyCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast, goToCheckout } = useStore();
-  const [code, setCode] = useState(couponCode || '');
+  const { cart, updateQuantity, removeLine, applyCoupon, removeCoupon, couponCode, getProduct, toggleWishlist, wishlist, isShopify, toast } = useStore();
+  const [code, setCode] = useState('');
+  // Shopify gives the total after discounts; the demo cart gives the discount itself.
+  const discount = cart.discount || Math.max(0, (cart.subtotal || 0) - (cart.total || 0));
   const navigate = useNavigate();
 
 
@@ -46,9 +48,7 @@ export default function Cart() {
       toast('Some gifts can only go inside a hamper box. Remove them or build a hamper.', 'error');
       return;
     }
-    if (isShopify && cart.checkoutUrl) {
-      goToCheckout();
-    } else if (cart.lines.length) {
+    if (cart.lines.length) {
       navigate('/checkout');
     } else {
       toast('Your bag is empty', 'error');
@@ -115,14 +115,21 @@ export default function Cart() {
           <aside className="card summary-card card-body">
             <h3 style={{ fontSize: 16, marginBottom: 14 }}>Price Details</h3>
             <div className="summary-row"><span>Subtotal ({cart.totalQuantity} items)</span><b>₹{Math.round(cart.subtotal).toLocaleString('en-IN')}</b></div>
-            {cart.discount > 0 && <div className="summary-row text-amber"><span>Coupon discount</span><b>− ₹{Math.round(cart.discount).toLocaleString('en-IN')}</b></div>}
+            {discount > 0 && <div className="summary-row text-amber"><span>Coupon discount</span><b>− ₹{Math.round(discount).toLocaleString('en-IN')}</b></div>}
             <div className="summary-row"><span>Delivery fee</span><b><span className="text-amber">FREE</span></b></div>
             <div className="summary-row total"><span>Total Amount</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
 
-            <div className="coupon-row">
-              <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" />
-              <button className="btn btn-outline btn-sm" onClick={() => applyCoupon(code)}>Apply</button>
-            </div>
+            {couponCode ? (
+              <div className="ck-coupon-on">
+                <span>✓ <b>{couponCode}</b> applied</span>
+                <button type="button" className="link" onClick={removeCoupon}>Remove</button>
+              </div>
+            ) : (
+              <form className="coupon-row" onSubmit={async (e) => { e.preventDefault(); if (await applyCoupon(code)) setCode(''); }}>
+                <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" aria-label="Coupon code" />
+                <button className="btn btn-outline btn-sm" disabled={!code.trim()}>Apply</button>
+              </form>
+            )}
             {!isShopify && <p className="small text-muted">Try <b>NEW100</b> for ₹100 off.</p>}
 
             <div className="wa-order-note">
@@ -137,7 +144,7 @@ export default function Cart() {
               </div>
             )}
             <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={checkout} disabled={loose.length > 0}>
-              <Lock size={15} /> Place Order <ArrowRight size={15} />
+              <Lock size={15} /> Proceed to Checkout <ArrowRight size={15} />
             </button>
             <a className="btn btn-outline btn-block wa-order-btn" href={whatsappCartLink(cart)} target="_blank" rel="noreferrer">
               <MessageCircle size={15} /> Ask on WhatsApp first
