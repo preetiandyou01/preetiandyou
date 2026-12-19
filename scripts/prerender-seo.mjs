@@ -501,7 +501,7 @@ async function main() {
     ['/', '1.0', today], ['/shop', '0.9', today], ['/build-your-hamper', '0.8', today], ['/categories', '0.6', today], ['/faq', '0.6', today], ['/about', '0.5', today], ['/artists', '0.5', today], ['/artist', '0.4', today], ['/contact', '0.5', today],
     ['/dropshipping', '0.4', today], ['/hiring', '0.3', today], ['/returns', '0.3', today], ['/terms', '0.2', today], ['/privacy', '0.2', today],
     ['/gifts', '0.8', today], ['/guides', '0.7', today],
-    ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
+    ...LANDING_PAGES.map((lp) => [lp.path, lp.kind === 'area' ? '0.6' : lp.kind === 'combo' || lp.kind === 'budget' ? '0.7' : '0.8', today]),
     ...GUIDES.map((g) => [`/guides/${g.slug}`, '0.7', g.updated]),
     ...categories.map((c) => [`/shop?category=${c}`, '0.5', today]),
     ...products.map((p) => [`/products/${p.handle}`, '0.8', (p.updatedAt || today).slice(0, 10)]),
@@ -580,7 +580,7 @@ ${g.sections.map((s) => `#### ${s.h2}\n${[...(s.paras || []), ...(s.list || []).
 ${qa(g.faqs)}`).join('\n\n')}
 
 ## Gift ideas
-${LANDING_PAGES.map((lp) => {
+${LANDING_PAGES.filter((lp) => lp.kind !== 'area').map((lp) => {
     const list = productsForLanding(products, lp).filter((p) => p.available !== false).slice(0, 8);
     return `### ${lp.h1}
 URL: ${abs(lp.path)}
@@ -589,6 +589,9 @@ ${lp.intro}
 ${lp.picks?.length ? `\nPopular picks:\n${lp.picks.map(([n, why]) => `- ${n}: ${why}`).join('\n')}\n` : ''}${list.length ? `\nGifts:\n${list.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}`).join('\n')}\n` : ''}
 ${qa(lp.faqs || [])}`;
   }).join('\n\n')}
+
+## Delhi localities we deliver to
+${LANDING_PAGES.filter((lp) => lp.kind === 'area').map((lp) => `- [${lp.place.name}](${abs(lp.path)}), ${lp.parent.name.replace('Gifts in ', '')}: ${lp.intro.split('? ')[1].split(' We deliver')[0]}`).join('\n')}
 
 ## All products
 ${productLines}

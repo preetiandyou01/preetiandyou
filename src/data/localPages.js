@@ -9,9 +9,10 @@
  * Delhi NCR, so local orders usually arrive sooner than the 4–7 business days
  * quoted for the rest of India. No same-day or fixed local times are claimed.
  *
- * Plain JavaScript with no imports: read by landingPages.js, the React page
- * and scripts/prerender-seo.mjs.
+ * Plain JavaScript: read by landingPages.js, the React page and
+ * scripts/prerender-seo.mjs. Delhi localities come from delhiAreas.js.
  */
+import { DELHI_AREAS } from './delhiAreas.js';
 
 export const HUB_PATH = '/gifts/delhi-ncr';
 
@@ -369,3 +370,98 @@ export function placeSchema(page) {
     containedInPlace: containedIn || { '@type': 'Country', name: 'India' },
   };
 }
+
+/* --------------------- Delhi localities (delhiAreas.js) --------------------- */
+/*
+ * /gifts/delhi/<area> for 100+ Delhi localities. Each page uses the area's own
+ * landmarks and description, gift picks for the kind of area (families,
+ * students, offices, markets), and links to neighbouring localities and its zone.
+ */
+
+const ZONES = {
+  south: { name: 'South Delhi', path: '/gifts/south-delhi' },
+  north: { name: 'North Delhi', path: '/gifts/north-delhi' },
+  east: { name: 'East Delhi', path: '/gifts/east-delhi' },
+  west: { name: 'West Delhi', path: '/gifts/west-delhi' },
+  central: { name: 'Central Delhi', path: '/gifts/central-delhi' },
+};
+
+const AREA_KIND = {
+  home: {
+    picks: [
+      ['Family photo frame', 'Collage or wooden frames for parents and grandparents.'],
+      ['Gift hamper', 'Ready to hand over, or build your own in an occasion box.'],
+      ['Portrait sketch', 'A hand-drawn portrait of the family or a couple.'],
+      ['Crochet bouquet', 'Hand-made flowers that never wilt.'],
+    ],
+    popular: 'Family photo frames, anniversary frames and gift hampers are the most-sent gifts to homes here, with portrait sketches for something hand-made.',
+    type: '/gifts/photo-frames-delhi',
+  },
+  student: {
+    picks: [
+      ['Gifts under ₹499', 'Pocket-friendly surprises for friends and roommates.'],
+      ['Crochet flowers', 'A birthday or Rose Day gift that lasts.'],
+      ['Jewellery', 'Pendants, bracelets and earrings she can wear daily.'],
+      ['Build your own hamper', 'Chocolates, beauty and little treats in one box.'],
+    ],
+    popular: 'Students and young professionals here mostly send gifts under ₹499, crochet flowers, jewellery and build-your-own hampers to PGs and hostels.',
+    type: '/gifts/crochet-gifts-delhi',
+  },
+  office: {
+    picks: [
+      ['Desk photo frame', 'A team or family photo for the office desk.'],
+      ['Portrait sketch', 'A thoughtful farewell or work-anniversary gift.'],
+      ['Festive hamper', 'For Diwali, Christmas and New Year at work.'],
+      ['Bulk gifting', 'Personalised gifts for the whole team; ask us on WhatsApp.'],
+    ],
+    popular: 'Offices here order desk photo frames, portrait sketches for farewells and festive hampers; we also take bulk orders for teams.',
+    type: '/gifts/gift-hampers-delhi',
+  },
+  market: {
+    picks: [
+      ['Personalised photo frame', 'Something no market stall can sell: your own photos.'],
+      ['Jewellery gift', 'Gift-packed and ready to hand over.'],
+      ['Gift hamper', 'A complete gift in one box.'],
+      ['Gifts under ₹299', 'Small surprises with free delivery.'],
+    ],
+    popular: 'People here can buy almost anything nearby, so they come to us for what is personal: photo frames and sketches made from their own photos, plus gift-packed jewellery and hampers.',
+    type: '/gifts/personalised-gifts-delhi',
+  },
+};
+
+export const AREA_PAGES = DELHI_AREAS.map(([slug, name, zone, landmarks, kind, about], _, all) => {
+  const z = ZONES[zone];
+  const k = AREA_KIND[kind];
+  const siblings = all.filter((a) => a[2] === zone);
+  const at = siblings.findIndex((a) => a[0] === slug);
+  // Up to 4 localities listed next to this one in the same zone.
+  const near = [...siblings.slice(Math.max(0, at - 2), at), ...siblings.slice(at + 1, at + 3)];
+  // "the area near X" reads as is; a list of landmarks becomes "the area around …".
+  const around = landmarks.startsWith('the ') ? landmarks : `the area around ${landmarks}`;
+  return {
+    kind: 'area',
+    path: `/gifts/delhi/${slug}`,
+    parent: { name: `Gifts in ${z.name}`, path: z.path },
+    place: { name, type: 'Place', containedIn: { '@type': 'AdministrativeArea', name: z.name, containedInPlace: STATE.delhi } },
+    name: `Gifts in ${name}`,
+    h1: `Gift Delivery in ${name}, Delhi`,
+    title: `Gift Delivery in ${name}, Delhi – Personalised Gifts`,
+    description: `Personalised photo frames, hampers, jewellery and crochet gifts delivered free in ${name}, ${z.name}, including ${around}.`,
+    intro: `Sending a gift to someone in ${name}? ${about} We deliver personalised photo frames, gift hampers, portrait sketches, crochet flowers and jewellery to homes and offices across ${name}, including ${around}. Order online, send your photos or names on WhatsApp, approve one of 2 designs, and we deliver free.`,
+    picks: k.picks,
+    faqs: [
+      [`Do you deliver gifts in ${name}?`, `Yes. We deliver to every part of ${name} in ${z.name}, including ${around}. Delivery is free.`],
+      deliveryFaq(name),
+      [`What gifts are popular in ${name}?`, k.popular],
+      sendFaq(name),
+    ],
+    related: [...near.map((a) => `/gifts/delhi/${a[0]}`), z.path, k.type, '/gifts/delhi'],
+  };
+});
+
+// Each zone page links to all of its localities.
+for (const page of LOCAL_PAGES) {
+  const zone = Object.entries(ZONES).find(([, z]) => z.path === page.path)?.[0];
+  if (zone) page.related = [...page.related, ...AREA_PAGES.filter((a) => a.parent.path === page.path).map((a) => a.path)];
+}
+LOCAL_PAGES.push(...AREA_PAGES);

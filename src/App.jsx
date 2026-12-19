@@ -72,6 +72,7 @@ const router = createBrowserRouter([
       { path: '/dropshipping', element: <Dropshipping /> },
       { path: '/gifts', element: <GiftsHub /> },
       { path: '/gifts/:slug', element: <GiftLandingPage /> },
+      { path: '/gifts/:slug/:area', element: <GiftLandingPage /> },
       { path: '/collections/:slug', element: <GiftLandingPage /> },
       { path: '/guides', element: <GuidesIndex /> },
       { path: '/guides/:slug', element: <GuidePage /> },
