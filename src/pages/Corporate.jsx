@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, CheckCircle2, Gift, MessageCircle, Send } from 'lucide-react';
+import { ArrowRight, Building2, Gift, MessageCircle, Send } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Breadcrumbs } from '../components/Common';
 import { ProductGrid } from '../components/ProductCard';
@@ -9,9 +9,11 @@ import { corporateServiceSchema } from '../lib/structuredData';
 import { PAGE_BY_PATH, productsForLanding } from '../data/landingPages';
 import { KITS_PAGE, KIT_TYPE_OPTIONS, BUDGET_OPTIONS } from '../data/corporate';
 import { Faqs } from './GiftLanding';
+import KitDashboard from '../components/KitDashboard';
 
 const WA_NUMBER = '917303757736';
 const today = () => new Date().toISOString().slice(0, 10);
+const SAVED_KEY = 'pay_kit_enquiry';
 const EMPTY = { company: '', name: '', email: '', phone: '', city: '', kitType: 'new-joinee', quantity: '', budget: '', neededBy: '', branding: true, message: '', website: '' };
 
 function whatsappText(f) {
@@ -29,9 +31,20 @@ function whatsappText(f) {
   ].filter(Boolean).join('\n');
 }
 
+// The dashboard survives a page refresh in this tab (no personal data kept beyond the tab).
+const loadSent = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SAVED_KEY) || 'null');
+    return saved?.form?.company ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
 function EnquiryForm() {
-  const [form, setForm] = useState(EMPTY);
-  const [state, setState] = useState({ status: 'idle', error: '', reference: '' });
+  const [sent] = useState(loadSent);
+  const [form, setForm] = useState(sent?.form || EMPTY);
+  const [state, setState] = useState(sent ? { status: 'sent', error: '', reference: sent.reference, token: sent.token } : { status: 'idle', error: '', reference: '' });
   const started = useRef(0);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(whatsappText(form))}`;
@@ -47,22 +60,22 @@ function EnquiryForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not send right now. Please message us on WhatsApp.');
-      setState({ status: 'sent', error: '', reference: data.reference || '' });
+      const next = { status: 'sent', error: '', reference: data.reference || '', token: data.token || '' };
+      try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ form: { ...form, website: '' }, reference: next.reference, token: next.token })); } catch { /* private mode */ }
+      setState(next);
     } catch (error) {
       setState({ status: 'error', error: error.message, reference: '' });
     }
   };
 
   if (state.status === 'sent') {
-    return (
-      <div className="corp-form corp-sent" role="status">
-        <CheckCircle2 size={34} aria-hidden="true" />
-        <h3>Thank you, {form.name.split(' ')[0]}!</h3>
-        <p>We have your enquiry for {form.quantity} kits{form.company ? ` for ${form.company}` : ''}. We will reply on WhatsApp or email with kit options and a quote.</p>
-        {state.reference && <p className="corp-ref">Reference: #{state.reference}</p>}
-        <p>Need it faster? <a className="link" href={wa} target="_blank" rel="noreferrer">Send the same details on WhatsApp</a>.</p>
-      </div>
-    );
+    const reset = () => {
+      try { sessionStorage.removeItem(SAVED_KEY); } catch { /* ignore */ }
+      started.current = 0;
+      setForm(EMPTY);
+      setState({ status: 'idle', error: '', reference: '' });
+    };
+    return <KitDashboard enquiry={form} reference={state.reference} token={state.token} onReset={reset} />;
   }
 
   return (

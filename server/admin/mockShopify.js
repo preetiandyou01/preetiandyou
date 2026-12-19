@@ -490,6 +490,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     LeadDefinition: handlers.MarketDefinition,
     LeadCreateDefinition: handlers.MarketCreateDefinition,
     LeadObjects: handlers.MarketObjects,
+    LeadObject: ({ id }) => ({ metaobject: metaobjects.find((o) => o.id === id) || null }),
     LeadObjectCreate: handlers.MarketObjectCreate,
     LeadObjectUpdate: handlers.MarketObjectUpdate,
     LeadObjectDelete: handlers.MarketObjectDelete,

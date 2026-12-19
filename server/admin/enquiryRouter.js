@@ -2,7 +2,7 @@
 // Saves the enquiry in Shopify (see enquiries.js) for Admin > Leads.
 // Light spam protection: a hidden honeypot field, a time-to-fill check,
 // a per-IP limit and a small body limit.
-import { createEnquiryStore } from './enquiries.js';
+import { createEnquiryStore, enquiryToken } from './enquiries.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 
 const MAX_BODY = 20_000;
@@ -45,6 +45,11 @@ export function createEnquiryHandler({ env = process.env, fetchImpl = fetch, now
     if (recent.length >= MAX_PER_WINDOW) return send(res, 429, { error: 'Too many enquiries. Please message us on WhatsApp instead.' });
     try {
       const body = await readJson(req);
+      const action = new URL(req.url, 'http://local').searchParams.get('action');
+      if (action === 'shortlist') {
+        if (!isShopifyAdminConfigured(env)) return send(res, 503, { error: 'Not available right now. Please message us on WhatsApp.' });
+        return send(res, 200, await store.shortlist(body));
+      }
       // Bots fill hidden fields and submit instantly; pretend it worked and save nothing.
       if (body.website || (Number(body.elapsedMs) > 0 && Number(body.elapsedMs) < 2500)) return send(res, 200, { ok: true });
       if (!isShopifyAdminConfigured(env)) return send(res, 503, { error: 'Online enquiries are not available right now. Please message us on WhatsApp.' });
@@ -52,7 +57,7 @@ export function createEnquiryHandler({ env = process.env, fetchImpl = fetch, now
       hits.set(ip, recent);
       if (hits.size > 5000) hits.clear();
       const lead = await store.create(body);
-      return send(res, 200, { ok: true, reference: lead.id.split('/').pop() });
+      return send(res, 200, { ok: true, reference: lead.id.split('/').pop(), token: enquiryToken(lead.id, env) });
     } catch (error) {
       const status = error instanceof ShopifyError && error.status < 500 ? error.status : 503;
       if (status >= 500) console.error('[enquiry]', error);

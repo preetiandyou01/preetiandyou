@@ -2,12 +2,31 @@
 // Each enquiry is one Shopify metaobject (type corporate_enquiry) with the form as
 // JSON plus a status the owner changes in Admin > Leads. Storefront access is off,
 // so the details are only readable through the admin API.
+import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
+import { JOINEE_KITS } from '../../src/data/joineeKits.js';
 
 export const ENQUIRY_TYPE = 'corporate_enquiry';
 export const LEAD_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
 export const KIT_TYPES = ['new-joinee', 'festive', 'work-anniversary', 'event', 'other'];
 export const BUDGETS = ['under-500', '500-1000', '1000-2000', '2000-3500', '3500-plus', 'not-sure'];
+export const KIT_HANDLES = JOINEE_KITS.map((k) => k.handle);
+
+/**
+ * Signed token the website gets back with a new enquiry, so that browser (and only it)
+ * can add its kit shortlist to that enquiry later without signing in.
+ */
+export function enquiryToken(id, env = process.env) {
+  const secret = env.ADMIN_SESSION_SECRET || env.SHOPIFY_CLIENT_SECRET || '';
+  if (!secret) return '';
+  return crypto.createHmac('sha256', `enquiry:${secret}`).update(String(id)).digest('base64url').slice(0, 32);
+}
+
+const safeEqual = (a, b) => {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+};
 
 const bad = (message, status = 400, code = 'bad_request') => new ShopifyError(message, { status, code });
 // eslint-disable-next-line no-control-regex -- drop control characters from form text
@@ -114,6 +133,27 @@ export function createEnquiryStore({ env = process.env, fetchImpl = fetch, now =
     return parse(assertNoUserErrors(data.metaobjectCreate, 'Could not save your enquiry').metaobject);
   }
 
+  /** Website: save the kits a company shortlisted on its dashboard. */
+  async function shortlist({ reference, token, kits } = {}) {
+    const id = `gid://shopify/Metaobject/${String(reference || '').replace(/\D/g, '')}`;
+    if (!/\d$/.test(id) || !safeEqual(token, enquiryToken(id, env))) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
+    const chosen = [...new Set((Array.isArray(kits) ? kits : []).filter((k) => KIT_HANDLES.includes(k)))];
+    const found = await gql(`query LeadObject($id: ID!) { metaobject(id: $id) { id handle updatedAt fields { key value } } }`, { id });
+    if (!found.metaobject) throw bad('This enquiry could not be found. Please send the form again.', 404, 'not_found');
+    const current = parse(found.metaobject);
+    const data = Object.fromEntries(Object.entries(current).filter(([k]) => !['id', 'status', 'note', 'updatedAt'].includes(k)));
+    data.kits = chosen;
+    data.kitsAt = now().toISOString();
+    const saved = await gql(
+      `mutation LeadObjectUpdate($id: ID!, $metaobject: MetaobjectUpdateInput!) {
+        metaobjectUpdate(id: $id, metaobject: $metaobject) { metaobject { id handle updatedAt fields { key value } } userErrors { field message } }
+      }`,
+      { id, metaobject: { fields: [{ key: 'data', value: JSON.stringify(data) }] } }
+    );
+    assertNoUserErrors(saved.metaobjectUpdate, 'Could not save your shortlist');
+    return { ok: true, kits: chosen };
+  }
+
   async function update({ id, status, note } = {}) {
     if (!/^gid:\/\/shopify\/Metaobject\/\d+$/.test(String(id || ''))) throw bad('Lead not found.');
     const fields = [];
@@ -141,6 +181,7 @@ export function createEnquiryStore({ env = process.env, fetchImpl = fetch, now =
 
   return {
     create,
+    shortlist,
     async adminList() {
       const leads = await list();
       return { leads, newCount: leads.filter((l) => l.status === 'new').length };

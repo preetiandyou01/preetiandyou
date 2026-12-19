@@ -3,6 +3,7 @@ import { Briefcase, Download, Mail, MessageCircle, Phone, RefreshCw, Trash2 } fr
 import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, Notice, PanelHead } from './BizCommon';
 import { adminApi } from '../../lib/adminApi';
+import { KIT_BY_HANDLE } from '../../data/joineeKits';
 
 const STATUSES = [
   ['new', 'New'], ['contacted', 'Contacted'], ['quoted', 'Quote sent'], ['won', 'Won'], ['lost', 'Lost'],
@@ -13,6 +14,7 @@ const KIT_LABEL = {
 const BUDGET_LABEL = {
   'under-500': 'Under ₹500', '500-1000': '₹500–1,000', '1000-2000': '₹1,000–2,000', '2000-3500': '₹2,000–3,500', '3500-plus': '₹3,500+', 'not-sure': 'Not sure',
 };
+const kitNames = (kits) => (Array.isArray(kits) ? kits.map((h) => KIT_BY_HANDLE[h]?.short || h) : []);
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 const day = (d) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const waNumber = (phone) => {
@@ -60,8 +62,8 @@ export default function LeadsPanel({ onCount }) {
   };
 
   const exportCsv = () => {
-    const head = ['Date', 'Company', 'Name', 'Email', 'Phone', 'City', 'Kit', 'Quantity', 'Budget per kit', 'Needed by', 'Logo', 'Status', 'Message', 'Note'];
-    const rows = shown.map((l) => [when(l.createdAt), l.company, l.name, l.email, l.phone, l.city, KIT_LABEL[l.kitType] || l.kitType, l.quantity, BUDGET_LABEL[l.budget] || l.budget, l.neededBy, l.branding ? 'Yes' : 'No', l.status, l.message, l.note]);
+    const head = ['Date', 'Company', 'Name', 'Email', 'Phone', 'City', 'Kit', 'Quantity', 'Budget per kit', 'Needed by', 'Logo', 'Shortlisted kits', 'Status', 'Message', 'Note'];
+    const rows = shown.map((l) => [when(l.createdAt), l.company, l.name, l.email, l.phone, l.city, KIT_LABEL[l.kitType] || l.kitType, l.quantity, BUDGET_LABEL[l.budget] || l.budget, l.neededBy, l.branding ? 'Yes' : 'No', kitNames(l.kits).join('; '), l.status, l.message, l.note]);
     const csv = [head, ...rows].map((r) => r.map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv' }));
     const a = document.createElement('a');
@@ -117,6 +119,9 @@ export default function LeadsPanel({ onCount }) {
                 <div><dt>Needed by</dt><dd>{day(l.neededBy) || '—'}</dd></div>
                 <div><dt>Company logo</dt><dd>{l.branding ? 'Yes' : 'No'}</dd></div>
               </dl>
+              {kitNames(l.kits).length > 0 && (
+                <p className="lead-kits"><strong>Shortlisted:</strong> {kitNames(l.kits).join(', ')}</p>
+              )}
               {l.message && <p className="lead-message">{l.message}</p>}
               <div className="lead-actions">
                 <a className="btn btn-primary btn-sm" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>

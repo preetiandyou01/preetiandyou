@@ -276,8 +276,10 @@ export function StoreProvider({ children }) {
   /* --------------------------------- cart -------------------------------- */
 
   const addToCart = useCallback(
-    async (product, variant, quantity = 1) => {
+    // attributes: optional line notes, e.g. [{ key: 'Company', value: 'Acme' }] for personalised corporate kits.
+    async (product, variant, quantity = 1, attributes) => {
       const chosen = variant || product.variants?.[0];
+      const line = { merchandiseId: chosen?.id, quantity, ...(attributes?.length ? { attributes } : {}) };
       if (!chosen) return;
       // Hamper items are sold only inside a hamper (see addHamperToCart).
       if (isHamperItem(product)) {
@@ -288,10 +290,10 @@ export function StoreProvider({ children }) {
         try {
           let next;
           if (cart.id) {
-            next = await shopify.addLines(cart.id, [{ merchandiseId: chosen.id, quantity }]);
+            next = await shopify.addLines(cart.id, [line]);
           } else {
             next = await shopify.createCart(
-              [{ merchandiseId: chosen.id, quantity }],
+              [line],
               couponCode ? [couponCode] : []
             );
             if (next?.id) write(KEYS.cartId, next.id);
