@@ -11,6 +11,7 @@
  * Copy here never names a fixed price: prices come live from Shopify.
  */
 import { findGift, productsForGift, nextDate } from './giftFinder.js';
+import { LOCAL_PAGES } from './localPages.js';
 
 // Questions every gift page answers; page-specific FAQs come first.
 export const COMMON_FAQS = [
@@ -677,6 +678,9 @@ export const LANDING_PAGES = [
     faqs: [['Which photo works best for a sketch?', 'A clear, well-lit photo where faces are visible. Send the original image, not a screenshot.']],
     related: ['/gifts/for-couple', '/gifts/anniversary', '/collections/photo-frames'],
   }),
+
+  /* ------------------ Delhi NCR pages (localPages.js) ------------------ */
+  ...LOCAL_PAGES,
 ];
 
 export const PAGE_BY_PATH = Object.fromEntries(LANDING_PAGES.map((p) => [p.path, p]));
@@ -728,4 +732,5 @@ export const PAGE_GROUPS = [
   ['Popular combinations', 'combo'],
   ['By budget', 'budget'],
   ['By gift type', 'collection'],
+  ['In Delhi NCR', 'local'],
 ].map(([label, kind]) => ({ label, kind, pages: LANDING_PAGES.filter((p) => p.kind === kind) }));

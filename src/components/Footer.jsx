@@ -35,6 +35,21 @@ const byGiftType = [
   ['Cards & Keepsakes', '/shop?category=cards-keepsakes'],
 ];
 
+// Local gift pages (src/data/localPages.js), linked from every page.
+const deliveryAreas = [
+  ['Delhi NCR', '/gifts/delhi-ncr'],
+  ['Delhi', '/gifts/delhi'],
+  ['Noida', '/gifts/noida'],
+  ['Gurgaon', '/gifts/gurgaon'],
+  ['Ghaziabad', '/gifts/ghaziabad'],
+  ['Faridabad', '/gifts/faridabad'],
+  ['South Delhi', '/gifts/south-delhi'],
+  ['North Delhi', '/gifts/north-delhi'],
+  ['East Delhi', '/gifts/east-delhi'],
+  ['West Delhi', '/gifts/west-delhi'],
+  ['Central Delhi', '/gifts/central-delhi'],
+];
+
 const quickLinks = [
   ['Shop All Gifts', '/shop'],
   ['Best Deals', '/shop?sort=discount'],
@@ -165,6 +180,11 @@ export default function Footer() {
             </a>
           </div>
         </div>
+
+        <nav className="footer-areas" aria-label="Gift delivery areas" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 13, padding: '14px 0', alignItems: 'center' }}>
+          <b>Gift delivery in:</b>
+          {deliveryAreas.map(([label, href]) => <Link key={href} to={href}>{label}</Link>)}
+        </nav>
 
         <div className="footer-bottom">
           <span>© {YEAR} Preeti &amp; You. All rights reserved.</span>
