@@ -130,7 +130,9 @@ function giftApiDev() {
           let fetchImpl = fetch
           if (env.ADMIN_MOCK_SHOPIFY === '1') {
             const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
-            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            const mock = (globalThis.__payMockShopify ||= createMockShopify())
+            mock.settings.anyGiftVariant = true
+            fetchImpl = mock.fetch
             env.SHOPIFY_CLIENT_ID ||= 'mock'
             env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
             env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
