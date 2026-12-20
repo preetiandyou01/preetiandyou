@@ -1,10 +1,26 @@
 import { useMemo, useState } from 'react';
-import { Check, ExternalLink, MessageCircle, Power, RefreshCw, Search, Smartphone } from 'lucide-react';
+import { Check, Copy, ExternalLink, MessageCircle, Power, RefreshCw, Search, Send, Smartphone } from 'lucide-react';
 import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, Notice, PanelHead } from './BizCommon';
 import { adminApi, inr } from '../../lib/adminApi';
 
 const LABEL = { preview: 'Waiting for payment', live: 'Live', off: 'Switched off', expired: 'Expired' };
+const giftLink = (code) => `${window.location.origin}/m/${code}`;
+/** WhatsApp message to the customer (the sender) with the link to pass on. */
+function customerMessage(m) {
+  const wedding = m.occasion === 'wedding';
+  const lines = [
+    `Hi ${m.fromName || ''}! Your ${m.name} for ${m.toName} is live 🎉`,
+    wedding ? 'Share this link with your guests:' : `Send this link to ${m.toName}:`,
+    giftLink(m.code),
+  ];
+  if (m.opensAt && new Date(m.opensAt) > new Date()) lines.push(`It opens on ${new Date(m.opensAt).toLocaleString('en-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}; before that they see a countdown.`);
+  if (m.password) lines.push('It is locked with your password, so tell them the password separately.');
+  lines.push('It stays live for 90 days. Thank you for choosing Preeti & You!');
+  return lines.join('\n');
+}
+const sendToCustomer = (m) => `https://wa.me/91${m.sender.phone}?text=${encodeURIComponent(customerMessage(m))}`;
+
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 
 /** Admin > Digital gifts: gifts built on /digital-gifts. Switch one on when its ₹199 arrives. */
@@ -33,12 +49,20 @@ export default function DigitalGiftsPanel({ onCount }) {
     try {
       const { moment } = await adminApi('moments.activate', { code: m.code });
       replace(moment);
-      const text = `Hi! Your ${m.name} digital gift for ${m.toName} is live 🎉 Send ${window.location.origin}/m/${m.code} to ${m.toName}. Thank you for choosing Preeti & You!`;
-      setNotice({ type: 'success', text: `${m.code} is live (order ${moment.orderName}).`, link: m.sender?.phone ? `https://wa.me/91${m.sender.phone}?text=${encodeURIComponent(text)}` : '' });
+      setNotice({ type: 'success', text: `${m.code} is live (order ${moment.orderName}). Now send the link to the customer.`, link: m.sender?.phone ? sendToCustomer({ ...m, ...moment }) : '' });
     } catch (err) {
       setNotice({ type: 'error', text: err.message });
     } finally {
       setBusy('');
+    }
+  };
+
+  const copyLink = async (m) => {
+    try {
+      await navigator.clipboard.writeText(giftLink(m.code));
+      setNotice({ type: 'success', text: `Copied: ${giftLink(m.code)}` });
+    } catch {
+      setNotice({ type: 'success', text: `Gift link: ${giftLink(m.code)}` });
     }
   };
 
@@ -61,7 +85,7 @@ export default function DigitalGiftsPanel({ onCount }) {
         <button type="button" className="btn btn-outline" onClick={reload} disabled={loading}><RefreshCw size={15} /> Refresh</button>
       </PanelHead>
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      {notice?.link && <p className="lead-kits"><a className="link" href={notice.link} target="_blank" rel="noreferrer">Tell the customer on WhatsApp</a></p>}
+      {notice?.link && <p className="lead-kits"><a className="btn btn-primary btn-sm" href={notice.link} target="_blank" rel="noreferrer"><Send size={14} /> Send the link to the customer on WhatsApp</a></p>}
       <LoadError error={error} onRetry={reload} />
 
       <label className="dgp-search">
@@ -98,6 +122,9 @@ export default function DigitalGiftsPanel({ onCount }) {
               <div><dt>Opens</dt><dd>{m.opensAt ? when(m.opensAt) : 'Right away'}</dd></div>
               <div><dt>Paid</dt><dd>{m.paidAt ? `${when(m.paidAt)}${m.orderName ? ` · ${m.orderName}` : ''}` : '—'}</dd></div>
               <div><dt>Live until</dt><dd>{m.expiresAt ? when(m.expiresAt) : '—'}</dd></div>
+              {m.status === 'live' && <div><dt>Gift link</dt><dd><a className="link" href={`/m/${m.code}`} target="_blank" rel="noreferrer">{giftLink(m.code).replace(/^https?:\/\//, '')}</a></dd></div>}
+              {m.password && <div><dt>Password</dt><dd>Yes (customer tells it)</dd></div>}
+              {m.rsvps > 0 && <div><dt>RSVPs</dt><dd>{m.rsvps}</dd></div>}
               {m.answer && <div><dt>Their answer</dt><dd>{m.answer.value}</dd></div>}
             </dl>
             <div className="lead-actions">
@@ -105,6 +132,8 @@ export default function DigitalGiftsPanel({ onCount }) {
                 <button type="button" className="btn btn-primary btn-sm" disabled={busy === m.code} onClick={() => activate(m)}><Check size={14} /> Payment received</button>
               )}
               {m.sender?.phone && <a className="btn btn-outline btn-sm" href={`https://wa.me/91${m.sender.phone}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>}
+              {m.status === 'live' && m.sender?.phone && <a className="btn btn-primary btn-sm" href={sendToCustomer(m)} target="_blank" rel="noreferrer"><Send size={14} /> Send link on WhatsApp</a>}
+              {m.status === 'live' && <button type="button" className="btn btn-outline btn-sm" onClick={() => copyLink(m)}><Copy size={14} /> Copy link</button>}
               {(m.status === 'live' || m.status === 'expired') && <a className="btn btn-outline btn-sm" href={`/m/${m.code}`} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open</a>}
               {m.status === 'live' && <button type="button" className="btn btn-ghost btn-sm" disabled={busy === m.code} onClick={() => setStatus(m, 'off')}><Power size={14} /> Switch off</button>}
               {m.status === 'off' && <button type="button" className="btn btn-ghost btn-sm" disabled={busy === m.code} onClick={() => setStatus(m, m.paidAt ? 'live' : 'preview')}><Power size={14} /> Switch back on</button>}
