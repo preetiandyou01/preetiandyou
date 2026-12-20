@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, Tag, Sparkles, LogOut, Package, LogIn, Gift, Home as HomeIcon,
+  Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, Tag, Sparkles, Smartphone, LogOut, Package, LogIn, Gift, Home as HomeIcon,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteContent, useSiteImages } from '../context/SiteImagesContext';
 import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
+import { MOMENTS, MOMENT_GROUPS, MOMENT_PRICE } from '../data/moments';
 
 // Shown until the owner sets their own in Admin > Site content.
 const DEFAULT_ANNOUNCEMENTS = [
@@ -29,8 +30,22 @@ const quickLinks = [
   { to: '/collections/jewellery', label: 'Jewellery' },
   { to: '/collections/photo-frames', label: 'Photo Frames' },
   { to: '/build-your-hamper', label: 'Build Your Hamper', hot: true },
-  { to: '/gifts/under-299', label: 'Under ₹299' },
 ];
+
+// Digital gifts: a dropdown of its own after the single links (desktop) and a row in the menu sheet (phones).
+const DIGITAL = {
+  id: 'digital-gifts',
+  slug: 'digital-gifts',
+  name: 'Digital Gifts',
+  href: '/digital-gifts',
+  allLabel: 'See all digital gifts',
+  many: true,
+  // Grouped: a heading row, then that group's gifts.
+  children: MOMENT_GROUPS.flatMap(([group, label]) => [
+    { id: `h-${group}`, heading: label },
+    ...MOMENTS.filter((m) => m.group === group).map((m) => ({ id: m.key, name: `${m.emoji} ${m.name}`, link: `/digital-gifts/${m.slug}`, badge: m.badge })),
+  ]),
+};
 
 function buildTree(categories) {
   const byId = new Map(categories.map((c) => [c.id, { ...c, children: [] }]));
@@ -68,8 +83,8 @@ export default function Header() {
     if (root.slug === 'by-occasion') return { ...root, children: asLinks(occasionsByMonth()), many: true };
     if (root.slug === 'by-recipient') return { ...root, children: asLinks(RECIPIENTS), many: true };
     return { ...root, children: root.children.map((c) => ({ ...c, link: `/shop?category=${c.slug}` })) };
-  }), [categories]);
-  const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget');
+  }).concat(DIGITAL), [categories]);
+  const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget' && root !== DIGITAL);
   const openGroup = tree.find((root) => root.slug === panel);
   const suggestions = useMemo(() => (query.trim() ? searchProducts(query).slice(0, 6) : []), [query, searchProducts]);
 
@@ -115,6 +130,41 @@ export default function Header() {
   const published = useSiteContent().announcements;
   const announcements = published?.length ? published : DEFAULT_ANNOUNCEMENTS;
 
+  // One dropdown group in the desktop bar.
+  const renderGroup = (root) => {
+    const href = root.href || `/shop?category=${root.slug}`;
+    return (
+      <div className={`nv-item ${root.many ? 'nv-item-wide' : ''} ${root === DIGITAL ? 'nv-item-digital' : ''}`} key={root.id}>
+        <NavLink to={href} className="nv-link">
+          {shortName[root.slug] || root.name}{root === DIGITAL && <span className="nv-new">New</span>} <ChevronDown className="nv-caret" size={14} strokeWidth={1.8} />
+        </NavLink>
+        <div className="nv-menu">
+          <div className={`nv-menu-inner ${root.many ? 'nv-menu-wide' : ''}`}>
+            <div className="nv-menu-list">
+              <span className="nv-menu-kicker">{root.name}</span>
+              {root.children.map((child) => child.heading ? <span key={child.id} className="nv-menu-kicker nv-menu-sub">{child.heading}</span> : (
+                <Link key={child.id} to={child.link}>{child.name}{child.badge ? <small className="nv-soon">{child.badge}</small> : child.soon ? <small className="nv-soon">{child.soon}</small> : <ChevronRight size={14} />}</Link>
+              ))}
+              <Link to={href} className="nv-menu-all">{root.allLabel || `Shop all ${root.name.replace(/^By /, 'by ')}`} →</Link>
+            </div>
+            <div className="nv-menu-promo">
+              <Link to="/build-your-hamper" className="nv-promo nv-promo-hamper">
+                <Gift size={22} />
+                <b>Build Your Hamper</b>
+                <small>Pick the items, we pack it with love</small>
+              </Link>
+              <Link to="/digital-gifts/new-year" className="nv-promo nv-promo-budget">
+                <Smartphone size={22} />
+                <b>New Year digital gift</b>
+                <small>Turn your feelings into beautiful surprises · ₹{MOMENT_PRICE}</small>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <div className="topbar" aria-label="Store announcements">
@@ -146,39 +196,11 @@ export default function Header() {
           </Link>
 
           <nav className="nv-links" aria-label="Main navigation">
-            {navRoots.map((root) => (
-              <div className={`nv-item ${root.many ? 'nv-item-wide' : ''}`} key={root.id}>
-                <NavLink to={`/shop?category=${root.slug}`} className="nv-link">
-                  {shortName[root.slug] || root.name} <ChevronDown className="nv-caret" size={14} strokeWidth={1.8} />
-                </NavLink>
-                <div className="nv-menu">
-                  <div className={`nv-menu-inner ${root.many ? 'nv-menu-wide' : ''}`}>
-                    <div className="nv-menu-list">
-                      <span className="nv-menu-kicker">{root.name}</span>
-                      {root.children.map((child) => (
-                        <Link key={child.id} to={child.link}>{child.name}{child.soon ? <small className="nv-soon">{child.soon}</small> : <ChevronRight size={14} />}</Link>
-                      ))}
-                      <Link to={`/shop?category=${root.slug}`} className="nv-menu-all">Shop all {root.name.replace(/^By /, 'by ')} →</Link>
-                    </div>
-                    <div className="nv-menu-promo">
-                      <Link to="/build-your-hamper" className="nv-promo nv-promo-hamper">
-                        <Gift size={22} />
-                        <b>Build Your Hamper</b>
-                        <small>Pick the items, we pack it with love</small>
-                      </Link>
-                      <Link to="/shop?category=under-299-gifts" className="nv-promo nv-promo-budget">
-                        <Tag size={22} />
-                        <b>Under ₹299</b>
-                        <small>Small gifts, big feels</small>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+            {navRoots.map(renderGroup)}
             {quickLinks.map((l) => (
               <NavLink key={l.to} to={l.to} className={`nv-link ${l.hot ? 'nv-hot' : ''}`}>{l.label}</NavLink>
             ))}
+            {renderGroup(DIGITAL)}
           </nav>
 
           <div className="nv-actions">
@@ -262,22 +284,22 @@ export default function Header() {
             <div className="nv-sheet-body" key={panel || 'root'}>
               {openGroup ? (
                 <>
-                  {openGroup.children.map((child) => (
-                    <Link key={child.id} to={child.link} className="nv-row">{child.name}{child.soon && <small className="nv-soon">{child.soon}</small>}</Link>
+                  {openGroup.children.map((child) => child.heading ? <span key={child.id} className="nv-row-head">{child.heading}</span> : (
+                    <Link key={child.id} to={child.link} className="nv-row">{child.name}{(child.badge || child.soon) && <small className="nv-soon">{child.badge || child.soon}</small>}</Link>
                   ))}
-                  <Link to={`/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">Shop all <ChevronRight size={16} /></Link>
+                  <Link to={openGroup.href || `/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">{openGroup.href ? 'See all' : 'Shop all'} <ChevronRight size={16} /></Link>
                 </>
               ) : (
                 <>
                   <div className="nv-chips">
                     <Link to="/build-your-hamper" className="nv-chip nv-chip-hot"><Gift size={15} /> Build Your Hamper</Link>
-                    <Link to="/shop?category=under-299-gifts" className="nv-chip"><Tag size={15} /> Under ₹299</Link>
+                    <Link to="/digital-gifts" className="nv-chip"><Smartphone size={15} /> Digital Gifts</Link>
                     <Link to="/shop" className="nv-chip"><Sparkles size={15} /> Shop All</Link>
                   </div>
                   {tree.map((root) => (
                     root.children.length ? (
                       <button type="button" key={root.id} className="nv-row" onClick={() => setPanel(root.slug)}>
-                        {shortName[root.slug] || root.name} <ChevronRight size={18} />
+                        <span>{shortName[root.slug] || root.name}{root === DIGITAL && <span className="nv-new">New</span>}</span> <ChevronRight size={18} />
                       </button>
                     ) : (
                       <Link key={root.id} to={`/shop?category=${root.slug}`} className="nv-row">{root.name}</Link>

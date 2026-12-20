@@ -1,0 +1,334 @@
+import { useEffect, useRef, useState } from 'react';
+import { CalendarPlus, Check, Download, MapPin, Send } from 'lucide-react';
+import { useRun, photoList } from '../run';
+import { Slides, Voice, Video } from './Heart';
+import { downloadMemoryCard } from '../memoryCard';
+import { momentApi } from '../../../lib/momentApi';
+
+// The wedding invitation: doors that open, then one page guests scroll through.
+// Sections fade in as they come into view. Empty sections are left out.
+
+const weddingTime = (gift) => (gift.date ? new Date(`${gift.date}T${gift.invite?.time || '10:00'}:00+05:30`) : null);
+const longDay = (d) => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const clock = (time) => {
+  if (!time) return '';
+  const [h, m] = time.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+
+/** Fades a section in when it scrolls into view. */
+function Section({ className = '', children }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <section ref={ref} className={`wi-sec ${seen ? 'in' : ''} ${className}`}>{children}</section>;
+}
+
+const Flourish = () => <div className="wi-flourish" aria-hidden="true"><span /><b>❦</b><span /></div>;
+
+function Doors({ onOpen }) {
+  const run = useRun();
+  const [open, setOpen] = useState(false);
+  const tap = () => {
+    if (open) return;
+    run.start();
+    run.sfx('whoosh');
+    run.sfx('chime', 0.4);
+    setOpen(true);
+    setTimeout(onOpen, 1500);
+  };
+  return (
+    <div className={`wi-doors ${open ? 'open' : ''}`}>
+      <div className="wi-door l"><i /></div>
+      <div className="wi-door r"><i /></div>
+      <button type="button" className="wi-seal" onClick={tap} aria-label="Open the invitation">
+        <small>{run.gift.toName.split(/\s+/)[0][0]} &amp; {run.gift.fromName.split(/\s+/)[0][0]}</small>
+        <b>Tap to open</b>
+        <span>❦</span>
+      </button>
+    </div>
+  );
+}
+
+/** Scratch the heart to see the date. */
+function ScratchDate({ when, time }) {
+  const run = useRun();
+  const canvas = useRef(null);
+  const prev = useRef(null);
+  const checked = useRef(0);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const c = canvas.current;
+    const r = c.getBoundingClientRect();
+    c.width = r.width;
+    c.height = r.height;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, '#c9a24f');
+    g.addColorStop(0.5, '#f3dc9a');
+    g.addColorStop(1, '#b0863a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, r.width, r.height);
+    for (let i = 0; i < 260; i += 1) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`;
+      ctx.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5);
+    }
+    ctx.fillStyle = '#6b4f17';
+    ctx.font = '600 15px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Scratch me', r.width / 2, r.height / 2 + 5);
+  }, []);
+  const scratch = (e) => {
+    if (done) return;
+    if (e.type === 'pointermove' && e.buttons === 0 && e.pointerType === 'mouse') { prev.current = null; return; }
+    const c = canvas.current;
+    const r = c.getBoundingClientRect();
+    const ctx = c.getContext('2d');
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 40;
+    ctx.beginPath();
+    const from = e.type === 'pointerdown' || !prev.current ? { x, y } : prev.current;
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(x + 0.01, y);
+    ctx.stroke();
+    prev.current = e.type === 'pointerup' ? null : { x, y };
+    if (Date.now() % 4 === 0) run.sfx('scratch');
+    const now = Date.now();
+    if (now - checked.current > 250 || e.type === 'pointerup') {
+      checked.current = now;
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      let clear = 0;
+      for (let k = 3; k < data.length; k += 64) if (data[k] === 0) clear += 1;
+      if (clear / (data.length / 64) > 0.45) { setDone(true); run.sfx('reveal'); run.fire(); }
+    }
+  };
+  return (
+    <div className="wi-scratch">
+      <div className="wi-heart">
+        <div className="wi-heart-under">
+          <small>You're invited!</small>
+          <b>{when ? when.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) : ''}</b>
+          <span>{when ? when.getFullYear() : ''}</span>
+        </div>
+        <canvas ref={canvas} className={done ? 'gone' : ''} style={{ touchAction: 'none' }}
+          onPointerDown={scratch} onPointerMove={scratch} onPointerUp={scratch} />
+      </div>
+      {done ? <p className="wi-when wi-pop">{longDay(when)}{time ? ` · ${clock(time)}` : ''}</p> : <p className="mo-hint">Scratch the heart to see the date</p>}
+    </div>
+  );
+}
+
+function Countdown({ when }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, (when?.getTime() || 0) - now);
+  const s = Math.floor(left / 1000);
+  if (!when) return null;
+  if (left === 0) return <p className="wi-big">Today is the day! 🎉</p>;
+  return (
+    <div className="wi-count">
+      {[[Math.floor(s / 86400), 'Days'], [Math.floor(s / 3600) % 24, 'Hours'], [Math.floor(s / 60) % 60, 'Minutes'], [s % 60, 'Seconds']].map(([v, l]) => (
+        <span key={l}><b>{String(v).padStart(2, '0')}</b><small>{l}</small></span>
+      ))}
+    </div>
+  );
+}
+
+function calendarFile(gift, when) {
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const end = new Date(when.getTime() + 5 * 3600_000);
+  const esc = (t) => String(t || '').replace(/[,;\\]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  const place = [gift.invite?.venue, gift.invite?.address].filter(Boolean).join(', ');
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Preeti & You//Wedding invitation//EN', 'BEGIN:VEVENT',
+    `UID:${gift.code || 'preview'}@preetiandyou.com`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(when)}`, `DTEND:${fmt(end)}`,
+    `SUMMARY:${esc(`Wedding of ${gift.toName} & ${gift.fromName}`)}`, `LOCATION:${esc(place)}`, 'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'wedding.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function Rsvp() {
+  const run = useRun();
+  const { gift, preview } = run;
+  const [form, setForm] = useState({ name: '', attending: '', guests: 1, message: '', website: '' });
+  const [state, setState] = useState('idle'); // idle | saving | done
+  const [error, setError] = useState('');
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!form.name.trim()) { setError('Please enter your name.'); return; }
+    if (!form.attending) { setError('Please tell us if you will come.'); return; }
+    setState('saving');
+    try {
+      if (!preview) await momentApi('rsvp', { code: gift.code, ...form });
+      setState('done');
+      if (form.attending === 'yes') { run.sfx('tada'); run.fire(); } else run.sfx('chime');
+    } catch (err) {
+      setError(err.message);
+      setState('idle');
+    }
+  };
+  if (state === 'done') {
+    return (
+      <div className="wi-card wi-rsvp-done">
+        <Check size={30} />
+        <b>{form.attending === 'yes' ? 'Thank you! We cannot wait to see you.' : 'Thank you for letting us know. You will be missed.'}</b>
+        {preview && <small>Preview: replies are not saved. Your guests' replies appear on your private link.</small>}
+      </div>
+    );
+  }
+  return (
+    <form className="wi-card wi-rsvp" onSubmit={submit}>
+      <label>Your name<input value={form.name} onChange={set('name')} maxLength={60} autoComplete="name" /></label>
+      <div className="wi-choice" role="radiogroup" aria-label="Will you be attending?">
+        {[['yes', "Yes, I'll be there"], ['no', "Sorry, I can't make it"]].map(([v, l]) => (
+          <button type="button" key={v} role="radio" aria-checked={form.attending === v} className={form.attending === v ? 'on' : ''} onClick={() => setForm({ ...form, attending: v })}>{l}</button>
+        ))}
+      </div>
+      {form.attending === 'yes' && (
+        <label>How many of you?
+          <select value={form.guests} onChange={set('guests')}>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+        </label>
+      )}
+      <label>A message for the couple (optional)<textarea rows={3} value={form.message} onChange={set('message')} maxLength={300} /></label>
+      <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" className="dg-hp" aria-hidden="true" />
+      {error && <p className="mo-error" role="alert">{error}</p>}
+      <button type="submit" className="mo-yes" disabled={state === 'saving'}><Send size={16} /> {state === 'saving' ? 'Sending…' : 'Send my reply'}</button>
+    </form>
+  );
+}
+
+export default function Invitation() {
+  const run = useRun();
+  const { gift, theme } = run;
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const photos = photoList(gift);
+  const cover = photos[0]?.url;
+  const when = weddingTime(gift);
+  const sec = gift.sections || {};
+  const inv = gift.invite || {};
+  const events = sec.events || [];
+  const details = [['👗', 'Dress code', sec.dress], ['🚗', 'Travel and stay', sec.travel], ['🎁', 'Gifts', sec.gifts]].filter(([, , v]) => v);
+
+  if (!open) return <Doors onOpen={() => { setOpen(true); run.fire(); }} />;
+
+  return (
+    <div className="wi-page">
+      <Section className="wi-hero">
+        <p className="mo-kicker">We're getting married</p>
+        {cover && <div className="wi-arch"><img src={cover} alt="" /></div>}
+        <h1 className="wi-name">{gift.toName}</h1>
+        {sec.family1 && <p className="wi-family">{sec.family1}</p>}
+        <p className="wi-amp">&amp;</p>
+        <h1 className="wi-name">{gift.fromName}</h1>
+        {sec.family2 && <p className="wi-family">{sec.family2}</p>}
+      </Section>
+
+      {gift.letter && (
+        <Section>
+          <Flourish />
+          <p className="wi-message">{gift.letter}</p>
+          <Flourish />
+        </Section>
+      )}
+
+      {when && (
+        <Section>
+          <h2 className="wi-h2">Save the date</h2>
+          <ScratchDate when={when} time={inv.time} />
+        </Section>
+      )}
+
+      {when && (
+        <Section>
+          <h2 className="wi-h2">Counting down to forever</h2>
+          <Countdown when={when} />
+        </Section>
+      )}
+
+      {photos.length > 1 && (
+        <Section>
+          <h2 className="wi-h2">Our moments</h2>
+          <Slides photos={photos.slice(1)} />
+        </Section>
+      )}
+
+      {events.length > 0 && (
+        <Section>
+          <h2 className="wi-h2">Celebrations</h2>
+          <ol className="wi-events">
+            {events.map((e, i) => (
+              <li key={i}>
+                <span className="wi-dot">{['🌼', '🌿', '💍', '🥂', '✨', '🎶', '🪔', '🌸'][i % 8]}</span>
+                <b>{e.title}</b>
+                {e.when && <small>{e.when}</small>}
+                {e.text && <p>{e.text}</p>}
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+
+      <Section>
+        <h2 className="wi-h2">Venue</h2>
+        <div className="wi-card wi-venue">
+          <MapPin size={26} />
+          <b>{inv.venue}</b>
+          {inv.address && <p>{inv.address}</p>}
+          <div className="wi-actions">
+            {inv.map && <a className="mo-yes" href={inv.map} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> Open in Maps</a>}
+            {when && <button type="button" className="mo-ghost" onClick={() => calendarFile(gift, when)}><CalendarPlus size={16} /> Add to calendar</button>}
+          </div>
+        </div>
+      </Section>
+
+      {details.length > 0 && (
+        <Section>
+          <div className="wi-details">
+            {details.map(([icon, title, text]) => (
+              <div className="wi-card" key={title}><span>{icon}</span><b>{title}</b><p>{text}</p></div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {gift.voice?.url && <Section><Voice bare /></Section>}
+      {gift.video?.url && <Section><Video bare /></Section>}
+
+      <Section>
+        <h2 className="wi-h2">Will you join us?</h2>
+        <Rsvp />
+      </Section>
+
+      <Section className="wi-end">
+        <Flourish />
+        <p className="wi-message">{gift.finalLine || 'We cannot wait to celebrate with you!'}</p>
+        <p className="wi-names">{gift.toName} &amp; {gift.fromName}</p>
+        <button type="button" className="mo-ghost" disabled={saving} onClick={async () => {
+          setSaving(true);
+          try { await downloadMemoryCard({ gift, line: when ? `Wedding · ${longDay(when)}` : 'Wedding invitation', photo: cover, theme }); } finally { setSaving(false); }
+        }}><Download size={16} /> {saving ? 'Making it…' : 'Save the invitation card'}</button>
+        <p className="mo-made">Made with love on Preeti &amp; You · Turn your feelings into beautiful surprises</p>
+      </Section>
+    </div>
+  );
+}

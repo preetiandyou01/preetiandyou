@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Briefcase, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
-  Plus, Search, Settings, ShoppingBag, Store, Users, Wallet, X,
+  Plus, Search, Settings, ShoppingBag, Smartphone, Store, Users, Wallet, X,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
 import SiteImagesPanel from '../components/admin/SiteImagesPanel';
@@ -15,6 +15,7 @@ import SetupPanel from '../components/admin/SetupPanel';
 import ArtistsPanel from '../components/admin/ArtistsPanel';
 import BlogPanel from '../components/admin/BlogPanel';
 import LeadsPanel from '../components/admin/LeadsPanel';
+import DigitalGiftsPanel from '../components/admin/DigitalGiftsPanel';
 import SiteContentPanel from '../components/admin/SiteContentPanel';
 import { adminApi } from '../lib/adminApi';
 import '../styles/admin.css';
@@ -31,6 +32,7 @@ const TABS = [
   { id: 'customers', label: 'Customers', icon: Users, live: true, group: 'General' },
   { id: 'products', label: 'Products & Stock', icon: Package, live: true, group: 'General', badge: 'lowStock' },
   { id: 'leads', label: 'Leads', icon: Briefcase, live: true, group: 'General', badge: 'newLeads' },
+  { id: 'digital', label: 'Digital gifts', icon: Smartphone, live: true, group: 'General', badge: 'digitalWaiting' },
   { id: 'artists', label: 'Artists', icon: Palette, live: true, group: 'General' },
   { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true, group: 'General' },
   { id: 'blog', label: 'Blog', icon: FileText, live: true, group: 'Grow' },
@@ -61,6 +63,7 @@ export default function Admin() {
     if (mode !== 'live') return undefined;
     let alive = true;
     adminApi('leads.list').then((r) => alive && setBadges((b) => ({ ...b, newLeads: r.newCount }))).catch(() => {});
+    adminApi('moments.list').then((r) => alive && setBadges((b) => ({ ...b, digitalWaiting: r.waiting }))).catch(() => {});
     return () => { alive = false; };
   }, [mode]);
 
@@ -248,6 +251,8 @@ export default function Admin() {
             <ProductsPanel key={intent?.at || 'products'} intent={intent} />
           ) : current.id === 'leads' ? (
             <LeadsPanel onCount={(n) => setBadges((b) => ({ ...b, newLeads: n }))} />
+          ) : current.id === 'digital' ? (
+            <DigitalGiftsPanel onCount={(n) => setBadges((b) => ({ ...b, digitalWaiting: n }))} />
           ) : current.id === 'artists' ? (
             <ArtistsPanel />
           ) : current.id === 'expenses' ? (
