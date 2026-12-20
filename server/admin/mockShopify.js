@@ -509,6 +509,34 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
       out.orderCreate.order.customAttributes = order.customAttributes;
       return out;
     },
+    MomentStagedUpload: ({ input }) => ({
+      stagedUploadsCreate: ok({ stagedTargets: input.map((f) => {
+        const resourceUrl = f.resource === 'VIDEO' || String(f.filename).startsWith('digital-gift-song-') ? `https://files.storage.googleapis.com/${f.filename}` : `https://staged.mock/${f.filename}`;
+        uploads.add(resourceUrl);
+        // Videos are uploaded by the browser: point it at the dev server's fake bucket.
+        const direct = f.resource === 'VIDEO' || String(f.filename).startsWith('digital-gift-song-');
+        return { url: direct ? '/__mock-upload' : 'https://upload.mock/bucket', resourceUrl, parameters: [{ name: 'key', value: f.filename }] };
+      }) }),
+    }),
+    MomentFileCreate: ({ files }) => {
+      const out = [];
+      for (const f of files) {
+        if (!uploads.has(f.originalSource)) return { fileCreate: ok({ files: null, userErrors: [{ message: 'Unknown file' }] }) };
+        const kind = f.contentType === 'VIDEO' ? 'Video' : 'GenericFile';
+        const ext = f.contentType === 'VIDEO' ? 'mp4' : String(f.originalSource).split('.').pop();
+        const node = { id: gid(kind), kind, url: `https://cdn.mock/${kind.toLowerCase()}-${seq}.${ext}` };
+        mockFiles.set(node.id, node);
+        out.push({ id: node.id });
+      }
+      return { fileCreate: ok({ files: out }) };
+    },
+    MomentFileNodes: ({ ids }) => ({
+      nodes: ids.map((id) => {
+        const f = mockFiles.get(id);
+        if (!f) return null;
+        return f.kind === 'Video' ? { id, sources: [{ url: f.url, mimeType: 'video/mp4', height: 720 }] } : { id, url: f.url };
+      }),
+    }),
     ContentFileCreate: handlers.MarketFileCreate,
     ContentFile: handlers.MarketFiles,
     // corporate enquiries (enquiries.js) use the same metaobject shapes

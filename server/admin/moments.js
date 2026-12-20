@@ -7,7 +7,7 @@
 import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { cleanMobile } from '../../src/lib/checkoutAddress.js';
-import { MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE } from '../../src/data/moments.js';
+import { BACKGROUNDS, EFFECTS, FONTS, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
 
 export const MOMENT_TYPE = 'digital_gift';
 export const MOMENT_STATUSES = ['preview', 'live', 'off'];
@@ -30,39 +30,127 @@ export function cleanMomentCode(value) {
   return new RegExp(`^[${CODE_CHARS}]{8}$`).test(code) ? code : '';
 }
 
-// Photos must be ones we uploaded to the store's own Shopify Files.
-const PHOTO_URL = /^https:\/\/(cdn\.shopify\.com|[a-z0-9-]+\.myshopify\.com\/cdn|cdn\.mock)\/[^\s"'<>]+$/;
+// Photos, voice notes and videos must be ones we uploaded to the store's own Shopify Files.
+export const MEDIA_URL = /^https:\/\/(cdn\.shopify\.com|[a-z0-9-]+\.myshopify\.com\/cdn|cdn\.mock)\/[^\s"'<>]+$/;
+const FILE_ID = /^gid:\/\/shopify\/(Video|GenericFile|MediaImage)\/\d+$/;
+const list = (v) => (Array.isArray(v) ? v : String(v || '').split('\n'));
+
+/** One section the sender filled in, checked against its type. Empty sections come back empty. */
+export function cleanSection(type, value) {
+  if (type === 'list') {
+    const L = SECTION_LIMITS.list;
+    return list(value).map((x) => oneLine(x, L.len)).filter(Boolean).slice(0, L.max);
+  }
+  if (type === 'timeline') {
+    const L = SECTION_LIMITS.timeline;
+    return (Array.isArray(value) ? value : [])
+      .map((x) => ({ when: oneLine(x?.when, L.when), title: oneLine(x?.title, L.title), text: text(x?.text, L.text) }))
+      .filter((x) => x.title || x.text)
+      .map((x) => ({ ...x, title: x.title || x.when || 'A memory' }))
+      .slice(0, L.max);
+  }
+  if (type === 'quiz') {
+    const L = SECTION_LIMITS.quiz;
+    return (Array.isArray(value) ? value : [])
+      .map((x) => {
+        const options = (Array.isArray(x?.options) ? x.options : []).map((o) => oneLine(o, L.option));
+        const answerText = options[Number(x?.answer)] || '';
+        const kept = options.filter(Boolean).slice(0, 4);
+        return { q: oneLine(x?.q, L.q), options: kept, answer: Math.max(0, kept.indexOf(answerText)), reveal: oneLine(x?.reveal, L.reveal), ok: Boolean(answerText) };
+      })
+      .filter((x) => x.q && x.options.length >= 2 && x.ok)
+      .map(({ ok: _ok, ...x }) => x)
+      .slice(0, L.max);
+  }
+  return text(value, SECTION_LIMITS.text.len).replace(/\n{3,}/g, '\n\n');
+}
+
+function cleanStyle(style = {}, def) {
+  const pick = (v, options, fallback) => (options.some((o) => o.id === v) ? v : fallback);
+  const palette = Number(style.palette);
+  return {
+    palette: Number.isInteger(palette) && palette >= 0 && palette < def.palettes.length ? palette : 0,
+    font: pick(style.font, FONTS, FONTS[0].id),
+    accent: /^#[0-9a-f]{6}$/i.test(String(style.accent || '')) ? String(style.accent).toLowerCase() : '',
+    music: pick(style.music, MUSIC, def.music),
+    fx: pick(style.fx, EFFECTS, def.fx),
+    bg: pick(style.bg, BACKGROUNDS, 'theme'),
+    sfx: style.sfx !== false,
+  };
+}
+
+/** Hash a gift password (scrypt). Stored as salt:hash. */
+export function hashPassword(password) {
+  const salt = crypto.randomBytes(12).toString('hex');
+  return `${salt}:${crypto.scryptSync(String(password), salt, 32).toString('hex')}`;
+}
+export function checkPassword(password, stored) {
+  const [salt, hash] = String(stored || '').split(':');
+  if (!salt || !hash || !password) return false;
+  const got = crypto.scryptSync(String(password).trim(), salt, 32);
+  const want = Buffer.from(hash, 'hex');
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
 
 /** Check the builder form. Throws a friendly 400 on bad input. */
 export function cleanMomentInput(input = {}, now = new Date()) {
   const def = MOMENT_BY_KEY[input.occasion];
   if (!def) throw bad('Please pick a gift.');
-  const f = def.fields;
+  const photos = (Array.isArray(input.photos) ? input.photos : [])
+    .map((p) => (typeof p === 'string' ? { url: p, caption: '' } : { url: String(p?.url || ''), caption: oneLine(p?.caption, 80) }))
+    .map((p) => ({ ...p, url: p.url.trim() }))
+    .filter((p) => MEDIA_URL.test(p.url))
+    .slice(0, MOMENT_MAX_PHOTOS);
+  const sections = {};
+  for (const sec of def.sections) {
+    const v = cleanSection(sec.type, input.sections?.[sec.key]);
+    if (Array.isArray(v) ? v.length : v) sections[sec.key] = v;
+  }
+  const voiceUrl = String(input.voice?.url || '').trim();
+  const video = input.video || {};
   const m = {
     occasion: def.key,
     toName: oneLine(input.toName, 40),
     fromName: oneLine(input.fromName, 40),
     letter: text(input.letter, 2000).replace(/\n{3,}/g, '\n\n'),
-    photos: (Array.isArray(input.photos) ? input.photos : []).map((u) => String(u || '').trim()).filter((u) => PHOTO_URL.test(u)).slice(0, MOMENT_MAX_PHOTOS),
-    items: f.items ? (Array.isArray(input.items) ? input.items : String(input.items || '').split('\n')).map((x) => oneLine(x, 140)).filter(Boolean).slice(0, f.items.max) : [],
-    question: f.question ? oneLine(input.question, 80) || f.question.default : '',
-    date: f.date && /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? String(input.date) : '',
-    age: f.age && Number(input.age) >= 1 && Number(input.age) <= 120 ? Math.round(Number(input.age)) : null,
+    photos,
+    sections,
+    question: def.question ? oneLine(input.question, 80) || def.question.default : '',
+    date: def.date && /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? String(input.date) : '',
+    age: def.age && Number(input.age) >= 1 && Number(input.age) <= 120 ? Math.round(Number(input.age)) : null,
     opensAt: '',
+    voice: MEDIA_URL.test(voiceUrl) ? { url: voiceUrl } : null,
+    video: FILE_ID.test(String(video.id || '')) ? { id: String(video.id), url: MEDIA_URL.test(String(video.url || '')) ? String(video.url) : '' } : null,
+    style: cleanStyle(input.style, def),
+    finalLine: oneLine(input.finalLine, 160),
+    song: MEDIA_URL.test(String(input.song?.url || '').trim()) ? { url: String(input.song.url).trim(), name: oneLine(input.song.name, 80) } : null,
+    invite: def.invite ? {
+      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(input.invite?.time || '')) ? String(input.invite.time) : '',
+      venue: oneLine(input.invite?.venue, 100),
+      address: text(input.invite?.address, 200),
+      map: MAP_URL.test(String(input.invite?.map || '').trim()) ? String(input.invite.map).trim() : '',
+    } : null,
     sender: { name: oneLine(input.senderName || input.fromName, 60), phone: cleanMobile(input.senderPhone) },
   };
-  if (f.lock && input.opensAt) {
+  if (input.opensAt) {
     const t = new Date(input.opensAt);
     if (!Number.isNaN(t.getTime()) && t > now && t - now < 400 * DAY) m.opensAt = t.toISOString();
   }
-  if (m.toName.length < 1) throw bad('Please enter who the gift is for.');
-  if (m.fromName.length < 1) throw bad('Please enter your name, as they know you.');
+  if (m.style.music === 'custom' && !m.song) m.style.music = def.music;
+  const password = String(input.password || '').trim();
+  if (password && (password.length < 3 || password.length > 40)) throw bad('The password should be 3 to 40 characters.');
+  if (m.toName.length < 1) throw bad(def.names ? `Please enter the ${def.names.to.toLowerCase()}.` : 'Please enter who the gift is for.');
+  if (m.fromName.length < 1) throw bad(def.names ? `Please enter the ${def.names.from.toLowerCase()}.` : 'Please enter your name, as they know you.');
   if (m.letter.length < 10) throw bad('Please write your letter (at least a line).');
   if (m.photos.length < (def.minPhotos || 0)) throw bad(def.minPhotos === 1 ? 'Please add at least one photo.' : `Please add at least ${def.minPhotos} photos.`);
-  if (f.date?.required && !m.date) throw bad(`Please fill in "${f.date.label}".`);
-  if (m.date && new Date(`${m.date}T00:00:00Z`) > now) throw bad('That date is in the future. Please check it.');
+  if (def.date?.required && !m.date) throw bad(`Please fill in "${def.date.label}".`);
+  if (m.date && def.date?.future) {
+    const t = new Date(`${m.date}T00:00:00Z`);
+    if (t < new Date(now.getTime() - 2 * DAY) || t - now > 800 * DAY) throw bad(`Please check the ${def.date.label.toLowerCase()}.`);
+  } else if (m.date && new Date(`${m.date}T00:00:00Z`) > now) throw bad('That date is in the future. Please check it.');
+  if (def.invite && !m.invite.venue) throw bad('Please enter the venue.');
   if (!/^[6-9]\d{9}$/.test(m.sender.phone)) throw bad('Please enter your 10-digit mobile number, so we can confirm your payment.');
-  return m;
+  return { ...m, password };
 }
 
 const parse = (node) => {
@@ -80,7 +168,7 @@ const safeEqual = (a, b) => {
 };
 
 /** The gift as the page shows it. Owners also get the state they need to pay or share. */
-export function momentView(m, { owner = false, now = new Date() } = {}) {
+export function momentView(m, { owner = false, now = new Date(), unlocked = false } = {}) {
   const expired = m.status === 'live' && m.expiresAt && new Date(m.expiresAt) < now;
   const state = expired ? 'expired' : m.status;
   const gift = {
@@ -89,8 +177,14 @@ export function momentView(m, { owner = false, now = new Date() } = {}) {
     toName: m.toName,
     fromName: m.fromName,
     letter: m.letter,
-    photos: m.photos || [],
-    items: m.items || [],
+    photos: (m.photos || []).map((p) => (typeof p === 'string' ? { url: p, caption: '' } : p)),
+    sections: m.sections || {},
+    voice: m.voice || null,
+    video: m.video?.url ? { url: m.video.url } : null,
+    style: m.style || {},
+    finalLine: m.finalLine || '',
+    song: m.song || null,
+    invite: m.invite || null,
     question: m.question || '',
     date: m.date || '',
     age: m.age ?? null,
@@ -98,13 +192,19 @@ export function momentView(m, { owner = false, now = new Date() } = {}) {
     answer: m.answer || null,
   };
   if (owner) {
-    return { state, owner: true, gift, price: MOMENT_PRICE, expiresAt: m.expiresAt || '', createdAt: m.createdAt, senderPhone: m.sender?.phone || '' };
+    return {
+      state, owner: true, gift: { ...gift, video: m.video || null }, price: MOMENT_PRICE, expiresAt: m.expiresAt || '', createdAt: m.createdAt,
+      senderPhone: m.sender?.phone || '', hasPassword: Boolean(m.pass), videoPending: Boolean(m.video && !m.video.url),
+      rsvps: m.rsvps || [],
+    };
   }
   if (state !== 'live') return { state, owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName } };
   // Before the unlock time they only see who it is for and when it opens.
   if (m.opensAt && new Date(m.opensAt) > now) {
-    return { state: 'locked', owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName, opensAt: m.opensAt } };
+    return { state: 'locked', owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName, opensAt: m.opensAt, style: m.style || {} } };
   }
+  // A password-locked gift shows only the names until the right password is given.
+  if (m.pass && !unlocked) return { state: 'password', owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName, style: m.style || {} } };
   return { state, owner: false, gift: { ...gift, answer: null }, expiresAt: m.expiresAt };
 }
 
@@ -119,6 +219,11 @@ export function adminMoment(m, now = new Date()) {
     fromName: m.fromName,
     sender: m.sender || {},
     photos: (m.photos || []).length,
+    voice: Boolean(m.voice),
+    song: Boolean(m.song),
+    rsvps: (m.rsvps || []).length,
+    video: Boolean(m.video),
+    password: Boolean(m.pass),
     status: m.status === 'live' && m.expiresAt && new Date(m.expiresAt) < now ? 'expired' : m.status,
     createdAt: m.createdAt,
     paidAt: m.paidAt || '',
@@ -129,7 +234,15 @@ export function adminMoment(m, now = new Date()) {
   };
 }
 
-export function createMomentStore({ env = process.env, fetchImpl = fetch, now = () => new Date() } = {}) {
+export const MAX_VOICE_BYTES = 3_000_000; // also the most a song can be when it comes through our server
+const AUDIO_TYPES = { 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/ogg': 'ogg' };
+export const MAX_RSVPS = 400;
+export const MAX_VIDEO_BYTES = 60_000_000;
+const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'];
+// Shopify hands out staged upload targets on Google Cloud Storage.
+const STAGED_URL = /^https:\/\/([a-z0-9-]+\.)*(storage\.googleapis\.com|staged\.mock)(\/|\?|$)/;
+
+export function createMomentStore({ env = process.env, fetchImpl = fetch, now = () => new Date(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const gql = (query, variables) => adminGraphql(query, variables, { env, fetchImpl });
   let ensured = false;
 
@@ -185,10 +298,81 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
 
   const owns = (m, key) => safeEqual(m.key, key);
 
+  async function stage({ resource, filename, mimeType, fileSize }) {
+    const out = await gql(
+      `mutation MomentStagedUpload($input: [StagedUploadInput!]!) {
+        stagedUploadsCreate(input: $input) { stagedTargets { url resourceUrl parameters { name value } } userErrors { field message } }
+      }`,
+      { input: [{ resource, filename, mimeType, httpMethod: 'POST', fileSize: String(fileSize) }] }
+    );
+    const target = assertNoUserErrors(out.stagedUploadsCreate, 'Could not start the upload').stagedTargets?.[0];
+    if (!target) throw bad('Could not start the upload. Please try again.', 502, 'upload_failed');
+    return target;
+  }
+
+  async function createFile(originalSource, contentType, alt) {
+    const out = await gql(
+      `mutation MomentFileCreate($files: [FileCreateInput!]!) {
+        fileCreate(files: $files) { files { id } userErrors { field message } }
+      }`,
+      { files: [{ originalSource, contentType, alt }] }
+    );
+    const file = assertNoUserErrors(out.fileCreate, 'Could not save the file').files?.[0];
+    if (!file?.id) throw bad('Could not save the file. Please try again.', 502, 'upload_failed');
+    return file;
+  }
+
+  async function fileNode(id) {
+    const data = await gql(
+      `query MomentFileNodes($ids: [ID!]!) {
+        nodes(ids: $ids) { id ... on GenericFile { url } ... on Video { sources { url mimeType height } } }
+      }`,
+      { ids: [id] }
+    );
+    return data.nodes?.[0] || null;
+  }
+  const fileUrl = async (id) => (await fileNode(id))?.url || '';
+  async function waitForFile(id, what) {
+    for (let i = 0; i < 15; i += 1) {
+      const url = await fileUrl(id);
+      if (url) return { url };
+      await sleep(700);
+    }
+    throw bad(`${what} is still processing. Please try again in a few seconds.`, 504, 'upload_processing');
+  }
+
+  async function uploadAudio(dataUrl, kind) {
+    const match = /^data:(audio\/[a-z0-9.+-]+)(;codecs=[^;,]+)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+    const type = match ? (match[1] === 'audio/x-wav' ? 'audio/wav' : match[1]) : '';
+    if (!AUDIO_TYPES[type]) throw bad(kind === 'voice' ? 'Please record your voice again.' : 'Please pick an MP3, M4A, WAV or OGG song.');
+    const bytes = Buffer.from(match[3], 'base64');
+    if (!bytes.length || bytes.length > MAX_VOICE_BYTES) {
+      throw bad(kind === 'voice' ? 'The voice note is too long. Please keep it under a minute.' : 'That song is too big to send this way. Please try again.');
+    }
+    const filename = `digital-gift-${kind === 'voice' ? 'voice' : 'music'}-${crypto.randomBytes(4).toString('hex')}.${AUDIO_TYPES[type]}`;
+    const target = await stage({ resource: 'FILE', filename, mimeType: type, fileSize: bytes.length });
+    const form = new FormData();
+    for (const p of target.parameters) form.append(p.name, p.value);
+    form.append('file', new Blob([bytes], { type }), filename);
+    const res = await fetchImpl(target.url, { method: 'POST', body: form });
+    if (!res.ok && res.status !== 201 && res.status !== 204) throw bad('Could not upload the audio. Please try again.', 502, 'upload_failed');
+    const file = await createFile(target.resourceUrl, 'FILE', kind === 'voice' ? 'Digital gift voice note' : 'Digital gift song');
+    return waitForFile(file.id, kind === 'voice' ? 'The voice note' : 'The song');
+  }
+
+  async function videoUrl(id) {
+    const sources = (await fileNode(id))?.sources || [];
+    // An MP4 that plays everywhere, around 720p if there is one.
+    const mp4 = sources.filter((s) => /mp4/.test(s.mimeType || '') && s.url);
+    const best = mp4.sort((a, b) => Math.abs((a.height || 0) - 720) - Math.abs((b.height || 0) - 720))[0] || sources.find((s) => s.url);
+    return best?.url && MEDIA_URL.test(best.url) ? best.url : '';
+  }
+
   return {
     async create(input = {}) {
-      const clean = cleanMomentInput(input, now());
+      const { password, ...clean } = cleanMomentInput(input, now());
       await ensureDefinition();
+      if (password) clean.pass = hashPassword(password);
       const record = { ...clean, key: crypto.randomBytes(12).toString('hex'), createdAt: now().toISOString() };
       for (let tries = 0; tries < 4; tries += 1) {
         const code = newMomentCode();
@@ -216,14 +400,78 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
       const m = await find(code);
       if (!owns(m, key)) throw bad('This edit link is not right. Please use the link you got when you made the gift.', 403, 'forbidden');
       if (m.status === 'off') throw bad('This gift was switched off. Please message us on WhatsApp.', 410, 'off');
-      const clean = cleanMomentInput({ ...input, occasion: m.occasion }, now());
-      await save({ ...m, ...clean, sender: { ...clean.sender } });
+      const { password, ...clean } = cleanMomentInput({ ...input, occasion: m.occasion }, now());
+      // An empty password keeps the old one, unless the sender asked to remove it.
+      let pass = m.pass || '';
+      if (password) pass = hashPassword(password);
+      else if (input.removePassword) pass = '';
+      // Keep a video that is still processing if the form sent it back without its address.
+      if (clean.video && !clean.video.url && m.video?.id === clean.video.id) clean.video.url = m.video.url || '';
+      await save({ ...m, ...clean, pass, sender: { ...clean.sender } });
       return { ok: true };
     },
 
-    async view({ code, key } = {}) {
-      const m = await find(code);
-      return momentView(m, { owner: owns(m, key), now: now() });
+    async view({ code, key, password } = {}) {
+      let m = await find(code);
+      if (m.video?.id && !m.video.url) {
+        const url = await videoUrl(m.video.id);
+        if (url) m = await save({ ...m, video: { ...m.video, url } });
+      }
+      const owner = owns(m, key);
+      if (password !== undefined && !owner && m.pass && !checkPassword(password, m.pass)) {
+        throw bad('That password is not right. Ask the person who sent it.', 403, 'wrong_password');
+      }
+      return momentView(m, { owner, now: now(), unlocked: password !== undefined && checkPassword(password, m.pass) });
+    },
+
+    /** A voice note (WAV / WebM / MP4 audio as a data URL) -> Shopify Files -> its CDN address. */
+    async uploadVoice({ dataUrl } = {}) {
+      return uploadAudio(dataUrl, 'voice');
+    },
+
+    /** A song up to 3 MB, through us (bigger songs go straight from the browser: songTarget + songDone). */
+    async uploadSong({ dataUrl } = {}) {
+      return uploadAudio(dataUrl, 'song');
+    },
+
+    /** Step 1 of a big song: where the browser should upload it. */
+    async songTarget({ size, mimeType } = {}) {
+      const bytes = Number(size);
+      const type = String(mimeType || '').toLowerCase();
+      if (!AUDIO_TYPES[type]) throw bad('Please pick an MP3, M4A, WAV or OGG song.');
+      if (!(bytes > 0) || bytes > SONG_MAX_BYTES) throw bad('Please pick a song under 15 MB.');
+      const target = await stage({ resource: 'FILE', filename: `digital-gift-song-${crypto.randomBytes(4).toString('hex')}.${AUDIO_TYPES[type]}`, mimeType: type, fileSize: bytes });
+      return { url: target.url, resourceUrl: target.resourceUrl, parameters: target.parameters };
+    },
+
+    /** Step 2 of a big song: the browser uploaded it; save it and return its address. */
+    async songDone({ resourceUrl } = {}) {
+      if (!STAGED_URL.test(String(resourceUrl || ''))) throw bad('Please upload the song again.');
+      const file = await createFile(String(resourceUrl), 'FILE', 'Digital gift song');
+      return waitForFile(file.id, 'The song');
+    },
+
+    /** Step 1 of a video: where the browser should upload it (videos are too big to pass through us). */
+    async videoTarget({ size, mimeType } = {}) {
+      const bytes = Number(size);
+      const type = String(mimeType || '').toLowerCase();
+      if (!VIDEO_TYPES.includes(type)) throw bad('Please pick an MP4 or MOV video.');
+      if (!(bytes > 0) || bytes > MAX_VIDEO_BYTES) throw bad('Please pick a video under 60 MB (about a minute).');
+      const ext = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' }[type];
+      const target = await stage({ resource: 'VIDEO', filename: `digital-gift-video-${crypto.randomBytes(4).toString('hex')}.${ext}`, mimeType: type, fileSize: bytes });
+      return { url: target.url, resourceUrl: target.resourceUrl, parameters: target.parameters };
+    },
+
+    /** Step 2 of a video: the browser uploaded it; save it as a Shopify file. */
+    async videoDone({ resourceUrl } = {}) {
+      if (!STAGED_URL.test(String(resourceUrl || ''))) throw bad('Please upload the video again.');
+      const file = await createFile(String(resourceUrl), 'VIDEO', 'Digital gift video');
+      for (let i = 0; i < 4; i += 1) {
+        const url = await videoUrl(file.id);
+        if (url) return { id: file.id, url };
+        await sleep(1000);
+      }
+      return { id: file.id, url: '' }; // still processing: the gift page fills it in later
     },
 
     /** The answer to a proposal or an apology. Only once the gift is live. */
@@ -235,6 +483,27 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
       const view = momentView(m, { now: now() });
       if (view.state !== 'live') throw bad('This gift is not open yet.', 409, 'not_live');
       await save({ ...m, answer: { value, at: now().toISOString() } });
+      return { ok: true };
+    },
+
+    /** A guest's reply to a wedding invitation. */
+    async rsvp({ code, name, attending, guests, message } = {}) {
+      const m = await find(code);
+      const def = MOMENT_BY_KEY[m.occasion];
+      if (!def.invite) throw bad('This gift has no RSVP.');
+      const entry = {
+        name: oneLine(name, 60),
+        attending: attending === 'yes' ? 'yes' : attending === 'no' ? 'no' : '',
+        guests: attending === 'yes' ? Math.min(10, Math.max(1, Math.round(Number(guests) || 1))) : 0,
+        message: text(message, 300),
+        at: now().toISOString(),
+      };
+      if (!entry.name) throw bad('Please enter your name.');
+      if (!entry.attending) throw bad('Please tell us if you will come.');
+      if (momentView(m, { now: now(), unlocked: true }).state !== 'live') throw bad('This invitation is not open yet.', 409, 'not_live');
+      const list = (m.rsvps || []).filter((r) => r.name.toLowerCase() !== entry.name.toLowerCase());
+      if (list.length >= MAX_RSVPS) throw bad('This invitation has too many replies. Please message the family directly.', 409, 'full');
+      await save({ ...m, rsvps: [...list, entry] });
       return { ok: true };
     },
 

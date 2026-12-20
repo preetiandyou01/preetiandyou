@@ -1,7 +1,10 @@
 // Public endpoint for digital gifts: POST /api/moment?action=<name> (JSON).
 // upload: one photo (data URL) -> its Shopify CDN address
 // create: the builder form -> { code, key }      update: code + key + form
-// view:   code (+ key for the sender)            answer: code + yes/no for proposal and apology
+// view:   code (+ key for the sender, or + password)   answer: code + the answer to the question
+// voice:  a recorded voice note (data URL) -> its CDN address; song: an uploaded song up to 3 MB
+// songTarget + songDone: a bigger song, uploaded by the browser    rsvp: a guest's reply to a wedding invitation
+// videoTarget: size + type -> where the browser uploads the video; videoDone: resourceUrl -> { id, url }
 // Per-IP limits keep bots from filling the store or guessing codes.
 import { createMomentStore } from './moments.js';
 import { createContentStore } from './content.js';
@@ -10,7 +13,8 @@ import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 const MAX_BODY = 60_000;
 const MAX_UPLOAD_BODY = 4_200_000; // one photo per request (Vercel allows 4.5 MB)
 const WINDOW_MS = 10 * 60_000;
-const LIMITS = { upload: 40, create: 8, update: 30, view: 120, answer: 10 };
+const LIMITS = { upload: 40, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 10, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
+const UNLOCK_LIMIT = 15; // password guesses per IP per 10 minutes
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -57,7 +61,20 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
     if (limited(`${action}:${ip}`, LIMITS[action])) return send(res, 429, { error: 'Too many tries. Please wait a few minutes or message us on WhatsApp.' });
     if (!isShopifyAdminConfigured(env)) return send(res, 503, { error: 'Digital gifts are not available right now. Please message us on WhatsApp.' });
     try {
-      const body = await readJson(req, action === 'upload' ? MAX_UPLOAD_BODY : MAX_BODY);
+      const body = await readJson(req, action === 'upload' || action === 'voice' || action === 'song' ? MAX_UPLOAD_BODY : MAX_BODY);
+      if (action === 'voice') return send(res, 200, await store.uploadVoice(body));
+      if (action === 'song') return send(res, 200, await store.uploadSong(body));
+      if (action === 'songTarget') return send(res, 200, await store.songTarget(body));
+      if (action === 'songDone') return send(res, 200, await store.songDone(body));
+      if (action === 'rsvp') {
+        if (body.website) return send(res, 200, { ok: true });
+        return send(res, 200, await store.rsvp(body));
+      }
+      if (action === 'videoTarget') return send(res, 200, await store.videoTarget(body));
+      if (action === 'videoDone') return send(res, 200, await store.videoDone(body));
+      if (action === 'view' && body.password !== undefined && limited(`unlock:${ip}`, UNLOCK_LIMIT)) {
+        return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' });
+      }
       if (action === 'upload') return send(res, 200, await files.upload({ dataUrl: body.dataUrl, filename: 'digital-gift-photo' }));
       if (action === 'create') {
         // Bots fill hidden fields; pretend it worked and save nothing.

@@ -123,6 +123,13 @@ function momentApiDev() {
     apply: 'serve',
     configureServer(server) {
       const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      if (env.ADMIN_MOCK_SHOPIFY === '1') {
+        // Fake storage bucket for browser video uploads against the mock store.
+        server.middlewares.use('/__mock-upload', (req, res) => {
+          req.resume()
+          req.on('end', () => { res.statusCode = 204; res.end() })
+        })
+      }
       server.middlewares.use('/api/moment', async (req, res) => {
         if (!handler) {
           const { createMomentHandler } = await server.ssrLoadModule('/server/admin/momentRouter.js')

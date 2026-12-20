@@ -6,7 +6,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { useSiteContent, useSiteImages } from '../context/SiteImagesContext';
 import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
-import { MOMENTS, MOMENT_PRICE } from '../data/moments';
+import { MOMENTS, MOMENT_GROUPS, MOMENT_PRICE } from '../data/moments';
 
 // Shown until the owner sets their own in Admin > Site content.
 const DEFAULT_ANNOUNCEMENTS = [
@@ -39,7 +39,12 @@ const DIGITAL = {
   name: 'Digital Gifts',
   href: '/digital-gifts',
   allLabel: 'See all digital gifts',
-  children: MOMENTS.map((m) => ({ id: m.key, name: `${m.emoji} ${m.name}`, link: `/digital-gifts/${m.slug}`, badge: m.badge })),
+  many: true,
+  // Grouped: a heading row, then that group's gifts.
+  children: MOMENT_GROUPS.flatMap(([group, label]) => [
+    { id: `h-${group}`, heading: label },
+    ...MOMENTS.filter((m) => m.group === group).map((m) => ({ id: m.key, name: `${m.emoji} ${m.name}`, link: `/digital-gifts/${m.slug}`, badge: m.badge })),
+  ]),
 };
 
 function buildTree(categories) {
@@ -137,7 +142,7 @@ export default function Header() {
           <div className={`nv-menu-inner ${root.many ? 'nv-menu-wide' : ''}`}>
             <div className="nv-menu-list">
               <span className="nv-menu-kicker">{root.name}</span>
-              {root.children.map((child) => (
+              {root.children.map((child) => child.heading ? <span key={child.id} className="nv-menu-kicker nv-menu-sub">{child.heading}</span> : (
                 <Link key={child.id} to={child.link}>{child.name}{child.badge ? <small className="nv-soon">{child.badge}</small> : child.soon ? <small className="nv-soon">{child.soon}</small> : <ChevronRight size={14} />}</Link>
               ))}
               <Link to={href} className="nv-menu-all">{root.allLabel || `Shop all ${root.name.replace(/^By /, 'by ')}`} →</Link>
@@ -151,7 +156,7 @@ export default function Header() {
               <Link to="/digital-gifts/new-year" className="nv-promo nv-promo-budget">
                 <Smartphone size={22} />
                 <b>New Year digital gift</b>
-                <small>Your photos and letter as one link · ₹{MOMENT_PRICE}</small>
+                <small>Turn your feelings into beautiful surprises · ₹{MOMENT_PRICE}</small>
               </Link>
             </div>
           </div>
@@ -279,7 +284,7 @@ export default function Header() {
             <div className="nv-sheet-body" key={panel || 'root'}>
               {openGroup ? (
                 <>
-                  {openGroup.children.map((child) => (
+                  {openGroup.children.map((child) => child.heading ? <span key={child.id} className="nv-row-head">{child.heading}</span> : (
                     <Link key={child.id} to={child.link} className="nv-row">{child.name}{(child.badge || child.soon) && <small className="nv-soon">{child.badge || child.soon}</small>}</Link>
                   ))}
                   <Link to={openGroup.href || `/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">{openGroup.href ? 'See all' : 'Shop all'} <ChevronRight size={16} /></Link>
