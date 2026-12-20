@@ -5,7 +5,9 @@ import { createMockShopify } from '../server/admin/mockShopify.js';
 import { resetTokenCache } from '../server/admin/shopify.js';
 import { checkPassword, cleanMomentCode, cleanMomentInput, cleanSection, createMomentStore, hashPassword, newMomentCode } from '../server/admin/moments.js';
 import { createMomentHandler } from '../server/admin/momentRouter.js';
-import { MOMENTS, nextNewYear } from '../src/data/moments.js';
+import { MOMENTS, momentSeconds, nextNewYear } from '../src/data/moments.js';
+import { demoGift } from '../src/data/momentDemo.js';
+import { hasContent, withDefaults } from '../src/components/moments/run.js';
 
 const ENV = { SHOPIFY_CLIENT_ID: 'id', SHOPIFY_CLIENT_SECRET: 'secret', SHOPIFY_STORE_DOMAIN: 'mock.myshopify.com' };
 const NOW = new Date('2026-12-20T10:00:00Z');
@@ -57,7 +59,11 @@ test('the builder form is checked', () => {
   assert.equal(m.style.music, 'celebration');
   assert.equal(m.style.fx, 'fireworks');
   const styled = cleanMomentInput(form({ style: { palette: 2, font: 'serif', accent: '#FF0000', music: 'evil', fx: 'snow', bg: 'photo', sfx: false } }), NOW).style;
-  assert.deepEqual(styled, { palette: 2, font: 'serif', accent: '#ff0000', music: 'celebration', fx: 'snow', bg: 'photo', sfx: false });
+  assert.deepEqual(styled, { palette: 2, font: 'serif', accent: '#ff0000', music: 'celebration', fx: 'snow', bg: 'photo', sfx: false, theme: '', shade: null, video: 'auto', art: true });
+  assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments' } }), NOW).style.theme, 'maharaja-moments');
+  assert.equal(cleanMomentInput(form({ style: { theme: 'evil' } }), NOW).style.theme, '');
+  assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments', shade: 3 } }), NOW).style.shade, 3);
+  assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments', shade: 12 } }), NOW).style.shade, null);
   const media = cleanMomentInput(form({ voice: { url: 'https://evil.example/a.wav' }, video: { id: 'gid://shopify/Video/12', url: '' }, photos: [{ url: PHOTO, caption: 'Goa ' + 'x'.repeat(200) }] }), NOW);
   assert.equal(media.voice, null);
   assert.deepEqual(media.video, { id: 'gid://shopify/Video/12', url: '' });
@@ -214,9 +220,13 @@ const WEDDING = form({
 
 test('wedding invitation: fields, map links and RSVPs', async () => {
   const w = cleanMomentInput(WEDDING, NOW);
-  assert.deepEqual(w.invite, { time: '19:30', venue: 'Lotus Banquet', address: 'Noida', map: 'https://maps.app.goo.gl/abc123' });
+  assert.deepEqual(w.invite, { time: '19:30', venue: 'Lotus Banquet', address: 'Noida', map: 'https://maps.app.goo.gl/abc123', hashtag: '', ganesh: false });
   assert.equal(w.sections.events[0].title, 'Haldi');
   assert.equal(cleanMomentInput({ ...WEDDING, invite: { ...WEDDING.invite, map: 'https://evil.example/maps', time: '25:00' } }, NOW).invite.map, '');
+  const tagged = cleanMomentInput({ ...WEDDING, invite: { ...WEDDING.invite, hashtag: 'PriyaWedsRahul', ganesh: true } }, NOW).invite;
+  assert.equal(tagged.hashtag, '#PriyaWedsRahul');
+  assert.equal(tagged.ganesh, true);
+  assert.equal(cleanMomentInput({ ...WEDDING, invite: { ...WEDDING.invite, hashtag: '#bad tag<script>' } }, NOW).invite.hashtag, '');
   assert.throws(() => cleanMomentInput({ ...WEDDING, invite: { venue: '' } }, NOW), /venue/);
   assert.throws(() => cleanMomentInput({ ...WEDDING, date: '2031-01-01' }, NOW), /wedding date/);
   assert.throws(() => cleanMomentInput({ ...WEDDING, toName: '' }, NOW), /bride/);
@@ -258,6 +268,21 @@ test('your own song', async () => {
   assert.equal(m.style.music, 'custom');
   assert.deepEqual(m.song, { url: song.url, name: 'Tum Hi Ho' });
   assert.equal(cleanMomentInput(form({ song: { url: 'https://evil.example/a.mp3' } }), NOW).song, null);
+});
+
+test('every gift is a full experience: 11+ scenes and over a minute, even when the sender fills little', () => {
+  for (const def of MOMENTS) {
+    if (def.layout === 'invite') continue;
+    // Every ready-made section belongs to the gift, and every scene's section exists.
+    for (const key of Object.keys(def.defaults)) assert.ok(def.sections.some((s) => s.key === key), `${def.key}.${key}`);
+    assert.ok(momentSeconds(def) >= 120, `${def.key} is ${momentSeconds(def)}s`);
+    const plays = (gift) => def.scenes.filter((s) => hasContent(s, { ...gift, sections: withDefaults(def, gift.sections) })).length;
+    // The demo (sample photos, no sections filled) plays at least 11 scenes.
+    assert.ok(plays(demoGift(def)) >= 11, `${def.key} demo plays ${plays(demoGift(def))}`);
+    // A sender who only writes the letter (and the photos the gift needs) still gets 9+.
+    const bare = { ...demoGift(def), photos: demoGift(def).photos.slice(0, def.minPhotos || 0), date: '' };
+    assert.ok(plays(bare) >= 9, `${def.key} bare plays ${plays(bare)}`);
+  }
 });
 
 function call(handler, action, body = {}, headers = { 'content-type': 'application/json' }) {

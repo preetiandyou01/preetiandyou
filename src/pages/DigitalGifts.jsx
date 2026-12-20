@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight, Clock, Eye, KeyRound, Link2, Loader2, Lock, Play, Sparkles, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Common';
 import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
-import { MAP_URL, MOMENTS, MOMENT_BY_KEY, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
+import { demoGift } from '../data/momentDemo';
+import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
-import { Photos, SectionInput, StyleInput, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
+import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
 import { emptySection, sectionForm, sectionValue } from '../components/moments/sections';
 import { stopMusic } from '../components/moments/sound';
+import RoyalDecor from '../components/moments/RoyalDecor';
+import { ROYAL_ART, royalPalette, shadeColor } from '../components/moments/royalArt';
+import { hasContent, withDefaults } from '../components/moments/run';
 
 const FAQ = [
   ['Can I see it before I pay?', `Yes. Fill it in and watch the whole gift free, exactly as they will see it. Pay ₹${MOMENT_PRICE} only if you love it.`],
@@ -42,6 +47,81 @@ const FEATURES = [
   ['👀', 'Free live preview', 'Watch the whole gift before you pay, exactly as they will see it. Change anything, any time.'],
   ['🖼️', 'A memory to keep', 'At the end they can save a memory card picture of your gift to their phone.'],
 ];
+
+/** "13 scenes · about 3 min" for a gift. */
+function lengthLabel(def) {
+  if (def.layout === 'invite') return 'One scrolling page · RSVP';
+  // Scenes the finished demo plays (optional parts like voice and quiz not counted).
+  const gift = demoGift(def);
+  const scenes = def.scenes.filter((s) => hasContent(s, { ...gift, sections: withDefaults(def, gift.sections) })).length;
+  return `${scenes} scenes · about ${Math.max(1, Math.round(momentSeconds(def) / 60))} min`;
+}
+
+/** A full-screen player for a gift: the free demo, or the live preview of the form. */
+function Player({ gift, onClose, label = 'Close', extra = null }) {
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; stopMusic(); };
+  }, []);
+  // Rendered outside the page, so the page's own heading styles cannot reach the gift.
+  return createPortal(
+    <div className="dg-preview" role="dialog" aria-modal="true" aria-label="Gift preview">
+      <button type="button" className="dg-preview-x" onClick={onClose}><X size={18} /> {label}</button>
+      {extra}
+      <Experience gift={gift} preview />
+    </div>,
+    document.body,
+  );
+}
+
+/** Try every theme while the demo plays: the gift's own colours or any royal theme and shade. */
+function DemoThemes({ def, theme, shade, onPick }) {
+  const [open, setOpen] = useState(false);
+  const royal = theme ? royalPalette(theme, shade) : null;
+  return (
+    <div className={`dg-demo-themes ${open ? 'open' : ''}`}>
+      <button type="button" className="dg-demo-themes-btn" onClick={() => setOpen(!open)}>🎨 {theme ? ROYAL_BY_ID[theme].name : 'Theme'}</button>
+      {open && (
+        <div className="dg-demo-sheet" role="dialog" aria-label="Try a theme">
+          <div className="dg-demo-row">
+            <button type="button" className={!theme ? 'on' : ''} onClick={() => onPick('', null)} style={{ background: def.palettes[0].bg }}><span>{def.name}</span></button>
+            {ROYAL_THEMES.map((t) => {
+              const p = royalPalette(t.id);
+              return (
+                <button type="button" key={t.id} className={theme === t.id ? 'on' : ''} onClick={() => onPick(t.id, null)} style={{ background: p.bg }}>
+                  <RoyalDecor art={p.art} contained /><span>{t.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {royal && (
+            <div className="dg-shades">
+              {Array.from({ length: 10 }, (_, i) => (
+                <button type="button" key={i} aria-label={`Shade ${i + 1}`} className={royal.shade === i ? 'on' : ''} style={{ background: shadeColor(ROYAL_ART[theme], i) }} onClick={() => onPick(theme, i)} />
+              ))}
+            </div>
+          )}
+          {theme && <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}${royal ? `&shade=${royal.shade}` : ''}`}>Make it with this theme →</Link>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Demo({ def, onClose, theme: startTheme = '' }) {
+  const [theme, setTheme] = useState(startTheme || (def.invite ? 'royal-elegance' : ''));
+  const [shade, setShade] = useState(null);
+  const gift = useMemo(() => {
+    const g = demoGift(def);
+    if (theme) {
+      const t = ROYAL_BY_ID[theme];
+      g.style = { ...g.style, theme, shade, font: t.font, fx: t.fx };
+    } else g.style = {};
+    return g;
+  }, [def, theme, shade]);
+  const pick = (t, s) => { setTheme(t); setShade(s); };
+  return <Player gift={gift} onClose={onClose} label="Close demo" extra={<DemoThemes def={def} theme={theme} shade={shade} onPick={pick} />} />;
+}
 
 function Mine() {
   const [list] = useState(() => myMoments());
@@ -100,6 +180,8 @@ function HeroPhone({ index }) {
 
 export function DigitalGifts() {
   const [word, setWord] = useState(0);
+  const [demo, setDemoState] = useState(null); // { def, theme }
+  const setDemo = (def, theme = '') => setDemoState(def ? { def, theme } : null);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const t = setInterval(() => setWord((w) => (w + 1) % ROTATE.length), 2400);
@@ -129,7 +211,7 @@ export function DigitalGifts() {
           <p className="dl-lead">Photos, your letter, voice, music and little games they play, all in one link they open on their phone. Watch it free first. Pay only if you love it.</p>
           <div className="dl-ctas">
             <a href="#all" className="dl-btn dl-btn-accent">Make a gift</a>
-            <Link to="/digital-gifts/wedding-invitation" className="dl-btn dl-btn-ghost">Wedding invitation</Link>
+            <button type="button" className="dl-btn dl-btn-ghost" onClick={() => setDemo(MOMENT_BY_KEY[ROTATE[word][1]])}><Play size={16} /> Watch a demo</button>
           </div>
           <p className="dl-small">New Year is close: <Link to="/digital-gifts/new-year">make one that opens at midnight on 1 January {year} →</Link></p>
         </div>
@@ -184,17 +266,42 @@ export function DigitalGifts() {
             <h3 className="dl-group-title">{label}</h3>
             <div className="dl-grid">
               {MOMENTS.filter((m) => m.group === group).map((m) => (
-                <Link key={m.key} to={`/digital-gifts/${m.slug}`} className="dl-card">
-                  <span className="dl-card-swatch" style={{ background: m.palettes[0].bg }}><span>{m.emoji}</span></span>
+                <div key={m.key} className="dl-card">
+                  <button type="button" className="dl-card-swatch" style={{ background: `${m.palettes[0].accent} url("${m.art}") center 20% / cover` }} onClick={() => setDemo(m)} aria-label={`Watch the ${m.name} demo`}>
+                    <span>{m.emoji}</span><i><Play size={13} /> Watch demo</i>
+                  </button>
                   {m.badge && <span className="dl-badge">{m.badge}</span>}
-                  <b>{m.name}</b>
+                  <Link to={`/digital-gifts/${m.slug}`} className="dl-card-title">{m.name}</Link>
+                  <small className="dl-card-len">{lengthLabel(m)}</small>
                   <p>{m.blurb}</p>
-                  <span className="dl-card-foot">₹{MOMENT_PRICE}<span>Make it <ChevronRight size={15} /></span></span>
-                </Link>
+                  <span className="dl-card-foot">
+                    <button type="button" className="dl-card-demo" onClick={() => setDemo(m)}><Play size={13} /> Demo</button>
+                    <Link to={`/digital-gifts/${m.slug}`}>Make it · ₹{MOMENT_PRICE} <ChevronRight size={15} /></Link>
+                  </span>
+                </div>
               ))}
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="dl-wrap dl-section">
+        <p className="dl-eyebrow">New · royal themes</p>
+        <h2 className="dl-h2">Dress any gift like royalty</h2>
+        <p className="dl-sub">Ten royal themes, each with its own colours, fonts, effects and a 10-shade colour plate. Tap one to watch a demo in it, try the others with the 🎨 button, then make yours. Works for every gift.</p>
+        <div className="dl-royal">
+          {ROYAL_THEMES.map((t) => {
+            const p = royalPalette(t.id);
+            return (
+              <button type="button" key={t.id} className="dl-royal-card" style={{ background: p.bg, color: p.fg }} onClick={() => setDemo(MOMENT_BY_KEY.birthday, t.id)} aria-label={`Watch a demo in ${t.name}`}>
+                <RoyalDecor art={p.art} contained />
+                <i className="dl-royal-play"><Play size={12} /> Demo</i>
+                <b style={{ color: p.fg }}>{t.name}</b>
+                <small style={{ color: p.soft }}>{t.line}</small>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       <section className="dl-wrap dl-section">
@@ -237,6 +344,8 @@ export function DigitalGifts() {
         </div>
       </section>
 
+      {demo && <Demo key={demo.def.key + demo.theme} def={demo.def} theme={demo.theme} onClose={() => setDemo(null)} />}
+
       <section className="dl-wrap">
         <div className="dl-final">
           <h2>{MOMENT_TAGLINE}</h2>
@@ -268,8 +377,9 @@ const emptyForm = (def) => {
     lock: Boolean(def.lockNewYear), lockDate: def.lockNewYear ? ny.day : '', lockTime: '00:00',
     usePassword: false, password: '', hadPassword: false,
     voice: null, video: null, finalLine: '', song: null,
-    invite: { time: '', venue: '', address: '', map: '' },
-    style: { palette: 0, font: 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true },
+    invite: { time: '', venue: '', address: '', map: '', hashtag: '', ganesh: false },
+    // Wedding invitations start dressed in a royal theme, like a printed card.
+    style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? 'royal-elegance' : '' },
     senderPhone: '', website: '',
   };
 };
@@ -303,26 +413,19 @@ function toGift(def, f) {
 
 function LivePreview({ def, form, onClose }) {
   const gift = useMemo(() => toGift(def, form), [def, form]);
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; stopMusic(); };
-  }, []);
-  return (
-    <div className="dg-preview" role="dialog" aria-modal="true" aria-label="Live preview">
-      <button type="button" className="dg-preview-x" onClick={onClose}><X size={18} /> Close preview</button>
-      <Experience gift={gift} preview />
-    </div>
-  );
+  return <Player gift={gift} onClose={onClose} label="Close preview" />;
 }
 
 /** The little phone card that changes as they pick a theme. */
 function ThemeCard({ def, form }) {
-  const p = def.palettes[form.style.palette] || def.palettes[0];
+  const p = (ROYAL_BY_ID[form.style.theme] && royalPalette(form.style.theme, form.style.shade)) || def.palettes[form.style.palette] || def.palettes[0];
   const accent = form.style.accent || p.accent;
   const font = { hand: "'Caveat', cursive", serif: "'Cormorant Garamond', serif", modern: "'Outfit', sans-serif", clean: "'Manrope', sans-serif" }[form.style.font];
   const kicker = def.scenes[0]?.kicker || "We're getting married";
+  const showArt = form.style.art !== false && def.art;
   return (
-    <div className="dg-themecard" style={{ background: p.bg, color: p.fg }}>
+    <div className={`dg-themecard ${showArt ? `has-art ${def.artDark ? 'dark' : 'light'}` : ''}`} style={{ background: showArt ? `url("${def.art}") center top / cover` : p.bg, color: p.fg }}>
+      {!showArt && p.art && <RoyalDecor art={p.art} contained />}
       <span className="dg-tc-emoji">{def.emoji}</span>
       <small style={{ color: p.soft }}>{kicker}</small>
       <b style={{ fontFamily: font }}>{def.names ? `${form.toName || def.names.toPh} & ${form.fromName || def.names.fromPh}` : form.toName || 'Their name'}</b>
@@ -341,22 +444,29 @@ export function MomentBuilder() {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => {
     if (!def) return null;
+    // A theme picked in a demo or on the theme cards comes in the address (?theme=…&shade=…).
+    const t = ROYAL_BY_ID[params.get('theme')];
+    const shadeParam = Number(params.get('shade'));
+    const withTheme = (f) => (t && !editCode
+      ? { ...f, style: { ...f.style, theme: t.id, shade: Number.isInteger(shadeParam) && params.get('shade') !== null ? shadeParam : null, font: t.font, fx: t.fx } }
+      : f);
     if (!editCode) {
       try {
         const saved = JSON.parse(localStorage.getItem(draftKey(def.slug)) || 'null');
         if (saved) {
           const base = emptyForm(def);
-          return { ...base, ...saved, sections: { ...base.sections, ...saved.sections }, style: { ...base.style, ...saved.style }, password: '', website: '' };
+          return withTheme({ ...base, ...saved, sections: { ...base.sections, ...saved.sections }, style: { ...base.style, ...saved.style }, password: '', website: '' });
         }
       } catch { /* ignore */ }
     }
-    return emptyForm(def);
+    return withTheme(emptyForm(def));
   });
   const [loading, setLoading] = useState(Boolean(editCode));
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(false);
+  const [demo, setDemo] = useState(false);
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
 
   // Editing: load the saved gift with the private key.
@@ -469,6 +579,10 @@ export function MomentBuilder() {
                       <>
                         {field('venue', 'Venue', <input className="input" value={form.invite.venue} onChange={(e) => setInvite('venue', e.target.value)} maxLength={100} placeholder="The Grand Lotus Banquet" />)}
                         {field('address', 'Address (optional)', <textarea className="input" rows={2} value={form.invite.address} onChange={(e) => setInvite('address', e.target.value)} maxLength={200} placeholder="Sector 18, Noida, Uttar Pradesh" />)}
+                        <div className="dg-row">
+                          {field('hashtag', 'Wedding hashtag (optional)', <input className="input" value={form.invite.hashtag} onChange={(e) => setInvite('hashtag', e.target.value.replace(/\s+/g, ''))} maxLength={41} placeholder={`#${(form.toName || def.names.toPh).split(' ')[0]}Weds${(form.fromName || def.names.fromPh).split(' ')[0]}`} />, 'Leave empty and we make one from your names.')}
+                          <label className="dg-check dg-ganesh"><input type="checkbox" checked={form.invite.ganesh} onChange={(e) => setInvite('ganesh', e.target.checked)} /><span>Show "Shri Ganeshaya Namah" at the top</span></label>
+                        </div>
                         {field('map', 'Google Maps link (optional)', <input className="input" inputMode="url" value={form.invite.map} onChange={(e) => setInvite('map', e.target.value)} placeholder="https://maps.app.goo.gl/…" />, mapHint)}
                       </>
                     )}
@@ -481,33 +595,39 @@ export function MomentBuilder() {
                     )}
                   </>
                 ))}
-                {step(2, 'Photos and your letter', (
+                {step(2, 'Choose your theme 👑', (
+                  <>
+                    <p className="dg-hint">Pick the gift's own colours or one of 10 royal themes, then a shade from its colour plate. The preview card and the live preview change with it.</p>
+                    <ThemePicker def={def} style={form.style} onChange={set('style')} />
+                  </>
+                ))}
+                {step(3, 'Photos and your letter', (
                   <>
                     <Photos photos={form.photos} onChange={set('photos')} hint={def.photoHint} error={errors.photos} />
                     {field('letter', 'Your letter', <textarea className="input dg-letter" rows={8} value={form.letter} onChange={set('letter')} maxLength={2000} placeholder={def.letterHint} />, `${form.letter.length} / 2000`)}
                   </>
                 ))}
-                {def.sections.length > 0 && step(3, def.sectionsTitle || 'The surprises inside', (
+                {def.sections.length > 0 && step(4, def.sectionsTitle || 'The surprises inside', (
                   <>
-                    <p className="dg-hint">Fill the ones you like. Anything left empty is skipped in the gift.</p>
+                    <p className="dg-hint">{def.layout === 'invite' ? 'Fill the ones you like. Empty ones are left out.' : 'Fill the ones you like. Leave any empty and we add sweet ready-made lines, so every scene still plays.'}</p>
                     {def.sections.map((sec) => <SectionInput key={sec.key} sec={sec} value={form.sections[sec.key]} onChange={setSection(sec.key)} />)}
                     {def.question && field('question', def.question.label, <input className="input" value={form.question} onChange={set('question')} maxLength={80} />, 'Shown near the end with the answer buttons. We show you their answer.')}
                   </>
                 ))}
-                {step(def.sections.length ? 4 : 3, 'Your voice and video', (
+                {step(def.sections.length ? 5 : 4, 'Your voice and video', (
                   <>
                     <VoiceRecorder voice={form.voice} onChange={set('voice')} />
                     <VideoUpload video={form.video} onChange={set('video')} />
                   </>
                 ))}
-                {step(def.sections.length ? 5 : 4, 'Look, music and the ending', (
+                {step(def.sections.length ? 6 : 5, 'Font, music and the ending', (
                   <>
                     <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={set('song')} />
                     {field('finalLine', 'Your last line (optional)', <input className="input" value={form.finalLine} onChange={set('finalLine')} maxLength={160} placeholder="See you at 8, wear the red dress 😉" />, 'Shown on the final screen, after the fireworks.')}
                     <button type="button" className="btn btn-outline dg-live" onClick={() => setPreview(true)}><Play size={16} /> Live preview</button>
                   </>
                 ))}
-                {step(def.sections.length ? 6 : 5, 'When and how it opens', (
+                {step(def.sections.length ? 7 : 6, 'When and how it opens', (
                   <>
                     <div className="dg-field dg-lock">
                       <label className="dg-check">
@@ -552,8 +672,10 @@ export function MomentBuilder() {
           <aside className="dg-side">
             {form && <ThemeCard def={def} form={form} />}
             {form && <button type="button" className="btn btn-primary dg-side-live" onClick={() => setPreview(true)}><Sparkles size={16} /> Watch the live preview</button>}
+            <button type="button" className="btn btn-outline dg-side-live" onClick={() => setDemo(true)}><Play size={16} /> Watch a finished demo</button>
             <div className={`dg-side-card dg-c-${def.key}`}>
               <b>{def.name} gift · ₹{MOMENT_PRICE}</b>
+              <small className="dg-side-len">{lengthLabel(def)}</small>
               <p>What's inside</p>
               <ul>{def.inside.map((x) => <li key={x}><Check size={14} /> {x}</li>)}</ul>
               <ul className="dg-side-facts">
@@ -568,6 +690,7 @@ export function MomentBuilder() {
         </div>
       </div>
       {preview && form && <LivePreview def={def} form={form} onClose={() => setPreview(false)} />}
+      {demo && <Demo def={def} onClose={() => setDemo(false)} />}
     </div>
   );
 }

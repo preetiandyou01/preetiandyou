@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Film, ImagePlus, Loader2, Mic, Music, Pause, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react';
-import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MUSIC, SECTION_LIMITS, SONG_MAX_BYTES } from '../../data/moments';
+import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MOMENT_VIDEOS, MUSIC, ROYAL_BY_ID, ROYAL_SHADES, ROYAL_THEMES, SECTION_LIMITS, SONG_MAX_BYTES } from '../../data/moments';
 import { toWav, uploadMomentPhoto, uploadMomentSong, uploadMomentVideo, uploadMomentVoice } from '../../lib/momentApi';
 import { playMusic, setSong, stopMusic, unlockAudio } from './sound';
+import RoyalDecor from './RoyalDecor';
+import { ROYAL_ART, royalPalette, shadeColor } from './royalArt';
 
 // Pieces of the digital gift builder (src/pages/DigitalGifts.jsx).
 
@@ -272,6 +274,61 @@ function SongPicker({ song, onChange }) {
   );
 }
 
+// ---------- theme: the gift's own colours, or one of the royal themes with its colour plate ----------
+export function ThemePicker({ def, style, onChange }) {
+  const royal = ROYAL_BY_ID[style.theme] ? royalPalette(style.theme, style.shade) : null;
+  const pickRoyal = (t) => onChange({ ...style, theme: t.id, shade: null, font: t.font, fx: t.fx, accent: '' });
+  return (
+    <div className="dg-field dg-style">
+      {def.art && (
+        <label className="dg-artpick">
+          <span className="dg-artthumb" style={{ backgroundImage: `url("${def.art}")` }} />
+          <span>
+            <b><input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} /> Painted cover picture</b>
+            <small>{def.layout === 'invite' ? 'A painted palace scene behind your names on the first screen.' : 'A painted scene behind the opening screen. The theme below colours the rest of the gift.'}</small>
+          </span>
+        </label>
+      )}
+      <small className="dg-hint">{def.name} colours</small>
+      <div className="dg-palettes" role="radiogroup" aria-label={`${def.name} colours`}>
+        {def.palettes.map((p, i) => {
+          const on = !style.theme && style.palette === i;
+          return (
+            <button type="button" key={p.name} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange({ ...style, palette: i, theme: '' })}>
+              <span style={{ background: p.bg }}><i style={{ background: p.accent }} /></span>{p.name}
+            </button>
+          );
+        })}
+      </div>
+      <small className="dg-hint">Or a royal theme 👑</small>
+      <div className="dg-royal" role="radiogroup" aria-label="Royal themes">
+        {ROYAL_THEMES.map((t) => {
+          const p = royalPalette(t.id, style.theme === t.id ? style.shade : undefined);
+          return (
+            <button type="button" key={t.id} role="radio" aria-checked={style.theme === t.id} className={style.theme === t.id ? 'on' : ''} onClick={() => pickRoyal(t)}>
+              <span style={{ background: p.bg }}><RoyalDecor art={p.art} contained /></span>
+              <strong>{t.name}</strong>
+              <small>{t.line}</small>
+            </button>
+          );
+        })}
+      </div>
+      {royal && (
+        <>
+          <small className="dg-hint">Colour plate: pick a shade for {ROYAL_BY_ID[style.theme].name}</small>
+          <div className="dg-shades" role="radiogroup" aria-label="Colour plate">
+            {Array.from({ length: ROYAL_SHADES }, (_, i) => (
+              <button type="button" key={i} role="radio" aria-checked={royal.shade === i} aria-label={`Shade ${i + 1}`}
+                className={royal.shade === i ? 'on' : ''} style={{ background: shadeColor(ROYAL_ART[style.theme], i) }}
+                onClick={() => onChange({ ...style, shade: i })} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ---------- look and sound ----------
 export function StyleInput({ def, style, onChange, song, onSong }) {
   const [playing, setPlaying] = useState('');
@@ -285,17 +342,10 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
     playMusic(style.music);
     setPlaying(style.music);
   };
-  const palette = def.palettes[style.palette] || def.palettes[0];
+  const palette = (ROYAL_BY_ID[style.theme] && royalPalette(style.theme, style.shade)) || def.palettes[style.palette] || def.palettes[0];
   return (
     <div className="dg-field dg-style">
       <span className="dg-label">Look and sound</span>
-      <div className="dg-palettes" role="radiogroup" aria-label="Theme">
-        {def.palettes.map((p, i) => (
-          <button type="button" key={p.name} role="radio" aria-checked={style.palette === i} className={style.palette === i ? 'on' : ''} onClick={() => set('palette', i)}>
-            <span style={{ background: p.bg }}><i style={{ background: p.accent }} /></span>{p.name}
-          </button>
-        ))}
-      </div>
       <div className="dg-row dg-row3">
         <label><small>Font</small>
           <select className="input" value={style.font} onChange={(e) => set('font', e.target.value)} style={{ fontFamily: FONTS.find((f) => f.id === style.font)?.css }}>
@@ -313,6 +363,11 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
           </select>
         </label>
       </div>
+      <label className="dg-field"><small>Moving video background (plays on dark themes)</small>
+        <select className="input" value={style.video || 'auto'} onChange={(e) => set('video', e.target.value)}>
+          {MOMENT_VIDEOS.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+        </select>
+      </label>
       <div className="dg-row dg-row3">
         <label><small>Music</small>
           <span className="dg-music">

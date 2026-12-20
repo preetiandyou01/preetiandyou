@@ -6,6 +6,8 @@
 // final celebration. Each scene has a `type` (a component in src/components/moments) and may
 // read a `section` the sender fills in. Scenes with nothing to show are skipped.
 
+import { SCENES_BY_KEY, SECTION_DEFAULTS, SCENE_SECONDS } from './momentScenes.js';
+
 export const MOMENT_PRICE = 199;
 export const MOMENT_LIVE_DAYS = 90;
 export const MOMENT_MAX_PHOTOS = 12;
@@ -72,6 +74,43 @@ export const EFFECTS = [
   { id: 'marigold', name: 'Marigold petals' },
 ];
 
+// ---- royal themes: any gift can wear one. Their art (colour plate, pattern, frames, crown,
+// flowers) is drawn in code: src/components/moments/royalArt.js and RoyalDecor.jsx.
+export const ROYAL_SHADES = 10;
+const R = (id, name, line, font, fx) => ({ id, name, line, font, fx });
+export const ROYAL_THEMES = [
+  R('royal-elegance', 'Royal Elegance', 'Ivory damask and a gold frame', 'serif', 'gold'),
+  R('maharaja-moments', 'Maharaja Moments', 'Red velvet and a golden crown', 'serif', 'marigold'),
+  R('regal-romance', 'Regal Romance', 'Embossed ivory and burgundy flowers', 'hand', 'petals'),
+  R('the-royal-affair', 'The Royal Affair', 'Teal and a gold arch of vines', 'serif', 'gold'),
+  R('crown-and-grace', 'Crown & Grace', 'Midnight damask and a crown', 'serif', 'gold'),
+  R('imperial-dreams', 'Imperial Dreams', 'Purple and a Mughal arch', 'serif', 'gold'),
+  R('palace-of-love', 'Palace of Love', 'Blush damask and roses', 'hand', 'petals'),
+  R('royal-heritage', 'Royal Heritage', 'Vintage brown and gold filigree', 'serif', 'marigold'),
+  R('majestic-celebration', 'Majestic Celebration', 'Deep red damask and gold', 'serif', 'fireworks'),
+  R('the-golden-crown', 'The Golden Crown', 'Gold sunburst, red frame, crown', 'serif', 'gold'),
+];
+export const ROYAL_BY_ID = Object.fromEntries(ROYAL_THEMES.map((t) => [t.id, t]));
+
+// ---- moving video backgrounds (made with Google Flow, public/videos/gifts/) ----
+// Played softly behind dark themes. 'auto' picks the one that fits the occasion.
+export const MOMENT_VIDEOS = [
+  { id: 'auto', name: 'Automatic (fits the gift)' },
+  { id: 'romantic', name: 'Gold sparkles and rose petals', file: '/videos/gifts/romantic.mp4' },
+  { id: 'celebration', name: 'Fireworks and confetti', file: '/videos/gifts/celebration.mp4' },
+  { id: 'none', name: 'No video' },
+];
+export const MOMENT_VIDEO_BY_ID = Object.fromEntries(MOMENT_VIDEOS.map((v) => [v.id, v]));
+const VIDEO_FOR = {
+  girlfriend: 'romantic', anniversary: 'romantic', proposal: 'romantic', valentine: 'romantic', wedding: 'romantic', justbecause: 'romantic', apology: 'romantic',
+  birthday: 'celebration', newyear: 'celebration', bestfriend: 'celebration', friendshipday: 'celebration', puzzle: 'celebration', rakhi: 'celebration',
+};
+/** The video file for a gift ('' for none). */
+export function momentVideo(occasion, choice = 'auto') {
+  const id = choice === 'auto' || !MOMENT_VIDEO_BY_ID[choice] ? VIDEO_FOR[occasion] : choice;
+  return MOMENT_VIDEO_BY_ID[id]?.file || '';
+}
+
 export const BACKGROUNDS = [
   { id: 'theme', name: 'Theme colours' },
   { id: 'sparkle', name: 'Sparkles' },
@@ -114,18 +153,6 @@ export const MOMENTS = [
       S.list('balloons', 'Messages hidden in balloons', 'They pop a balloon to read each one. Up to 8.', 'You are my favourite person\nThat smile is illegal\nBest year ahead!'),
       S.quiz('Birthday quiz', 'Fun questions about them or you two. Up to 6.'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'giftbox', kicker: 'A birthday surprise for' },
-      { type: 'countdown', from: 3, line: 'Ready for your surprise?' },
-      { type: 'balloons', section: 'balloons', title: 'Pop the balloons!' },
-      { type: 'cake' },
-      { type: 'celebrate', line: 'Happy Birthday, {to}!', fx: 'fireworks' },
-      { type: 'gallery', variant: 'slides', title: 'A few favourite moments' },
-      { type: 'quiz', section: 'quiz', title: 'How well do you know…' },
-      { type: 'letter', variant: 'typewriter' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Happy birthday!', sub: 'Have the best year yet.' },
-    ],
     letterHint: 'Your birthday wishes, a memory, why they matter to you.',
     photoHint: 'Photos of them, or of the two of you.',
     minPhotos: 1,
@@ -135,7 +162,7 @@ export const MOMENTS = [
     title: 'Digital gift for your girlfriend',
     blurb: 'A love envelope, your story from the first hello, scratch-to-reveal photos, reasons, secret messages and promises.',
     inside: ['Animated love envelope with petals', 'Your love story: first meeting, chat, date', 'Scratch & reveal photo', '5 reasons I love you, a love quiz', 'Secret love messages and promise cards', 'Handwritten letter, voice, heart explosion'],
-    music: 'romantic', fx: 'hearts',
+    music: 'romantic', fx: 'hearts', date: { label: 'Together since (optional)', required: false },
     palettes: [
       P('Deep rose', 'radial-gradient(circle at 50% 10%,#9c1c4b 0%,#5a0d2b 55%,#2a0614 100%)', '#fff', 'rgba(255,230,238,.8)', '#ffc2d1', '#7a1238', DARK_CARD),
       P('Blush', 'linear-gradient(170deg,#ffe4ec 0%,#fff5f7 100%)', '#5a0d2b', '#9a5a6e', '#e0245e', '#fff', LIGHT_CARD),
@@ -148,19 +175,6 @@ export const MOMENTS = [
       S.quiz('Love quiz', 'How well does she know you two? Up to 6.'),
       S.list('secrets', 'Secret love messages', 'Hidden in hearts she taps open.', 'I still smile at your first text\nYou look cutest when sleepy'),
       S.list('promises', 'Promises for our future', 'Promise cards, one per line.', 'I will always make you chai\nI will never stop choosing you'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'envelope', kicker: 'For my love' },
-      { type: 'timeline', section: 'story', title: 'Our love story' },
-      { type: 'gallery', variant: 'polaroid', title: 'Us' },
-      { type: 'scratch', section: 'scratch', title: 'Scratch to reveal' },
-      { type: 'cards', section: 'reasons', title: 'Reasons I love you', label: 'Reason' },
-      { type: 'quiz', section: 'quiz', title: 'Love quiz' },
-      { type: 'secrets', section: 'secrets', title: 'Tap the hearts', icon: '💗' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'cards', section: 'promises', title: 'My promises to you', label: 'Promise' },
-      { type: 'final', line: 'I love you, {to}.', sub: 'Today, tomorrow and always.', fx: 'hearts' },
     ],
     letterHint: 'Tell her what you do not say often enough.',
     photoHint: 'Photos of the two of you. Add a caption to each if you like.',
@@ -184,21 +198,6 @@ export const MOMENTS = [
       S.list('secrets', 'Funny secret messages', 'Each one hides in an envelope.', 'You still owe me ₹200\nYour singing is a crime'),
       S.list('challenges', 'Friendship challenge cards', 'Dares for the next time you meet.', 'Recreate our oldest photo\nOne full day, no phones'),
       S.list('rules', 'Friendship rules', 'Numbered rules of your friendship.', 'Food is always shared\nNo secrets (except surprises)'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'badge', kicker: 'Calling my best friend' },
-      { type: 'counter', label: 'days of friendship' },
-      { type: 'gallery', variant: 'funny', title: 'The evidence' },
-      { type: 'timeline', section: 'story', title: 'Our story so far' },
-      { type: 'quiz', section: 'quiz', title: 'Who knows whom better?' },
-      { type: 'scratch', section: 'scratch', title: 'Scratch the memory' },
-      { type: 'secrets', section: 'secrets', title: 'Open the secret envelopes', icon: '✉️' },
-      { type: 'cards', section: 'challenges', title: 'Friendship challenges', label: 'Challenge' },
-      { type: 'list', section: 'rules', title: 'Rules of our friendship', numbered: true },
-      { type: 'certificate', title: 'Certificate of Best Friendship' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Friends forever.', sub: 'No returns, no refunds.', fx: 'smileys' },
     ],
     letterHint: 'Thank them, roast them a little, tell them what they mean to you.',
     photoHint: 'Your best and funniest photos together.',
@@ -250,18 +249,6 @@ export const MOMENTS = [
       S.list('moments', 'Our special moments', 'Little moments only you two know.', 'Dancing in the kitchen\nThat rainy drive'),
       S.list('promises', 'Promises for the years ahead', 'Promise cards.', 'Breakfast in bed every anniversary\nMore trips, fewer screens'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'rings', kicker: 'Happy anniversary' },
-      { type: 'counter', label: 'together', detailed: true },
-      { type: 'timeline', section: 'story', title: 'Our story', gold: true },
-      { type: 'gallery', variant: 'flipbook', title: 'Through the years' },
-      { type: 'cards', section: 'reasons', title: 'Why I choose you', label: 'Reason' },
-      { type: 'list', section: 'moments', title: 'Our special moments' },
-      { type: 'cards', section: 'promises', title: 'For the years ahead', label: 'Promise' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Happy anniversary.', sub: "Here's to all the days still to come.", fx: 'gold' },
-    ],
     letterHint: 'What has your time together meant? What comes next?',
     photoHint: 'Photos from across your years.',
     minPhotos: 1,
@@ -281,16 +268,7 @@ export const MOMENTS = [
     ],
     sections: [
       S.timeline('story', 'Our special memories', 'The moments that led here.', ['When I first saw you', 'When I knew']),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'cinematic', kicker: 'For' },
-      { type: 'timeline', section: 'story', title: 'How it happened' },
-      { type: 'gallery', variant: 'slides' },
-      { type: 'letter', variant: 'typewriter', title: 'A secret letter' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'ring' },
-      { type: 'question', yesLine: 'YES! 💖', laterLine: 'Take your time. I will wait.', fx: 'hearts' },
-      { type: 'final', line: 'Forever starts now.', sub: 'Thank you for saying yes.', fx: 'fireworks', afterYes: true },
+      S.list('reasons', 'Why it is you', 'Flip cards. 5 is perfect.', 'You make me want to be better\nWith you, home is a person'),
     ],
     letterHint: 'Say how you feel. The question comes right after.',
     photoHint: 'Photos of the two of you, or of them.',
@@ -315,18 +293,6 @@ export const MOMENTS = [
       S.list('promises', '3 promises to do better', 'Exactly what you will change.', 'I will listen before I react\nI will call when I am late'),
       S.list('secrets', 'Hidden sorry messages', 'Little notes they tap to find.', 'Sorry for the silent treatment\nSorry I ate your last Kitkat'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'sorry', kicker: 'For' },
-      { type: 'letter', variant: 'handwritten', title: "I'm sorry" },
-      { type: 'gallery', variant: 'polaroid', title: 'Us, on better days' },
-      { type: 'note', section: 'wrong', title: 'What went wrong' },
-      { type: 'note', section: 'realized', title: 'What I realised' },
-      { type: 'cards', section: 'promises', title: 'My promises', label: 'Promise' },
-      { type: 'secrets', section: 'secrets', title: 'Find the hidden sorrys', icon: '🤍' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'question', yesLine: 'Thank you. 🤍', laterLine: "That's okay. Take the time you need.", fx: 'hearts' },
-      { type: 'final', line: 'Thank you for reading.', sub: 'You mean the world to me.', fx: 'hearts' },
-    ],
     letterHint: 'Say sorry plainly. How you feel and what you will do differently.',
     photoHint: 'Happier photos of the two of you (optional).',
     minPhotos: 0,
@@ -344,15 +310,6 @@ export const MOMENTS = [
     ],
     sections: [
       S.text('secret', 'Secret message', 'Unlocked the moment the puzzle is solved.', 'You put me back together, every time.'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'puzzle', kicker: 'A puzzle for' },
-      { type: 'puzzle' },
-      { type: 'note', section: 'secret', title: 'Secret message unlocked', big: true },
-      { type: 'gallery', variant: 'slides', skipFirst: true },
-      { type: 'letter', variant: 'typewriter' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'You did it! 🧩', fx: 'confetti' },
     ],
     letterHint: 'The letter they read after solving the puzzle.',
     photoHint: 'The first photo becomes the puzzle. Add more to show after.',
@@ -375,17 +332,6 @@ export const MOMENTS = [
       S.text('surprise', 'What is in the surprise box', 'A plan, a promise, a confession…', 'Pack your bags: Goa, February 2027! ✈️'),
       S.list('wishes', 'Your wishes for them', 'One per line.', 'More chai dates with me\nThat trip to the mountains\nLess stress, more sleep'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'clock', kicker: 'A New Year gift for' },
-      { type: 'countdown', from: 10 },
-      { type: 'celebrate', line: 'Happy New Year', year: true, fx: 'fireworks' },
-      { type: 'giftbox', section: 'surprise', title: 'Your New Year surprise' },
-      { type: 'list', section: 'wishes', title: 'My wishes for you in {year}', sparkle: true },
-      { type: 'gallery', variant: 'slides', title: '{lastYear}, in moments' },
-      { type: 'letter', variant: 'typewriter' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: "Here's to {year}.", sub: 'Together.', fx: 'fireworks' },
-    ],
     letterHint: 'What did this year mean with them? What are you looking forward to?',
     photoHint: 'Your favourite moments from this year.',
     minPhotos: 1,
@@ -404,16 +350,6 @@ export const MOMENTS = [
     sections: [
       S.quiz('Love quiz', 'Questions about the two of you.'),
       S.list('secrets', 'Secret love messages', 'Hidden in hearts.', 'You are my favourite notification\nStill crazy about you'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'heart', kicker: 'Happy Valentine\'s Day' },
-      { type: 'rose' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'gallery', variant: 'polaroid', title: 'Us' },
-      { type: 'quiz', section: 'quiz', title: 'Love quiz' },
-      { type: 'secrets', section: 'secrets', title: 'Tap the hearts', icon: '❤️' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Be my Valentine, always.', fx: 'hearts' },
     ],
     letterHint: 'Your love letter.',
     photoHint: 'Photos of the two of you.',
@@ -434,17 +370,6 @@ export const MOMENTS = [
       S.list('wishes', 'Christmas wishes', 'One per line.', 'Warm socks and warmer hugs\nCake, cake and more cake'),
       S.text('surprise', 'The secret gift', 'Revealed when they scratch the card.', 'Your real gift is waiting under the tree 🎁'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'tree', kicker: 'Merry Christmas' },
-      { type: 'santa' },
-      { type: 'giftbox', title: 'Open your Christmas gift', photoReveal: true },
-      { type: 'list', section: 'wishes', title: 'My Christmas wishes for you', sparkle: true },
-      { type: 'scratch', section: 'surprise', title: 'Scratch for a secret gift' },
-      { type: 'gallery', variant: 'polaroid', title: 'This year' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Merry Christmas, {to}!', fx: 'snow' },
-    ],
     letterHint: 'Your Christmas letter.',
     photoHint: 'Your favourite photos.',
     minPhotos: 1,
@@ -462,16 +387,8 @@ export const MOMENTS = [
     ],
     sections: [
       S.timeline('memories', 'Special memories with her', 'Things she did that you never forgot.', ['My first memory of you', 'The time you stayed up for me']),
+      S.list('reasons', 'Things I love about you, Maa', 'Flip cards. 5 is perfect.', 'Your hugs fix everything\nYou believed in me first'),
       S.list('wishes', 'Heartfelt wishes', 'One per line.', 'Rest a little more\nLaugh a lot more'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'bloom', kicker: "Happy Mother's Day" },
-      { type: 'gallery', variant: 'polaroid', title: 'Our family' },
-      { type: 'timeline', section: 'memories', title: 'Special memories' },
-      { type: 'letter', variant: 'handwritten', title: 'Thank you, Maa' },
-      { type: 'list', section: 'wishes', title: 'My wishes for you', sparkle: true },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Love you, {to}.', sub: 'For everything.', fx: 'petals' },
     ],
     letterHint: 'Thank her for the things she never asked thanks for.',
     photoHint: 'Family photos, old and new.',
@@ -493,16 +410,6 @@ export const MOMENTS = [
       S.list('appreciation', 'Things I appreciate about you', 'Appreciation cards he flips.', 'You never missed a parents-teacher meeting\nYou fixed everything'),
       S.list('wishes', 'Special wishes', 'One per line.', 'More rest, less worry\nThat long holiday you deserve'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'dad', kicker: "Happy Father's Day" },
-      { type: 'timeline', section: 'memories', title: 'Childhood memories' },
-      { type: 'gallery', variant: 'flipbook', title: 'Family album' },
-      { type: 'cards', section: 'appreciation', title: 'Thank you for…', label: 'Thank you' },
-      { type: 'letter', variant: 'handwritten', title: 'Thank you, Papa' },
-      { type: 'list', section: 'wishes', title: 'My wishes for you', sparkle: true },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'World\'s best dad.', sub: 'Love you, {to}.', fx: 'confetti' },
-    ],
     letterHint: 'The things you never said to him out loud.',
     photoHint: 'Family photos, old and new.',
     minPhotos: 1,
@@ -522,16 +429,6 @@ export const MOMENTS = [
       S.timeline('memories', 'Brother-sister memories', 'Fights, secrets and saves.', ['Our biggest fight', 'When you covered for me']),
       S.quiz('Funny sibling quiz', 'Who did what? Up to 6.'),
       S.list('secrets', 'Secret messages', 'Each one hides in a little box.', 'I told Mummy it was you\nYou are my favourite (do not tell)'),
-    ],
-    scenes: [
-      { type: 'welcome', variant: 'rakhi', kicker: 'Happy Raksha Bandhan' },
-      { type: 'timeline', section: 'memories', title: 'Our memories' },
-      { type: 'quiz', section: 'quiz', title: 'Sibling quiz' },
-      { type: 'secrets', section: 'secrets', title: 'Secret messages', icon: '🎁' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'gallery', variant: 'polaroid', title: 'Us, always' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Happy Raksha Bandhan!', sub: 'Forever your sibling.', fx: 'marigold' },
     ],
     letterHint: 'Your Rakhi letter to your brother or sister.',
     photoHint: 'Photos of you two, from childhood to now.',
@@ -553,17 +450,6 @@ export const MOMENTS = [
       S.list('secrets', 'Secret notes', 'Hidden in envelopes.', 'You are the sibling I chose\nThanks for every 3 am call'),
       S.list('funny', 'Funny memories', 'One per line.', 'The time we got lost in our own colony\nThat haircut'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'band', kicker: 'Happy Friendship Day' },
-      { type: 'gallery', variant: 'funny', title: 'Photo memories' },
-      { type: 'quiz', section: 'quiz', title: 'Friendship quiz' },
-      { type: 'secrets', section: 'secrets', title: 'Secret notes', icon: '✉️' },
-      { type: 'list', section: 'funny', title: 'Funny memories', sticky: true },
-      { type: 'certificate', title: 'Certificate of Friendship' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'final', line: 'Happy Friendship Day!', sub: 'Thank you for being you.', fx: 'confetti' },
-    ],
     letterHint: 'Tell your friend what they mean to you.',
     photoHint: 'Your best photos together.',
     minPhotos: 1,
@@ -584,21 +470,27 @@ export const MOMENTS = [
       S.text('scratch', 'Message under the scratch card', 'Revealed when they scratch.', 'Coffee is on me this weekend ☕'),
       S.list('random', 'Random surprises', 'One is picked at random each time they tap.', 'You are doing great\nI am proud of you\nDrink water!'),
     ],
-    scenes: [
-      { type: 'welcome', variant: 'mystery', kicker: 'Just because…' },
-      { type: 'note', section: 'envelope', title: 'A secret envelope', envelope: true },
-      { type: 'scratch', section: 'scratch', title: 'Scratch the card' },
-      { type: 'gallery', variant: 'slides', title: 'A surprise photo' },
-      { type: 'letter', variant: 'handwritten' },
-      { type: 'voice' }, { type: 'video' },
-      { type: 'random', section: 'random', title: 'Tap for a random surprise' },
-      { type: 'final', line: 'Just because I care.', fx: 'hearts' },
-    ],
     letterHint: 'Whatever you have wanted to say.',
     photoHint: 'Photos that will make them smile.',
     minPhotos: 1,
   },
 ];
+
+// Scenes and ready-made words live in momentScenes.js (the invitation is one page, no scenes).
+// Painted cover pictures (made with ChatGPT, public/images/gift-art/). dark = light text on it.
+const ART = { puzzle: 'justbecause' };
+const DARK_ART = ['anniversary', 'proposal', 'newyear', 'christmas', 'fathersday'];
+for (const m of MOMENTS) {
+  m.art = `/images/gift-art/${ART[m.key] || m.key}.jpg`;
+  m.artDark = DARK_ART.includes(m.key);
+  m.scenes = SCENES_BY_KEY[m.key] || [];
+  m.defaults = SECTION_DEFAULTS[m.key] || {};
+}
+
+/** Rough length of a gift in seconds (voice and video not counted). */
+export function momentSeconds(def) {
+  return def.scenes.filter((s) => s.type !== 'voice' && s.type !== 'video').reduce((n, s) => n + (SCENE_SECONDS[s.type] || 8), 0);
+}
 
 export const MOMENT_BY_SLUG = Object.fromEntries(MOMENTS.map((m) => [m.slug, m]));
 export const MOMENT_BY_KEY = Object.fromEntries(MOMENTS.map((m) => [m.key, m]));
