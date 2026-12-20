@@ -116,7 +116,35 @@ function enquiryApiDev() {
   }
 }
 
+// And gift links (/api/gift).
+function giftApiDev() {
+  let handler = null
+  return {
+    name: 'gift-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/gift', async (req, res) => {
+        if (!handler) {
+          const { createGiftHandler } = await server.ssrLoadModule('/server/admin/giftRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createGiftHandler({ env, fetchImpl })
+        }
+        req.url = `/api/gift${req.url === '/' ? '' : req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), giftApiDev()],
 })

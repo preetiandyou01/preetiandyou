@@ -61,6 +61,7 @@ const quickLinks = [
   ['Browse Categories', '/categories'],
   ['Our Story', '/about'],
   ['Careers & Internship', '/careers'],
+  ['Claim a Gift', '/gift'],
   ['Track Order', '/track-order'],
   ['Returns & Exchange', '/returns'],
   ['FAQ', '/faq'],

@@ -501,6 +501,28 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     LeadObjectCreate: handlers.MarketObjectCreate,
     LeadObjectUpdate: handlers.MarketObjectUpdate,
     LeadObjectDelete: handlers.MarketObjectDelete,
+    GiftDefinition: handlers.MarketDefinition,
+    GiftCreateDefinition: handlers.MarketCreateDefinition,
+    GiftByHandle: handlers.MarketConfig,
+    GiftSave: handlers.MarketObjectUpdate,
+    GiftCreate: ({ metaobject }) => {
+      if (metaobjects.some((o) => o.type === metaobject.type && o.handle === metaobject.handle)) return { metaobjectCreate: ok({ userErrors: [{ message: 'Handle taken' }] }) };
+      const out = handlers.MarketObjectCreate({ metaobject });
+      if (out.metaobjectCreate.metaobject) out.metaobjectCreate.metaobject.handle = metaobject.handle;
+      return out;
+    },
+    GiftVariants: ({ ids }) => ({
+      nodes: ids.map((id) => {
+        const hit = variantById(id);
+        return hit ? { id, title: hit.v.title, price: hit.v.price, availableForSale: true, image: null, product: { title: hit.p.title, handle: hit.p.handle, status: hit.p.status || 'ACTIVE', featuredImage: null } } : null;
+      }),
+    }),
+    GiftOrderCreate: (vars) => {
+      const out = handlers.AdminOrderCreate(vars);
+      const o = out.orderCreate.order;
+      if (o) Object.assign(o, { shippingAddress: vars.order.shippingAddress, customAttributes: vars.order.customAttributes, lineItemsInput: vars.order.lineItems });
+      return out;
+    },
     AccountDefinition: handlers.MarketDefinition,
     AccountCreateDefinition: handlers.MarketCreateDefinition,
     AccountByHandle: handlers.MarketConfig,
