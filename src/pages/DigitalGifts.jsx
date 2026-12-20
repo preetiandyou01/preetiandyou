@@ -652,7 +652,7 @@ export function MomentBuilder() {
                         <>
                           <input className="input" type="text" value={form.password} onChange={set('password')} maxLength={40} autoComplete="off"
                             placeholder={form.hadPassword ? 'Leave empty to keep the current password' : 'e.g. her nickname'} aria-label="Secret password" />
-                          <small className="dg-hint">Tell them the password separately. We never show it again.</small>
+                          <small className="dg-hint">Tell them the password separately. Our team can see it too, so we can help if they forget it.</small>
                         </>
                       )}
                       {errors.password && <span className="dg-err">{errors.password}</span>}

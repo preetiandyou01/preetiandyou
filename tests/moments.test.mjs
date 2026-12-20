@@ -188,11 +188,19 @@ test('password-locked gifts', async () => {
   const owner = await store.view({ code, key });
   assert.equal(owner.hasPassword, true);
   assert.equal(JSON.stringify(owner).includes('chotu'), false);
+  // The admin sees the password (to help if they forget); the receiver and the edit link never do.
+  const listed = (await store.adminList()).moments.find((x) => x.code === code);
+  assert.equal(listed.passcode, 'chotu');
+  assert.equal(JSON.stringify(await store.view({ code, password: 'chotu' })).includes('chotu'), false);
   // Editing without a new password keeps it; removePassword takes it off.
   await store.update({ code, key, ...form() });
   assert.equal((await store.view({ code })).state, 'password');
+  assert.equal((await store.adminList()).moments.find((x) => x.code === code).passcode, 'chotu');
+  await store.update({ code, key, ...form(), password: 'newpass' });
+  assert.equal((await store.adminList()).moments.find((x) => x.code === code).passcode, 'newpass');
   await store.update({ code, key, ...form(), removePassword: true });
   assert.equal((await store.view({ code })).state, 'live');
+  assert.equal((await store.adminList()).moments.find((x) => x.code === code).passcode, '');
 });
 
 test('voice notes and videos', async () => {
