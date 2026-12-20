@@ -9,6 +9,8 @@ import { useStore, isHamperItem } from '../context/StoreContext';
 import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
 import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
+import CollageBuilder from '../components/CollageBuilder';
+import { customiserFor } from '../lib/customiser';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
 import { Seo, productSchema, breadcrumbSchema, productFaqs, faqSchema } from '../lib/seo';
@@ -63,6 +65,8 @@ export default function ProductDetail() {
   const [selected, setSelected] = useState({});
   const [qty, setQty] = useState(1);
   const trackRef = useRef(null);
+  const customiserRef = useRef(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -161,9 +165,29 @@ export default function ProductDetail() {
   const summary = String(product.description || '').replace(/\s+/g, ' ').trim();
   const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
   const hamperOnly = isHamperItem(product);
+  const custom = hamperOnly ? null : customiserFor(product);
+  // A customised product carries its photos, name and message on the cart line.
+  const addWithPhotos = async () => {
+    if (!custom) return addToCart(product, variant, qty);
+    setAdding(true);
+    try {
+      const notes = await customiserRef.current?.prepare();
+      if (!notes) return false;
+      // If the bag refuses it, the photos stay on the page to try again.
+      return await addToCart(product, variant, qty, notes);
+    } catch (error) {
+      toast(error.message, 'error');
+      document.getElementById('customise')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    } finally {
+      setAdding(false);
+    }
+  };
+  const addToBag = async () => {
+    if (await addWithPhotos() && custom) customiserRef.current?.reset();
+  };
   const buyNow = async () => {
-    await addToCart(product, variant, qty);
-    navigate('/checkout');
+    if (await addWithPhotos()) navigate('/checkout');
   };
 
   return (
@@ -254,7 +278,8 @@ export default function ProductDetail() {
           </div>
           <p className="pdp-tax">Inclusive of all taxes · Free delivery across India</p>
 
-          {Object.entries(product.options || {}).map(([name, values]) => (
+          {/* The collage builder asks for the size (and frame) itself. */}
+          {!(!isHamperItem(product) && customiserFor(product)) && Object.entries(product.options || {}).map(([name, values]) => (
             <div className="pdp-option" key={name}>
               <div className="pdp-option-head"><span>{name}</span><b>{selected[name] || values?.[0]}</b></div>
               <div className="size-grid">
@@ -299,6 +324,8 @@ export default function ProductDetail() {
               </a>
             </div>
           ) : (
+          <>
+          {custom && <CollageBuilder key={product.id} product={product} selected={selected} onSelect={(name, value) => setSelected((prev) => ({ ...prev, [name]: value }))} apiRef={customiserRef} />}
           <div className="pdp-buybox">
             <div className="pdp-actions">
               <div className="pdp-qty" role="group" aria-label="Quantity">
@@ -306,8 +333,8 @@ export default function ProductDetail() {
                 <span aria-live="polite">{qty}</span>
                 <button type="button" onClick={() => setQty((q) => Math.min(10, q + 1))} disabled={qty >= 10} aria-label="Increase quantity"><Plus size={15} /></button>
               </div>
-              <button type="button" className="btn btn-primary btn-cart" disabled={!variant?.available} onClick={() => addToCart(product, variant, qty)}>
-                <ShoppingBag size={17} /> Add to Bag
+              <button type="button" className="btn btn-primary btn-cart" disabled={!variant?.available || adding} onClick={addToBag}>
+                <ShoppingBag size={17} /> {adding ? 'Adding…' : 'Add to Bag'}
               </button>
               <button
                 type="button"
@@ -320,7 +347,7 @@ export default function ProductDetail() {
                 <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
               </button>
             </div>
-            <button type="button" className="btn btn-dark pdp-buy" disabled={!variant?.available} onClick={buyNow}>Buy it now</button>
+            <button type="button" className="btn btn-dark pdp-buy" disabled={!variant?.available || adding} onClick={buyNow}>Buy it now</button>
             <div className="pdp-secondary">
               <a
                 href={`https://wa.me/917303757736?text=${encodeURIComponent(`Hi Preeti & You, I want to customize: ${product.title}`)}`}
@@ -339,6 +366,7 @@ export default function ProductDetail() {
               }}><Share2 size={15} /> Share</button>
             </div>
           </div>
+          </>
           )}
 
           <div className="pdp-delivery">
@@ -404,8 +432,8 @@ export default function ProductDetail() {
           <b>{rupees(displayPrice)}</b>
           <small>Free delivery</small>
         </div>
-        <button type="button" className="btn btn-outline btn-cart-outline" disabled={!variant?.available} onClick={() => addToCart(product, variant, qty)}>Add to Bag</button>
-        <button type="button" className="btn btn-primary" disabled={!variant?.available} onClick={buyNow}>Buy Now</button>
+        <button type="button" className="btn btn-outline btn-cart-outline" disabled={!variant?.available || adding} onClick={addToBag}>{adding ? 'Adding…' : 'Add to Bag'}</button>
+        <button type="button" className="btn btn-primary" disabled={!variant?.available || adding} onClick={buyNow}>Buy Now</button>
       </div>
       )}
 

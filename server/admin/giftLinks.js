@@ -44,7 +44,8 @@ export function cleanGiftInput(input = {}) {
     lines: (Array.isArray(input.lines) ? input.lines : []).slice(0, 30).map((l) => ({
       variantId: String(l?.variantId || ''),
       quantity: Math.round(Number(l?.quantity)),
-      attributes: (Array.isArray(l?.attributes) ? l.attributes : []).slice(0, 10)
+      // Room for a photo-customised line: up to 30 photos plus its name, message and preview.
+      attributes: (Array.isArray(l?.attributes) ? l.attributes : []).slice(0, 36)
         .map((a) => ({ key: oneLine(a?.key, 60), value: text(a?.value, 300) }))
         .filter((a) => a.key && a.value),
     })),

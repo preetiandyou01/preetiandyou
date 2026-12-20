@@ -5,6 +5,7 @@ import { useStore, isHamperItem } from '../context/StoreContext';
 import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
+import { customLabel, readCustomAttributes } from '../lib/customiser';
 
 // Lines added from Build Your Hamper carry a Hamper attribute naming their box.
 const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
@@ -20,7 +21,11 @@ function whatsappCartLink(cart) {
         ? line.options.map((o) => o.value).join(' / ')
         : line.variantTitle && line.variantTitle !== 'Default Title' ? line.variantTitle : '';
       const hamper = hamperOf(line);
-      return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}${hamper ? ` [${hamper}]` : ''}`;
+      const { photos, details } = readCustomAttributes(line.attributes);
+      const extra = photos.length
+        ? `\n  ${details.filter((d) => d.key !== 'Photos').map((d) => `${d.key}: ${d.value}`).join('\n  ')}${details.length > 1 ? '\n  ' : ''}Photos: ${photos.join(' ')}`
+        : '';
+      return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}${hamper ? ` [${hamper}]` : ''}${extra}`;
     })
     .join('\n');
   const text = `Hi Preeti & You! I want to order:\n${items}\nTotal: ₹${Math.round(cart.total)}`;
@@ -91,6 +96,7 @@ export default function Cart() {
                       ? <div className="cart-line-variant">{line.options.map((o) => `${o.name}: ${o.value}`).join(' · ')}</div>
                       : line.variantTitle && line.variantTitle !== 'Default Title' && <div className="cart-line-variant">{line.variantTitle}</div>}
                     {hamperOf(line) && <div className="cart-line-hamper">🎁 In {hamperOf(line)}</div>}
+                    {customLabel(line.attributes) && <div className="cart-line-variant">{customLabel(line.attributes)}</div>}
                     <div className="qty-control">
                       <button onClick={() => updateQuantity(line.id, line.quantity - 1)} aria-label="Decrease quantity">−</button>
                       <span>{line.quantity}</span>

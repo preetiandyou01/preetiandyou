@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Package, RefreshCw, Save, Search } from 'lucide-react';
+import { Camera, ExternalLink, Package, RefreshCw, Save, Search } from 'lucide-react';
 import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, Notice, PanelHead } from './BizCommon';
 import { adminApi, inr } from '../../lib/adminApi';
+import { customiserFor } from '../../lib/customiser';
 
 const SHOPIFY_ADMIN = 'https://admin.shopify.com/store/y3pxqz-xs';
 const FILTERS = [
@@ -16,7 +17,30 @@ function numericId(gid) {
   return String(gid || '').split('/').pop();
 }
 
-function ProductRow({ product, limit, onSaved, onError }) {
+// Collage builder switch (the "collage-builder" product tag, see src/lib/customiser.js).
+function CollageSwitch({ product, onTags, onError }) {
+  const on = Boolean(customiserFor(product));
+  const [saving, setSaving] = useState(false);
+  const toggle = async () => {
+    if (!on && !window.confirm(`Turn on the collage builder for “${product.title}”? Buyers will choose frame colour, size and a collage design, then upload photos. Its sizes should be variants like 8x10, 10x14, 12x18.`)) return;
+    setSaving(true);
+    try {
+      const out = await adminApi('products.save', { productId: product.id, customise: { on: !on, tags: product.tags } });
+      onTags(product, out.tags || product.tags, !on);
+    } catch (err) {
+      onError(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <button type="button" className={`btn btn-sm ${on ? 'btn-primary' : 'btn-ghost'} biz-photo-toggle`} onClick={toggle} disabled={saving} aria-pressed={on}>
+      <Camera size={14} /> {saving ? 'Saving…' : on ? 'Collage builder: on' : 'Collage builder: off'}
+    </button>
+  );
+}
+
+function ProductRow({ product, limit, onSaved, onTags, onError }) {
   const [draft, setDraft] = useState({});
   const [saving, setSaving] = useState(false);
   const many = product.variants.length > 1;
@@ -75,6 +99,7 @@ function ProductRow({ product, limit, onSaved, onError }) {
           <span className="biz-muted">
             {product.status === 'DRAFT' ? 'Hidden from website' : 'On website'}
             {product.tags.includes('hamper-item') ? ' · hamper item' : ''}
+            {customiserFor(product) ? ' · 📸 collage builder' : ''}
           </span>
           <span className={`biz-stock ${stockClass}`}>
             {!product.tracked ? 'Stock not tracked' : product.totalStock <= 0 ? 'Out of stock' : `${product.totalStock} in stock`}
@@ -94,6 +119,7 @@ function ProductRow({ product, limit, onSaved, onError }) {
       <div className="biz-product-actions">
         <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || saving}><Save size={14} /> {saving ? 'Saving…' : 'Save'}</button>
         <button type="button" className="btn btn-outline btn-sm" onClick={toggleStatus} disabled={saving}>{product.status === 'ACTIVE' ? 'Hide' : 'Show on site'}</button>
+        <CollageSwitch product={product} onTags={onTags} onError={onError} />
         <a className="btn btn-ghost btn-sm" href={`${SHOPIFY_ADMIN}/products/${numericId(product.id)}`} target="_blank" rel="noreferrer" title="Edit photos and description in Shopify"><ExternalLink size={14} /> Shopify</a>
       </div>
     </article>
@@ -119,6 +145,11 @@ export default function ProductsPanel({ intent }) {
       return true;
     });
   }, [data, search, filter, showHamperItems, limit]);
+
+  const onTags = (product, tags, photos) => {
+    setData((d) => ({ ...d, products: d.products.map((p) => (p.id === product.id ? { ...p, tags } : p)) }));
+    setNotice({ type: 'success', text: photos ? `Collage builder is on for “${product.title}”. The website updates in a minute.` : `Collage builder turned off for “${product.title}”.` });
+  };
 
   const onSaved = (product, draft, status) => {
     setData((d) => ({
@@ -172,7 +203,7 @@ export default function ProductsPanel({ intent }) {
 
       <div className="biz-products">
         {list.map((p) => (
-          <ProductRow key={p.id} product={p} limit={limit} onSaved={onSaved} onError={(err) => setNotice({ type: 'error', text: err.message })} />
+          <ProductRow key={p.id} product={p} limit={limit} onSaved={onSaved} onTags={onTags} onError={(err) => setNotice({ type: 'error', text: err.message })} />
         ))}
       </div>
     </div>

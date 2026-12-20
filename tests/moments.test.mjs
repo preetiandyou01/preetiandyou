@@ -320,6 +320,11 @@ test('public endpoint', async () => {
   assert.equal(up.status, 200);
   assert.match(up.body.url, /^https:\/\/cdn\.mock\//);
   assert.equal((await call(handler, 'upload', { dataUrl: 'data:text/html;base64,PGI+' })).status, 400);
+  // Photo-customised products (frames) upload their cropped photos the same way.
+  const custom = await call(handler, 'customPhoto', { dataUrl: `data:image/jpeg;base64,${Buffer.from('fake-jpeg').toString('base64')}` });
+  assert.equal(custom.status, 200);
+  assert.match(custom.body.url, /^https:\/\/cdn\.mock\//);
+  assert.equal((await call(handler, 'customPhoto', { dataUrl: 'data:text/html;base64,PGI+' })).status, 400);
 
   const made = await call(handler, 'create', form({ photos: [up.body.url] }));
   assert.equal(made.status, 200);
