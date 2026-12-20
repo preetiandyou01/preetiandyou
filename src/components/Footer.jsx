@@ -53,6 +53,7 @@ const deliveryAreas = [
 const quickLinks = [
   ['Shop All Gifts', '/shop'],
   ['Best Deals', '/shop?sort=discount'],
+  ['Digital Gifts', '/digital-gifts'],
   ['Gift Ideas', '/gifts'],
   ['Gift Guides', '/guides'],
   ['Blog', '/blog'],

@@ -116,7 +116,34 @@ function enquiryApiDev() {
   }
 }
 
+function momentApiDev() {
+  let handler = null
+  return {
+    name: 'moment-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/moment', async (req, res) => {
+        if (!handler) {
+          const { createMomentHandler } = await server.ssrLoadModule('/server/admin/momentRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createMomentHandler({ env, fetchImpl })
+        }
+        req.url = `/api/moment${req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), momentApiDev()],
 })

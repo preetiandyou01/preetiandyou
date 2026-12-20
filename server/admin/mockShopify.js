@@ -491,6 +491,24 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     ContentSite: handlers.MarketConfig,
     ContentSiteSave: handlers.MarketConfigSave,
     ContentStagedUpload: handlers.MarketStagedUpload,
+    MomentDefinition: handlers.MarketDefinition,
+    MomentCreateDefinition: handlers.MarketCreateDefinition,
+    MomentByHandle: handlers.MarketConfig,
+    MomentSave: handlers.MarketObjectUpdate,
+    MomentList: handlers.MarketObjects,
+    MomentCreate: ({ metaobject }) => {
+      if (metaobjects.some((o) => o.type === metaobject.type && o.handle === metaobject.handle)) {
+        return { metaobjectCreate: ok({ metaobject: null, userErrors: [{ message: 'Handle has already been taken', code: 'TAKEN' }] }) };
+      }
+      const out = handlers.MarketObjectCreate({ metaobject });
+      if (out.metaobjectCreate.metaobject) out.metaobjectCreate.metaobject.handle = metaobject.handle;
+      return out;
+    },
+    MomentOrderCreate: ({ order }) => {
+      const out = handlers.AdminOrderCreate({ order });
+      out.orderCreate.order.customAttributes = order.customAttributes;
+      return out;
+    },
     ContentFileCreate: handlers.MarketFileCreate,
     ContentFile: handlers.MarketFiles,
     // corporate enquiries (enquiries.js) use the same metaobject shapes
