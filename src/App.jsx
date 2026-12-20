@@ -22,6 +22,8 @@ import Orders from './pages/Orders';
 import Invoice from './pages/Invoice';
 import Careers from './pages/Careers';
 import GiftClaim from './pages/GiftClaim';
+import { DigitalGifts, MomentBuilder } from './pages/DigitalGifts';
+import MomentPage from './pages/Moment';
 import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
 import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
 import {
@@ -31,6 +33,7 @@ import {
 
 const router = createBrowserRouter([
   { path: '/admin', element: <Admin /> },
+  { path: '/m/:code', element: <MomentPage /> },
   {
     element: <Layout />,
     children: [
@@ -39,6 +42,8 @@ const router = createBrowserRouter([
       { path: '/products/:handle', element: <ProductDetail /> },
       { path: '/categories', element: <Categories /> },
       { path: '/build-your-hamper', element: <BuildHamper /> },
+      { path: '/digital-gifts', element: <DigitalGifts /> },
+      { path: '/digital-gifts/:occasion', element: <MomentBuilder /> },
       { path: '/artist', element: <Artist /> },
       { path: '/artists', element: <Artists /> },
       // Old and alternate URLs point to one page each, so search engines see no duplicates.

@@ -147,6 +147,40 @@ function giftApiDev() {
 }
 
 // https://vite.dev/config/
+function momentApiDev() {
+  let handler = null
+  return {
+    name: 'moment-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      if (env.ADMIN_MOCK_SHOPIFY === '1') {
+        // Fake storage bucket for browser video uploads against the mock store.
+        server.middlewares.use('/__mock-upload', (req, res) => {
+          req.resume()
+          req.on('end', () => { res.statusCode = 204; res.end() })
+        })
+      }
+      server.middlewares.use('/api/moment', async (req, res) => {
+        if (!handler) {
+          const { createMomentHandler } = await server.ssrLoadModule('/server/admin/momentRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createMomentHandler({ env, fetchImpl })
+        }
+        req.url = `/api/moment${req.url}`
+        handler(req, res)
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), giftApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), giftApiDev(), momentApiDev()],
 })
