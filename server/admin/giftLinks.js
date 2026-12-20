@@ -5,6 +5,7 @@
 // Each link is one metaobject (type gift_link, handle gift-<code>) with the gift as
 // JSON and a status. Storefront access is off; only this server reads it.
 import crypto from 'node:crypto';
+import { orderCustomer } from './orderCustomer.js';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { validateAddress, tidyAddress, toCartAddress, cleanMobile } from '../../src/lib/checkoutAddress.js';
 
@@ -225,7 +226,7 @@ export function createGiftStore({ env = process.env, fetchImpl = fetch, now = ()
             note,
             phone: ship.phone,
             financialStatus: 'PENDING',
-            customer: { toUpsert: { firstName: ship.firstName, lastName: ship.lastName, phone: ship.phone, tags: ['gift-receiver'] } },
+            customer: await orderCustomer(gql, { firstName: ship.firstName, lastName: ship.lastName, phone: ship.phone, tags: ['gift-receiver'] }),
             shippingAddress: ship,
             customAttributes: [{ key: 'Gift link', value: gift.code }, { key: 'Gift from', value: gift.sender.name }],
             lineItems: gift.lines.map((l) => ({

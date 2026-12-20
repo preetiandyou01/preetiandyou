@@ -121,7 +121,10 @@ test('create a WhatsApp order: customer, items, delivery, stock goes down', asyn
   assert.equal(r.body.order.paid, true);
   assert.equal(r.body.order.customer.phone, '+919810000001');
   const sent = mock.calls.find((c) => c.name === 'AdminOrderCreate').variables;
-  assert.equal(sent.order.customer.toUpsert.phone, '+919810000001');
+  // No email: Shopify cannot upsert by phone, so the customer is found or created, then associated.
+  assert.equal(sent.order.customer.toUpsert, undefined);
+  assert.match(sent.order.customer.toAssociate.id, /^gid:\/\/shopify\/Customer\//);
+  assert.ok(mock.calls.some((c) => c.name === 'OrderCustomerCreate'));
   assert.deepEqual(sent.order.tags, ['whatsapp-order', 'status:new']);
   assert.equal(sent.order.transactions[0].amountSet.shopMoney.amount, '3158.00');
   const after = (await api('products.list')).body.products.find((p) => p.id === box.id).variants[0].stock;

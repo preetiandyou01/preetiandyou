@@ -1,6 +1,7 @@
 // Business manager actions: dashboard, orders, customers, products & stock, expenses.
 // Every action talks to Shopify, so the data is live and the same on every device.
 import crypto from 'node:crypto';
+import { orderCustomer } from './orderCustomer.js';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import {
   assertRedeem, coinLedger, COINS, COINS_TAG, customerByPhone, linkedCustomerIds, maxRedeemable, ordersOfCustomers,
@@ -503,15 +504,7 @@ export function createActions({ env = process.env, fetchImpl = fetch, now = () =
         note: String(note || '').slice(0, 1000) || undefined,
         phone,
         financialStatus: paid ? 'PAID' : 'PENDING',
-        customer: {
-          toUpsert: {
-            firstName,
-            lastName,
-            phone,
-            email: customer.email ? String(customer.email).trim() : undefined,
-            tags: ['whatsapp'],
-          },
-        },
+        customer: await orderCustomer(gql, { firstName, lastName, phone, email: customer.email ? String(customer.email).trim() : '', tags: ['whatsapp'] }),
         shippingAddress: {
           firstName,
           lastName,
