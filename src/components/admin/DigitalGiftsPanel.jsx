@@ -15,7 +15,7 @@ function customerMessage(m) {
     giftLink(m.code),
   ];
   if (m.opensAt && new Date(m.opensAt) > new Date()) lines.push(`It opens on ${new Date(m.opensAt).toLocaleString('en-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}; before that they see a countdown.`);
-  if (m.password) lines.push('It is locked with your password, so tell them the password separately.');
+  if (m.password) lines.push(m.passcode ? `It is locked with your password "${m.passcode}". Tell them the password separately.` : 'It is locked with your password, so tell them the password separately.');
   lines.push('It stays live for 90 days. Thank you for choosing Preeti & You!');
   return lines.join('\n');
 }
@@ -55,6 +55,10 @@ export default function DigitalGiftsPanel({ onCount }) {
     } finally {
       setBusy('');
     }
+  };
+
+  const copyText = async (text, done) => {
+    try { await navigator.clipboard.writeText(text); setNotice({ type: 'success', text: done }); } catch { setNotice({ type: 'success', text }); }
   };
 
   const copyLink = async (m) => {
@@ -123,7 +127,11 @@ export default function DigitalGiftsPanel({ onCount }) {
               <div><dt>Paid</dt><dd>{m.paidAt ? `${when(m.paidAt)}${m.orderName ? ` · ${m.orderName}` : ''}` : '—'}</dd></div>
               <div><dt>Live until</dt><dd>{m.expiresAt ? when(m.expiresAt) : '—'}</dd></div>
               {m.status === 'live' && <div><dt>Gift link</dt><dd><a className="link" href={`/m/${m.code}`} target="_blank" rel="noreferrer">{giftLink(m.code).replace(/^https?:\/\//, '')}</a></dd></div>}
-              {m.password && <div><dt>Password</dt><dd>Yes (customer tells it)</dd></div>}
+              {m.password && (
+                <div><dt>Password</dt><dd>{m.passcode
+                  ? <><b className="dgp-pass">{m.passcode}</b> <button type="button" className="link" onClick={() => copyText(m.passcode, 'Password copied')}>Copy</button></>
+                  : 'Set before passwords were saved (ask the customer)'}</dd></div>
+              )}
               {m.rsvps > 0 && <div><dt>RSVPs</dt><dd>{m.rsvps}</dd></div>}
               {m.answer && <div><dt>Their answer</dt><dd>{m.answer.value}</dd></div>}
             </dl>

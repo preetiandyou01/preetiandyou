@@ -1043,3 +1043,4 @@
 @media (max-width: 640px) { .dl-card-swatch { height: 130px; } }
 .dl-card-swatch span { filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
 .dl-card-swatch > span { display: none; }
+.dgp-pass { font-family: ui-monospace, Menlo, Consolas, monospace; padding: 1px 8px; border-radius: 6px; background: #fff4d6; }

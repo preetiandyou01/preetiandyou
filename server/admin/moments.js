@@ -231,6 +231,8 @@ export function adminMoment(m, now = new Date()) {
     rsvps: (m.rsvps || []).length,
     video: Boolean(m.video),
     password: Boolean(m.pass),
+    // Admin only: never part of momentView, so neither the receiver nor the edit link sees it.
+    passcode: m.pass ? m.passText || '' : '',
     status: m.status === 'live' && m.expiresAt && new Date(m.expiresAt) < now ? 'expired' : m.status,
     createdAt: m.createdAt,
     paidAt: m.paidAt || '',
@@ -379,7 +381,8 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
     async create(input = {}) {
       const { password, ...clean } = cleanMomentInput(input, now());
       await ensureDefinition();
-      if (password) clean.pass = hashPassword(password);
+      // The hash unlocks the gift; the plain copy is only for the admin (to help if they forget).
+      if (password) { clean.pass = hashPassword(password); clean.passText = password; }
       const record = { ...clean, key: crypto.randomBytes(12).toString('hex'), createdAt: now().toISOString() };
       for (let tries = 0; tries < 4; tries += 1) {
         const code = newMomentCode();
@@ -410,11 +413,11 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
       const { password, ...clean } = cleanMomentInput({ ...input, occasion: m.occasion }, now());
       // An empty password keeps the old one, unless the sender asked to remove it.
       let pass = m.pass || '';
-      if (password) pass = hashPassword(password);
-      else if (input.removePassword) pass = '';
+      let passText = m.passText || '';
+      if (password) { pass = hashPassword(password); passText = password; } else if (input.removePassword) { pass = ''; passText = ''; }
       // Keep a video that is still processing if the form sent it back without its address.
       if (clean.video && !clean.video.url && m.video?.id === clean.video.id) clean.video.url = m.video.url || '';
-      await save({ ...m, ...clean, pass, sender: { ...clean.sender } });
+      await save({ ...m, ...clean, pass, passText, sender: { ...clean.sender } });
       return { ok: true };
     },
 
