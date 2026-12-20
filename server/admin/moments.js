@@ -7,7 +7,7 @@
 import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { cleanMobile } from '../../src/lib/checkoutAddress.js';
-import { BACKGROUNDS, EFFECTS, FONTS, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
+import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_VIDEO_BY_ID, ROYAL_BY_ID, ROYAL_SHADES, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
 
 export const MOMENT_TYPE = 'digital_gift';
 export const MOMENT_STATUSES = ['preview', 'live', 'off'];
@@ -76,6 +76,10 @@ function cleanStyle(style = {}, def) {
     fx: pick(style.fx, EFFECTS, def.fx),
     bg: pick(style.bg, BACKGROUNDS, 'theme'),
     sfx: style.sfx !== false,
+    theme: ROYAL_BY_ID[style.theme] ? String(style.theme) : '',
+    video: MOMENT_VIDEO_BY_ID[style.video] ? String(style.video) : 'auto',
+    art: style.art !== false,
+    shade: ROYAL_BY_ID[style.theme] && Number.isInteger(Number(style.shade)) && Number(style.shade) >= 0 && Number(style.shade) < ROYAL_SHADES ? Number(style.shade) : null,
   };
 }
 
@@ -129,6 +133,8 @@ export function cleanMomentInput(input = {}, now = new Date()) {
       venue: oneLine(input.invite?.venue, 100),
       address: text(input.invite?.address, 200),
       map: MAP_URL.test(String(input.invite?.map || '').trim()) ? String(input.invite.map).trim() : '',
+      hashtag: /^#?[\p{L}\p{N}_]{2,40}$/u.test(String(input.invite?.hashtag || '').trim()) ? `#${String(input.invite.hashtag).trim().replace(/^#/, '')}` : '',
+      ganesh: input.invite?.ganesh === true,
     } : null,
     sender: { name: oneLine(input.senderName || input.fromName, 60), phone: cleanMobile(input.senderPhone) },
   };

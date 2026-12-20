@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check, Download, MapPin, Send } from 'lucide-react';
-import { useRun, photoList } from '../run';
+import { useRun, photoList, isLightColor } from '../run';
 import { Slides, Voice, Video } from './Heart';
 import { downloadMemoryCard } from '../memoryCard';
 import { momentApi } from '../../../lib/momentApi';
@@ -29,6 +29,16 @@ function Section({ className = '', children }) {
   }, []);
   return <section ref={ref} className={`wi-sec ${seen ? 'in' : ''} ${className}`}>{children}</section>;
 }
+
+/** The gold scroll above and below the title. */
+const Ornament = ({ flip }) => (
+  <svg className={`wi-ornament ${flip ? 'flip' : ''}`} viewBox="0 0 240 40" aria-hidden="true">
+    <path d="M10 20 H95 M145 20 H230" stroke="currentColor" strokeWidth="1.2" />
+    <path d="M120 6 C112 14 112 26 120 34 C128 26 128 14 120 6 Z" fill="currentColor" opacity=".85" />
+    <path d="M95 20 C100 10 110 10 112 20 C110 30 100 30 95 20 Z M145 20 C140 10 130 10 128 20 C130 30 140 30 145 20 Z" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    <circle cx="60" cy="20" r="2.2" fill="currentColor" /><circle cx="180" cy="20" r="2.2" fill="currentColor" />
+  </svg>
+);
 
 const Flourish = () => <div className="wi-flourish" aria-hidden="true"><span /><b>❦</b><span /></div>;
 
@@ -216,7 +226,7 @@ function Rsvp() {
   );
 }
 
-export default function Invitation() {
+export default function Invitation({ cover: art }) {
   const run = useRun();
   const { gift, theme } = run;
   const [open, setOpen] = useState(false);
@@ -227,12 +237,28 @@ export default function Invitation() {
   const sec = gift.sections || {};
   const inv = gift.invite || {};
   const events = sec.events || [];
+  const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+  const initials = [firstName(gift.toName)[0] || '', firstName(gift.fromName)[0] || ''];
+  const hashtag = inv.hashtag || `#${firstName(gift.toName)}Weds${firstName(gift.fromName)}`;
   const details = [['👗', 'Dress code', sec.dress], ['🚗', 'Travel and stay', sec.travel], ['🎁', 'Gifts', sec.gifts]].filter(([, , v]) => v);
 
   if (!open) return <Doors onOpen={() => { setOpen(true); run.fire(); }} />;
 
   return (
-    <div className="wi-page">
+    // Deep red script on light themes, the theme's gold on dark ones (as on printed cards).
+    <div className="wi-page" style={{ '--wi-red': isLightColor(theme.fg) ? theme.accent : '#9a1b2f' }}>
+      <section className={`wi-cover ${art ? `has-art ${art.dark ? 'dark' : 'light'}` : ''}`} style={art ? { backgroundImage: `url("${art.src}")` } : undefined}>
+        {inv.ganesh && <p className="wi-ganesh">॥ श्री गणेशाय नमः ॥</p>}
+        <Ornament />
+        <h1 className="wi-title"><span>Wedding</span><em>Invitation</em></h1>
+        <Ornament flip />
+        <div className="wi-monogram" aria-label={`${initials[0]} and ${initials[1]}`}>
+          <span>{initials[0]}</span><i>&amp;</i><span>{initials[1]}</span>
+        </div>
+        <p className="wi-hashtag">{hashtag}</p>
+        <p className="wi-scroll">Scroll to open ↓</p>
+      </section>
+
       <Section className="wi-hero">
         <p className="mo-kicker">We're getting married</p>
         {cover && <div className="wi-arch"><img src={cover} alt="" /></div>}

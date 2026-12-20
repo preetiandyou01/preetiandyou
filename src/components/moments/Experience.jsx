@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, Music, Volume2, VolumeX } from 'lucide-react';
 import Fx from './Fx';
-import { RunContext, first, hasContent, photoList, themeFor } from './run';
+import RoyalDecor from './RoyalDecor';
+import { RunContext, first, hasContent, isLightColor, photoList, themeFor, withDefaults } from './run';
 import { playMusic, setMusicOn, setMuted, setSong, sfx as playSfx, stopMusic, unlockAudio } from './sound';
-import { MOMENT_BY_KEY, celebrationYear } from '../../data/moments';
+import { MOMENT_BY_KEY, celebrationYear, momentVideo } from '../../data/moments';
 import { Welcome, Countdown, Celebrate } from './scenes/Opening';
 import { Balloons, Cake, Quiz, Scratch, Cards, Secrets, List, Counter, Certificate, GiftBox, Rose, Santa, Ring, Random, Puzzle } from './scenes/Play';
 import { Gallery, Timeline, Letter, Voice, Video, Note, Question, Final } from './scenes/Heart';
 import Invitation from './scenes/Invitation';
+import { Story, Stats, Catch, Wheel, Lanterns, PhotoHeart, Hold, ThisThat, Fortune } from './scenes/More';
 
 // Runs one digital gift: its scenes in order, with the sender's theme, music and effects.
 
@@ -16,15 +18,28 @@ const SCENES = {
   balloons: Balloons, cake: Cake, quiz: Quiz, scratch: Scratch, cards: Cards, secrets: Secrets, list: List,
   counter: Counter, certificate: Certificate, giftbox: GiftBox, rose: Rose, santa: Santa, ring: Ring, random: Random, puzzle: Puzzle,
   gallery: Gallery, timeline: Timeline, letter: Letter, voice: Voice, video: Video, note: Note, question: Question, final: Final,
+  story: Story, stats: Stats, catch: Catch, wheel: Wheel, lanterns: Lanterns, photoheart: PhotoHeart, hold: Hold, thisthat: ThisThat, fortune: Fortune,
 };
 
-export function Stage({ theme, fx = 'none', burst = 0, bgPhoto, sparkle, children, top }) {
+/** A soft moving video behind the gift (dark themes only, so text stays readable). */
+function VideoBg({ src }) {
+  const [skip] = useState(() => typeof window === 'undefined'
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    || navigator.connection?.saveData === true);
+  if (!src || skip) return null;
+  return <video className="mo-videobg" src={src} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />;
+}
+
+export function Stage({ theme, fx = 'none', burst = 0, bgPhoto, sparkle, children, top, video, cover }) {
   const vars = theme ? {
     '--bg': theme.bg, '--fg': theme.fg, '--soft': theme.soft, '--accent': theme.accent, '--btn': theme.btn, '--card': theme.card, '--font': theme.font,
   } : undefined;
   return (
     <div className={`mo ${sparkle ? 'mo-sparkle' : ''}`} style={vars}>
       {bgPhoto && <div className="mo-bgphoto" style={{ backgroundImage: `url("${bgPhoto}")` }} aria-hidden="true" />}
+      {!bgPhoto && !cover && <VideoBg src={video} />}
+      {cover && <div className={`mo-cover ${cover.dark ? 'dark' : 'light'}`} style={{ backgroundImage: `url("${cover.src}")` }} aria-hidden="true" />}
+      {!bgPhoto && theme?.art && <RoyalDecor art={theme.art} />}
       <Fx mode={fx} burst={burst} palette={fx === 'gold' ? 'gold' : undefined} />
       {top}
       <div className="mo-scene-holder">{children}</div>
@@ -34,7 +49,8 @@ export function Stage({ theme, fx = 'none', burst = 0, bgPhoto, sparkle, childre
 
 export default function Experience({ gift: raw, preview = false, onAnswer }) {
   const def = MOMENT_BY_KEY[raw.occasion] || MOMENT_BY_KEY.newyear;
-  const gift = useMemo(() => ({ ...raw, sections: raw.sections || {}, style: raw.style || {} }), [raw]);
+  // Parts the sender left empty get ready-made words, so every gift plays in full.
+  const gift = useMemo(() => ({ ...raw, sections: withDefaults(def, raw.sections), style: raw.style || {} }), [raw, def]);
   const style = gift.style;
   const theme = useMemo(() => themeFor(def, style), [def, style]);
   const scenes = useMemo(() => def.scenes.filter((s) => hasContent(s, gift)), [def, gift]);
@@ -42,6 +58,11 @@ export default function Experience({ gift: raw, preview = false, onAnswer }) {
   const songUrl = gift.song?.url || '';
   const music = style.music === 'custom' ? (songUrl ? 'custom' : def.music) : style.music || def.music;
   const invite = def.layout === 'invite';
+  // Moving video only on dark backgrounds (light ones would wash it out).
+  const darkTheme = isLightColor(theme.fg); // light text means a dark background
+  const videoSrc = darkTheme ? momentVideo(def.key, style.video) : '';
+  // The painted cover picture on the opening screen (and the invitation's cover).
+  const coverArt = style.art !== false && def.art ? { src: def.art, dark: def.artDark } : null;
   const sfxOn = style.sfx !== false;
 
   const [step, setStep] = useState(0);
@@ -100,9 +121,9 @@ export default function Experience({ gift: raw, preview = false, onAnswer }) {
   if (invite) {
     return (
       <RunContext.Provider value={run}>
-        <Stage theme={theme} fx={started ? style.fx || def.fx : 'none'} burst={burst} sparkle={style.bg === 'sparkle'}
+        <Stage theme={theme} video={videoSrc} cover={null} fx={started ? style.fx || def.fx : 'none'} burst={burst} sparkle={style.bg === 'sparkle'}
           bgPhoto={style.bg === 'photo' ? photos[0]?.url : ''} top={audioButtons}>
-          <div className={`mo-invite mo-k-${def.key}`}><Invitation /></div>
+          <div className={`mo-invite mo-k-${def.key}`}><Invitation cover={coverArt} /></div>
         </Stage>
       </RunContext.Provider>
     );
@@ -120,9 +141,9 @@ export default function Experience({ gift: raw, preview = false, onAnswer }) {
 
   return (
     <RunContext.Provider value={run}>
-      <Stage theme={theme} fx={fx} burst={burst} sparkle={style.bg === 'sparkle'}
+      <Stage theme={theme} video={videoSrc} cover={step === 0 ? coverArt : null} fx={fx} burst={burst} sparkle={style.bg === 'sparkle'}
         bgPhoto={style.bg === 'photo' ? photos[0]?.url : ''} top={top}>
-        <div className={`mo-scene mo-s-${scene.type} mo-k-${def.key}`} key={step}>
+        <div className={`mo-scene mo-s-${scene.type} mo-k-${def.key} ${step === 0 && coverArt ? `on-cover ${coverArt.dark ? 'dark' : 'light'}` : ''}`} key={step}>
           <View {...props} />
         </div>
       </Stage>
