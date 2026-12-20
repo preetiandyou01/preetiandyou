@@ -5,6 +5,7 @@
 // voice:  a recorded voice note (data URL) -> its CDN address; song: an uploaded song up to 3 MB
 // songTarget + songDone: a bigger song, uploaded by the browser    rsvp: a guest's reply to a wedding invitation
 // videoTarget: size + type -> where the browser uploads the video; videoDone: resourceUrl -> { id, url }
+// customPhoto: one cropped photo for a customised product (photo frames) -> its CDN address
 // Per-IP limits keep bots from filling the store or guessing codes.
 import { createMomentStore } from './moments.js';
 import { createContentStore } from './content.js';
@@ -13,7 +14,7 @@ import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 const MAX_BODY = 60_000;
 const MAX_UPLOAD_BODY = 4_200_000; // one photo per request (Vercel allows 4.5 MB)
 const WINDOW_MS = 10 * 60_000;
-const LIMITS = { upload: 40, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 10, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
+const LIMITS = { upload: 40, customPhoto: 90, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 10, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
 const UNLOCK_LIMIT = 15; // password guesses per IP per 10 minutes
 
 function send(res, status, body) {
@@ -61,7 +62,7 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
     if (limited(`${action}:${ip}`, LIMITS[action])) return send(res, 429, { error: 'Too many tries. Please wait a few minutes or message us on WhatsApp.' });
     if (!isShopifyAdminConfigured(env)) return send(res, 503, { error: 'Digital gifts are not available right now. Please message us on WhatsApp.' });
     try {
-      const body = await readJson(req, action === 'upload' || action === 'voice' || action === 'song' ? MAX_UPLOAD_BODY : MAX_BODY);
+      const body = await readJson(req, action === 'upload' || action === 'customPhoto' || action === 'voice' || action === 'song' ? MAX_UPLOAD_BODY : MAX_BODY);
       if (action === 'voice') return send(res, 200, await store.uploadVoice(body));
       if (action === 'song') return send(res, 200, await store.uploadSong(body));
       if (action === 'songTarget') return send(res, 200, await store.songTarget(body));
@@ -75,6 +76,7 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
       if (action === 'view' && body.password !== undefined && limited(`unlock:${ip}`, UNLOCK_LIMIT)) {
         return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' });
       }
+      if (action === 'customPhoto') return send(res, 200, await files.upload({ dataUrl: body.dataUrl, filename: 'custom-order-photo' }));
       if (action === 'upload') return send(res, 200, await files.upload({ dataUrl: body.dataUrl, filename: 'digital-gift-photo' }));
       if (action === 'create') {
         // Bots fill hidden fields; pretend it worked and save nothing.

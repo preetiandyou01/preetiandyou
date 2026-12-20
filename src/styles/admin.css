@@ -2652,3 +2652,13 @@ button.dash-kpi:focus-visible { outline: 2px solid var(--primary); outline-offse
 .lead-actions .biz-icon-btn { margin-left: auto; }
 .lead-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .lead-note .input { width: 100%; }
+
+/* Photo customiser: product settings and the customer's photos on an order */
+.biz-photo-toggle { display: inline-flex; align-items: center; gap: 5px; }
+.biz-line-note { font-size: 13px; margin-top: 2px; }
+.biz-line-photos { margin-top: 6px; }
+.biz-line-photos > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.biz-line-photos a { position: relative; display: block; width: 58px; height: 58px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.biz-line-photos a.preview { width: 58px; height: 72px; border-color: var(--primary); }
+.biz-line-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.biz-line-photos small { position: absolute; right: 2px; bottom: 2px; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; padding: 0 4px; border-radius: 4px; }

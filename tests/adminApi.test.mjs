@@ -172,6 +172,33 @@ test('products: price, cost and hide/show', async () => {
   assert.equal((await api('products.save', { productId: p.id, variants: [{ id: v.id, price: -1 }] })).status, 400);
 });
 
+test('products: the collage builder switch is a tag, other tags kept', async () => {
+  const { api } = await signedIn();
+  const p = (await api('products.list')).body.products.find((x) => x.tags.includes('hamper-item'));
+  const out = await api('products.save', { productId: p.id, customise: { on: true, tags: p.tags } });
+  assert.equal(out.status, 200);
+  assert.deepEqual(out.body.tags, ['hamper-item', 'collage-builder']);
+  const again = await api('products.save', { productId: p.id, customise: { on: false, tags: out.body.tags } });
+  assert.deepEqual(again.body.tags, ['hamper-item']);
+  assert.equal((await api('products.save', { productId: p.id, customise: { on: true } })).status, 400);
+});
+
+test('orders: a photo-customised line shows its photos, preview and text', () => {
+  const order = normalizeOrder({
+    id: 'gid://shopify/Order/1', name: '#1', createdAt: '2026-12-20T00:00:00Z', tags: [],
+    totalPriceSet: { shopMoney: { amount: '199' } },
+    lineItems: { nodes: [{ title: 'Frame', quantity: 1, originalUnitPriceSet: { shopMoney: { amount: '199' } }, customAttributes: [
+      { key: 'Photos', value: '2 added' }, { key: 'Name', value: 'Riya & Aman' }, { key: 'Message', value: 'Happy anniversary!' },
+      { key: '_Photo 2', value: '/images/gift-art/valentine.jpg' }, { key: '_Photo 1', value: '/images/gift-art/anniversary.jpg' },
+      { key: '_Preview', value: '/images/gift-art/anniversary.jpg' },
+    ] }] },
+  });
+  const line = order.items[0];
+  assert.deepEqual(line.photos, ['/images/gift-art/anniversary.jpg', '/images/gift-art/valentine.jpg']);
+  assert.equal(line.preview, '/images/gift-art/anniversary.jpg');
+  assert.deepEqual(line.details.map((d) => d.key), ['Photos', 'Name', 'Message']);
+});
+
 test('stock: set, stale value is refused, untracked item gets activated', async () => {
   const { api, mock } = await signedIn();
   const products = (await api('products.list')).body.products;

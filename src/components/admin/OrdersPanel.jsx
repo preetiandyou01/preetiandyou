@@ -310,6 +310,20 @@ export default function OrdersPanel({ intent }) {
                     <li key={idx}>
                       {i.quantity} × {i.title}{i.variantTitle ? ` (${i.variantTitle})` : ''}
                       {i.vendor && i.vendor !== 'Preeti & You' && <span className="biz-muted"> · by {i.vendor}</span>}
+                      {(i.details || []).filter((d) => d.key !== 'Photos').map((d) => (
+                        <div key={d.key} className="biz-line-note"><b>{d.key}:</b> {d.value}</div>
+                      ))}
+                      {i.photos?.length > 0 && (
+                        <div className="biz-line-photos">
+                          <span className="biz-muted">📸 {i.photos.length} customer {i.photos.length === 1 ? 'photo' : 'photos'} (tap to open full size)</span>
+                          <div>
+                            {i.preview && <a href={i.preview} target="_blank" rel="noreferrer" className="preview" title="Design preview"><img src={i.preview} alt="Design preview" loading="lazy" /><small>Preview</small></a>}
+                            {i.photos.map((url, n) => (
+                              <a key={url} href={url} target="_blank" rel="noreferrer" title={`Photo ${n + 1}`}><img src={url} alt={`Customer photo ${n + 1}`} loading="lazy" /><small>{n + 1}</small></a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>

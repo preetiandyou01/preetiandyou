@@ -1,5 +1,6 @@
 // Business manager actions: dashboard, orders, customers, products & stock, expenses.
 // Every action talks to Shopify, so the data is live and the same on every device.
+import { customiserTags, readCustomAttributes } from '../../src/lib/customiser.js';
 import crypto from 'node:crypto';
 import { orderCustomer } from './orderCustomer.js';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
@@ -35,6 +36,11 @@ export function isPaid(order) {
   return ['PAID', 'PARTIALLY_REFUNDED'].includes(order.displayFinancialStatus);
 }
 
+function readLineNotes(attributes) {
+  const { photos, preview, details } = readCustomAttributes(attributes || []);
+  return { details, photos, preview };
+}
+
 export function normalizeOrder(o) {
   const address = o.shippingAddress || {};
   const items = (o.lineItems?.nodes || []).map((li) => ({
@@ -47,6 +53,8 @@ export function normalizeOrder(o) {
     vendor: li.vendor || '',
     productId: li.product?.id || null,
     productTags: li.product?.tags || [],
+    // Photo customiser notes (see src/lib/customiser.js): visible details, plus hidden photos and preview.
+    ...readLineNotes(li.customAttributes),
   }));
   return {
     id: o.id,
@@ -268,6 +276,7 @@ const ORDER_FIELDS = `
   shippingAddress { name address1 address2 city province zip phone }
   lineItems(first: 20) { nodes {
     title variantTitle quantity vendor
+    customAttributes { key value }
     product { id tags }
     originalUnitPriceSet { shopMoney { amount } }
     image { url(transform: { maxWidth: 160 }) }
@@ -606,8 +615,19 @@ export function createActions({ env = process.env, fetchImpl = fetch, now = () =
       return { products: await fetchProducts(gql), lowStockLimit: LOW_STOCK };
     },
 
-    async productsSave({ productId, status, variants = [] } = {}) {
+    async productsSave({ productId, status, variants = [], customise } = {}) {
       need(productId, 'Product id missing.');
+      if (customise) {
+        need(Array.isArray(customise.tags), 'Product tags missing.');
+        const data = await gql(
+          `mutation AdminProductTags($product: ProductUpdateInput!) {
+            productUpdate(product: $product) { product { id tags } userErrors { field message } }
+          }`,
+          { product: { id: productId, tags: customiserTags(customise.tags.map(String), Boolean(customise.on)) } }
+        );
+        assertNoUserErrors(data.productUpdate, 'Could not turn the collage builder on or off');
+        return { ok: true, tags: data.productUpdate.product?.tags || [] };
+      }
       if (status) {
         need(['ACTIVE', 'DRAFT'].includes(status), 'Unknown product status.');
         const data = await gql(

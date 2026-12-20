@@ -277,14 +277,15 @@ export function StoreProvider({ children }) {
 
   const addToCart = useCallback(
     // attributes: optional line notes, e.g. [{ key: 'Company', value: 'Acme' }] for personalised corporate kits.
+    // Resolves true once the line is in the bag, false if it could not be added.
     async (product, variant, quantity = 1, attributes) => {
       const chosen = variant || product.variants?.[0];
       const line = { merchandiseId: chosen?.id, quantity, ...(attributes?.length ? { attributes } : {}) };
-      if (!chosen) return;
+      if (!chosen) return false;
       // Hamper items are sold only inside a hamper (see addHamperToCart).
       if (isHamperItem(product)) {
         toast('This gift goes inside a hamper. Add it from Build Your Hamper.', 'error');
-        return;
+        return false;
       }
       if (dataSource === 'shopify' && !String(chosen.id).startsWith('legacy-')) {
         try {
@@ -301,23 +302,26 @@ export function StoreProvider({ children }) {
           if (next) {
             setCart({ ...next, shipping: 0, discount: 0 });
             toast('Added to your bag');
-            return;
+            return true;
           }
         } catch (error) {
           toast(error.message, 'error');
-          return;
+          return false;
         }
       }
+      // Lines with their own notes (photos, names) never merge with another line.
+      const notes = attributes?.length ? JSON.stringify(attributes) : '';
       setCart((prev) => {
-        const existing = prev.lines.find((line) => line.variantId === chosen.id);
+        const existing = !notes && prev.lines.find((line) => line.variantId === chosen.id && !line.attributes?.length);
         const lines = existing
           ? prev.lines.map((line) =>
-              line.variantId === chosen.id ? { ...line, quantity: line.quantity + quantity } : line
+              line === existing ? { ...line, quantity: line.quantity + quantity } : line
             )
           : [
               ...prev.lines,
               {
-                id: chosen.id,
+                id: notes ? `${chosen.id}#${Date.now()}` : chosen.id,
+                ...(notes ? { attributes } : {}),
                 variantId: chosen.id,
                 productId: product.id,
                 handle: product.handle,
@@ -331,6 +335,7 @@ export function StoreProvider({ children }) {
         return recalcLocalCart(lines, couponCode);
       });
       toast('Added to your bag');
+      return true;
     },
     [cart.id, couponCode, toast, dataSource]
   );

@@ -9,6 +9,7 @@ import { DeliveryModeTabs, GiftLinkForm, GiftLinkSummary, GiftLinkDone } from '.
 import { giftApi, giftFormErrors } from '../lib/giftApi';
 import { Seo } from '../lib/seo';
 import { read, write } from '../lib/storage';
+import { customLabel } from '../lib/customiser';
 import {
   blankAddress, validateAddress, toForm, addressLine, toCartAddress, deliveryWindow, cleanMobile,
 } from '../lib/checkoutAddress';
@@ -342,6 +343,7 @@ export default function Checkout() {
                         {' '}Qty {line.quantity}
                       </span>
                       {hamperOf(line) && <span className="small">🎁 In {hamperOf(line)}</span>}
+                      {customLabel(line.attributes) && <span className="small">{customLabel(line.attributes)}</span>}
                       <span className="ck-eta"><Truck size={13} /> {giftMode ? 'Ships once they add the address' : `Delivery by ${eta.to}`}</span>
                     </div>
                     <b>{money(line.price * line.quantity)}</b>

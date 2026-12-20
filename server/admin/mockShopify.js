@@ -79,8 +79,9 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
   };
 
   function addOrder({ name, customer, items, paid, createdAt, tags = [], cancelled = false, shipping = 0, discount = 0 }) {
-    const lineItems = items.map(({ v, title, quantity, price }) => ({
+    const lineItems = items.map(({ v, title, quantity, price, attributes = [] }) => ({
       title: title || variantById(v)?.p.title,
+      customAttributes: attributes,
       variantTitle: null,
       quantity,
       originalUnitPriceSet: { shopMoney: { amount: String(price ?? variantById(v)?.v.price) } },
@@ -402,6 +403,11 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
       const o = orders.find((x) => x.id === input.id);
       o.displayFinancialStatus = 'PAID';
       return { orderMarkAsPaid: ok({ order: { id: o.id, displayFinancialStatus: 'PAID' } }) };
+    },
+    AdminProductTags: ({ product }) => {
+      const p = products.find((x) => x.id === product.id);
+      p.tags = product.tags;
+      return { productUpdate: ok({ product: { id: p.id, tags: p.tags } }) };
     },
     AdminProductStatus: ({ product }) => {
       const p = products.find((x) => x.id === product.id);
