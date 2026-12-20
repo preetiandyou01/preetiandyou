@@ -317,6 +317,16 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
       const c = customers.find((x) => x.id === id);
       return { customer: c ? { id: c.id, defaultPhoneNumber: { phoneNumber: c.phone }, defaultEmailAddress: c.email ? { emailAddress: c.email } : null } : null };
     },
+    OrderCustomerByPhone: ({ query }) => {
+      const phone = String(query || '').replace(/^phone:/, '');
+      return { customers: { nodes: customers.filter((c) => c.phone === phone).slice(0, 1).map((c) => ({ id: c.id })) } };
+    },
+    OrderCustomerCreate: ({ input }) => {
+      if (customers.some((c) => c.phone === input.phone)) return { customerCreate: ok({ customer: null, userErrors: [{ field: ['phone'], message: 'Phone has already been taken' }] }) };
+      const c = upsertCustomer(input);
+      c.tags = input.tags || [];
+      return { customerCreate: ok({ customer: { id: c.id } }) };
+    },
     CoinsCustomers: ({ query }) => {
       const terms = String(query || '').split(' OR ').map((t) => t.split(':').slice(1).join(':'));
       return { customers: { nodes: customers.filter((c) => terms.includes(c.phone) || (c.email && terms.includes(c.email))).map((c) => ({ id: c.id, displayName: c.displayName })) } };
@@ -359,7 +369,13 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
         })) },
     }),
     AdminOrderCreate: ({ order }) => {
-      const c = upsertCustomer(order.customer.toUpsert);
+      // Like Shopify: upsert needs an email or id; otherwise associate an existing customer by id.
+      const up = order.customer?.toUpsert;
+      if (up && !up.email && !up.id) {
+        return { orderCreate: ok({ order: null, userErrors: [{ field: ['order', 'customer', 'toUpsert'], message: 'OrderCreateUpsertCustomerAttributesInput requires at least one of id, email' }] }) };
+      }
+      const assoc = order.customer?.toAssociate?.id;
+      const c = up ? upsertCustomer(up) : assoc ? customers.find((x) => x.id === assoc) || null : null;
       const items = order.lineItems.map((li) => ({ v: li.variantId || null, title: li.title, quantity: li.quantity, price: Number(li.priceSet.shopMoney.amount) }));
       for (const li of order.lineItems) {
         const hit = li.variantId && variantById(li.variantId);

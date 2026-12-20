@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { cleanMobile } from '../../src/lib/checkoutAddress.js';
+import { orderCustomer } from './orderCustomer.js';
 import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_VIDEO_BY_ID, ROYAL_BY_ID, ROYAL_SHADES, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
 
 export const MOMENT_TYPE = 'digital_gift';
@@ -547,6 +548,7 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
         const inr = (amount) => ({ shopMoney: { amount: Number(amount).toFixed(2), currencyCode: 'INR' } });
         const [firstName, ...rest] = String(m.sender?.name || m.fromName || 'Customer').split(/\s+/);
         const phone = m.sender?.phone ? `+91${m.sender.phone}` : undefined;
+        const customer = await orderCustomer(gql, { firstName, lastName: rest.join(' '), phone, tags: ['digital-gift'] });
         const data = await gql(
           `mutation MomentOrderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
             orderCreate(order: $order, options: $options) { order { id name } userErrors { field message } }
@@ -559,7 +561,7 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
               note: `Digital gift ${m.code} (${def.name}) for ${m.toName}, from ${m.fromName}.`,
               phone,
               financialStatus: 'PAID',
-              customer: { toUpsert: { firstName, lastName: rest.join(' ') || undefined, phone, tags: ['digital-gift'] } },
+              customer,
               lineItems: [{ title: `Digital gift: ${def.name}`, quantity: 1, priceSet: inr(MOMENT_PRICE), requiresShipping: false, taxable: false }],
               customAttributes: [{ key: 'Digital gift', value: m.code }],
               transactions: [{ kind: 'SALE', status: 'SUCCESS', gateway: 'manual', amountSet: inr(MOMENT_PRICE) }],

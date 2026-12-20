@@ -130,6 +130,10 @@ test('preview for the sender, nothing for others until it is paid', async () => 
   assert.equal(moment.expiresAt, '2027-03-20T10:00:00.000Z');
   assert.ok(moment.orderName);
   if (before !== undefined) assert.equal(mock.orders.length, before + 1);
+  // Shopify refuses to upsert a customer by phone only: the order must associate one by id.
+  const sentOrder = mock.calls.filter((c) => c.name === 'MomentOrderCreate').at(-1).variables.order;
+  assert.equal(sentOrder.customer.toUpsert, undefined);
+  assert.match(sentOrder.customer.toAssociate.id, /^gid:\/\/shopify\/Customer\//);
   const again = await store.adminActivate({ code });
   assert.equal(again.moment.orderName, moment.orderName); // no second order
 
