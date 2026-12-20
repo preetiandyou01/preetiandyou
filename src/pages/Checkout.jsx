@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, CreditCard, Wallet, Banknote, Smartphone, Lock, ArrowLeft, Plus, Pencil, Trash2, Truck, ShieldCheck, Tag, X, MessageCircle, Home, Briefcase } from 'lucide-react';
+import { Check, CreditCard, Wallet, Banknote, Smartphone, Lock, ArrowLeft, Plus, Pencil, Trash2, Truck, ShieldCheck, Tag, MessageCircle } from 'lucide-react';
 import { useStore, isHamperItem } from '../context/StoreContext';
 import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
+import AddressForm from '../components/AddressForm';
+import { DeliveryModeTabs, GiftLinkForm, GiftLinkSummary, GiftLinkDone } from '../components/GiftLinkCheckout';
+import { giftApi, giftFormErrors } from '../lib/giftApi';
 import { Seo } from '../lib/seo';
 import { read, write } from '../lib/storage';
 import {
-  INDIAN_STATES, blankAddress, validateAddress, toForm, tidyAddress, addressLine, toCartAddress, deliveryWindow, cleanMobile,
+  blankAddress, validateAddress, toForm, addressLine, toCartAddress, deliveryWindow, cleanMobile,
 } from '../lib/checkoutAddress';
 
 const demoMethods = [
@@ -20,103 +23,10 @@ const demoMethods = [
 // Shoppers who are not signed in keep their addresses on this device.
 const GUEST_KEY = 'preetiandyou.checkoutAddresses';
 const LAST_KEY = 'preetiandyou.checkoutAddressId';
+const GIFT_KEY = 'preetiandyou.giftSender';
 
 const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
 const money = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
-
-const FIELDS = [
-  { key: 'fullname', label: 'Name *', auto: 'name', section: 'contact' },
-  { key: 'mobile', label: 'Mobile No *', auto: 'tel-national', inputMode: 'numeric', maxLength: 14, prefix: '+91', section: 'contact' },
-  { key: 'email', label: 'Email *', auto: 'email', type: 'email', section: 'contact', guestOnly: true },
-  { key: 'pincode', label: 'Pin Code *', auto: 'postal-code', inputMode: 'numeric', maxLength: 6, section: 'address' },
-  { key: 'flatno', label: 'House / Flat No, Building *', auto: 'address-line1', section: 'address' },
-  { key: 'area', label: 'Area, Street, Locality *', auto: 'address-line2', section: 'address' },
-  { key: 'landmark', label: 'Landmark (optional)', section: 'address' },
-  { key: 'city_district', label: 'City / District *', auto: 'address-level2', section: 'address', half: true },
-];
-
-function AddressForm({ initial, guest, canDefault, onCancel, onSave, saving }) {
-  const [form, setForm] = useState(initial);
-  const [touched, setTouched] = useState({});
-  const [tried, setTried] = useState(false);
-  const errors = validateAddress(form, { needEmail: guest });
-  const show = (key) => (tried || touched[key]) && errors[key];
-  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
-
-  const submit = (event) => {
-    event.preventDefault();
-    setTried(true);
-    if (Object.keys(errors).length) {
-      document.querySelector('.ck-form .is-bad input, .ck-form .is-bad select')?.focus();
-      return;
-    }
-    onSave(tidyAddress(form));
-  };
-
-  const input = (f) => (
-    <div className={`ck-field ${f.half ? 'half' : ''} ${show(f.key) ? 'is-bad' : ''}`} key={f.key}>
-      <label htmlFor={`ck-${f.key}`}>{f.label}</label>
-      <div className={f.prefix ? 'ck-prefixed' : ''}>
-        {f.prefix && <span>{f.prefix}</span>}
-        <input
-          id={`ck-${f.key}`}
-          className="input"
-          type={f.type || 'text'}
-          inputMode={f.inputMode}
-          maxLength={f.maxLength}
-          autoComplete={f.auto}
-          value={form[f.key]}
-          onChange={(e) => set(f.key, f.key === 'pincode' ? e.target.value.replace(/\D/g, '') : e.target.value)}
-          onBlur={() => {
-            setTouched((t) => ({ ...t, [f.key]: true }));
-            if (f.key === 'mobile') set('mobile', cleanMobile(form.mobile) || form.mobile);
-          }}
-          aria-invalid={Boolean(show(f.key))}
-        />
-      </div>
-      {show(f.key) && <small className="ck-err">{errors[f.key]}</small>}
-    </div>
-  );
-
-  return (
-    <form className="ck-form card card-body" onSubmit={submit} noValidate>
-      <div className="ck-form-head">
-        <h2>{initial.id ? 'Edit address' : 'Add new address'}</h2>
-        <button type="button" className="ck-icon-btn" onClick={onCancel} aria-label="Close"><X size={18} /></button>
-      </div>
-      <p className="ck-form-label">Contact details</p>
-      {FIELDS.filter((f) => f.section === 'contact' && (guest || !f.guestOnly)).map(input)}
-      <p className="ck-form-label">Address</p>
-      <div className="ck-row">
-        {FIELDS.filter((f) => f.section === 'address').map(input)}
-        <div className={`ck-field half ${show('state') ? 'is-bad' : ''}`}>
-          <label htmlFor="ck-state">State *</label>
-          <select id="ck-state" className="input" autoComplete="address-level1" value={form.state} onChange={(e) => set('state', e.target.value)} onBlur={() => setTouched((t) => ({ ...t, state: true }))}>
-            <option value="">Choose state</option>
-            {INDIAN_STATES.map(([name]) => <option key={name} value={name}>{name}</option>)}
-          </select>
-          {show('state') && <small className="ck-err">{errors.state}</small>}
-        </div>
-      </div>
-      <p className="ck-form-label">Save address as</p>
-      <div className="ck-types">
-        {[['Home', <Home size={14} key="h" />], ['Work', <Briefcase size={14} key="w" />]].map(([type, icon]) => (
-          <button type="button" key={type} className={form.type === type ? 'on' : ''} onClick={() => set('type', type)}>{icon} {type}</button>
-        ))}
-      </div>
-      {canDefault && (
-        <label className="ck-check">
-          <input type="checkbox" checked={Boolean(form.makeDefault)} onChange={(e) => set('makeDefault', e.target.checked)} /> Make this my default address
-        </label>
-      )}
-      {tried && Object.keys(errors).length > 0 && <p className="ck-err" role="alert">Please fix the {Object.keys(errors).length === 1 ? 'field' : `${Object.keys(errors).length} fields`} marked in red.</p>}
-      <div className="ck-form-btns">
-        <button type="button" className="btn btn-outline" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save address'}</button>
-      </div>
-    </form>
-  );
-}
 
 function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
   const [code, setCode] = useState('');
@@ -159,7 +69,7 @@ function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
 export default function Checkout() {
   const {
     cart, user, addAddress, editAddress, removeAddress, makeDefaultAddress, placeDemoOrder, isShopify, toast,
-    goToCheckout, getProduct, couponCode, applyCoupon, removeCoupon,
+    goToCheckout, getProduct, couponCode, applyCoupon, removeCoupon, clearCart,
   } = useStore();
   const navigate = useNavigate();
   const guest = !user;
@@ -172,6 +82,15 @@ export default function Checkout() {
   const [confirmed, setConfirmed] = useState(false);
   const [payment, setPayment] = useState('upi');
   const [placing, setPlacing] = useState(false);
+  // 'address': we deliver to an address the shopper gives. 'gift': they get a link and the receiver adds it.
+  const [mode, setMode] = useState('address');
+  const [gift, setGift] = useState(() => {
+    const saved = read(GIFT_KEY, {});
+    return { senderName: saved.senderName || '', senderPhone: saved.senderPhone || '', senderEmail: saved.senderEmail || '', recipientName: '', message: '', surprise: false };
+  });
+  const [giftTried, setGiftTried] = useState(false);
+  const [giftDone, setGiftDone] = useState(null);
+  const giftMode = isShopify && mode === 'gift';
 
   useEffect(() => write(GUEST_KEY, guestBook), [guestBook]);
   useEffect(() => { if (selectedId) write(LAST_KEY, selectedId); }, [selectedId]);
@@ -232,6 +151,14 @@ export default function Checkout() {
   };
 
   const toReview = () => {
+    if (giftMode) {
+      setGiftTried(true);
+      if (Object.keys(giftFormErrors(gift)).length) return toast('Please fill in the gift link details', 'error');
+      write(GIFT_KEY, { senderName: gift.senderName, senderPhone: gift.senderPhone, senderEmail: gift.senderEmail });
+      setConfirmed(false);
+      setStep('review');
+      return;
+    }
     if (!selected) return toast('Add a delivery address to continue', 'error');
     if (!selectedOk) {
       toast('This address is missing some details. Please edit it.', 'error');
@@ -244,6 +171,23 @@ export default function Checkout() {
 
   const placeOrder = async () => {
     if (loose.length) return toast('Some gifts can only go inside a hamper box. Fix your bag first.', 'error');
+    if (giftMode) {
+      if (!confirmed) return toast('Please tick the box to confirm', 'error');
+      setPlacing(true);
+      try {
+        const made = await giftApi('create', {
+          ...gift,
+          lines: cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity, attributes: l.attributes || [] })),
+        });
+        setGiftDone(made);
+        clearCart();
+      } catch (error) {
+        toast(error.message, 'error');
+      } finally {
+        setPlacing(false);
+      }
+      return;
+    }
     if (!selectedOk) return setStep('address');
     if (!confirmed) return toast('Please tick the box to confirm your address and mobile number', 'error');
     setPlacing(true);
@@ -265,6 +209,8 @@ export default function Checkout() {
     }
   };
 
+  if (giftDone) return (<><Seo title="Gift link ready" noindex /><GiftLinkDone gift={giftDone} /></>);
+
   if (!cart.lines.length) {
     return (
       <div className="container">
@@ -276,10 +222,10 @@ export default function Checkout() {
 
   const selectedForm = selected ? toForm(selected) : null;
   const sideButton = step === 'address'
-    ? <button className="btn btn-primary btn-block ck-go" onClick={toReview} disabled={showForm || !selected || loose.length > 0}>Continue</button>
+    ? <button className="btn btn-primary btn-block ck-go" onClick={toReview} disabled={giftMode ? loose.length > 0 : (showForm || !selected || loose.length > 0)}>Continue</button>
     : (
       <button className="btn btn-primary btn-block ck-go" onClick={placeOrder} disabled={placing || loose.length > 0}>
-        <Lock size={15} /> {placing ? 'Please wait…' : `Place Order · ${money(cart.total)}`}
+        <Lock size={15} /> {placing ? 'Please wait…' : `${giftMode ? 'Create gift link' : 'Place Order'} · ${money(cart.total)}`}
       </button>
     );
 
@@ -291,7 +237,7 @@ export default function Checkout() {
       <ol className="ck-steps" aria-label="Checkout steps">
         <li className="done"><Link to="/cart">Bag</Link></li>
         <li className={step === 'address' ? 'on' : 'done'}>
-          {step === 'review' ? <button type="button" onClick={() => setStep('address')}>Address</button> : 'Address'}
+          {step === 'review' ? <button type="button" onClick={() => setStep('address')}>{giftMode ? 'Gift link' : 'Address'}</button> : giftMode ? 'Gift link' : 'Address'}
         </li>
         <li className={step === 'review' ? 'on' : ''}>Review &amp; Pay</li>
       </ol>
@@ -308,7 +254,9 @@ export default function Checkout() {
 
       <div className="ck-layout">
         <div className="ck-main">
-          {step === 'address' && (
+          {step === 'address' && isShopify && !editing && <DeliveryModeTabs mode={mode} onChange={setMode} />}
+          {step === 'address' && giftMode && <GiftLinkForm value={gift} onChange={setGift} showErrors={giftTried} />}
+          {step === 'address' && !giftMode && (
             <>
               {showForm ? (
                 <AddressForm
@@ -365,8 +313,9 @@ export default function Checkout() {
             </>
           )}
 
-          {step === 'review' && selectedForm && (
+          {step === 'review' && (giftMode || selectedForm) && (
             <>
+              {giftMode ? <GiftLinkSummary value={gift} onChange={() => setStep('address')} /> : (
               <section className="card card-body ck-box">
                 <div className="ck-box-head">
                   <h2>Deliver to</h2>
@@ -376,6 +325,7 @@ export default function Checkout() {
                 <p className="ck-addr-line">{addressLine(selected)}</p>
                 <p className="ck-addr-line">Mobile: <b>+91 {selectedForm.mobile}</b>{guest && selectedForm.email ? ` · ${selectedForm.email}` : ''}</p>
               </section>
+              )}
 
               <section className="card card-body ck-box">
                 <div className="ck-box-head">
@@ -392,7 +342,7 @@ export default function Checkout() {
                         {' '}Qty {line.quantity}
                       </span>
                       {hamperOf(line) && <span className="small">🎁 In {hamperOf(line)}</span>}
-                      <span className="ck-eta"><Truck size={13} /> Delivery by {eta.to}</span>
+                      <span className="ck-eta"><Truck size={13} /> {giftMode ? 'Ships once they add the address' : `Delivery by ${eta.to}`}</span>
                     </div>
                     <b>{money(line.price * line.quantity)}</b>
                   </div>
@@ -406,7 +356,9 @@ export default function Checkout() {
                     <MessageCircle size={20} />
                     <div>
                       <b>Order now, pay on WhatsApp</b>
-                      <span>We confirm your order and design on WhatsApp, then you pay by UPI or Cash on Delivery. Nothing is charged now.</span>
+                      <span>{giftMode
+                        ? 'We confirm the gift with you on WhatsApp and you pay by UPI or bank transfer, so they never pay anything. Nothing is charged now.'
+                        : 'We confirm your order and design on WhatsApp, then you pay by UPI or Cash on Delivery. Nothing is charged now.'}</span>
                     </div>
                   </div>
                 ) : demoMethods.map((method) => (
@@ -417,22 +369,26 @@ export default function Checkout() {
                 ))}
                 <label className="ck-check ck-confirm">
                   <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-                  I have checked my address, PIN code and mobile number (+91 {selectedForm.mobile}).
+                  {giftMode
+                    ? <>My mobile number (+91 {String(gift.senderPhone).replace(/\D/g, '').slice(-10)}) is right, and I will share the gift link with {gift.recipientName}.</>
+                    : <>I have checked my address, PIN code and mobile number (+91 {selectedForm.mobile}).</>}
                 </label>
-                {isShopify && <p className="small text-muted">Next, Shopify’s secure page opens with this address already filled in. Tap <b>Complete order</b> there to place it.</p>}
+                {giftMode
+                  ? <p className="small text-muted">Next, you get the gift link to share. We confirm payment with you on WhatsApp.</p>
+                  : isShopify && <p className="small text-muted">Next, Shopify’s secure page opens with this address already filled in. Tap <b>Complete order</b> there to place it.</p>}
               </section>
             </>
           )}
         </div>
 
         <aside className="ck-side card card-body">
-          {step === 'address' && selectedOk && !showForm && (
+          {step === 'address' && !giftMode && selectedOk && !showForm && (
             <div className="ck-side-eta"><Truck size={15} /><span>Delivery by <b>{eta.from} – {eta.to}</b> to {selectedForm.pincode}</span></div>
           )}
           <PriceDetails cart={cart} couponCode={couponCode} applyCoupon={applyCoupon} removeCoupon={removeCoupon} />
           {sideButton}
           {step === 'review'
-            ? <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={() => setStep('address')}><ArrowLeft size={13} /> Back to address</button>
+            ? <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={() => setStep('address')}><ArrowLeft size={13} /> {giftMode ? 'Back to gift details' : 'Back to address'}</button>
             : <Link className="btn btn-ghost btn-block btn-sm" to="/cart"><ArrowLeft size={13} /> Back to bag</Link>}
           <p className="ck-safe"><ShieldCheck size={14} /> Safe and secure · Free delivery · Easy returns</p>
         </aside>

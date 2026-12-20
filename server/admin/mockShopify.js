@@ -67,6 +67,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
   const expenses = [];
   let expenseDefinition = null;
   const calls = [];
+  const settings = { anyGiftVariant: false }; // vite dev turns this on
 
   const variantById = (id) => {
     for (const p of products) for (const v of p.variants) if (v.id === id) return { p, v };
@@ -547,6 +548,30 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     LeadObjectCreate: handlers.MarketObjectCreate,
     LeadObjectUpdate: handlers.MarketObjectUpdate,
     LeadObjectDelete: handlers.MarketObjectDelete,
+    GiftDefinition: handlers.MarketDefinition,
+    GiftCreateDefinition: handlers.MarketCreateDefinition,
+    GiftByHandle: handlers.MarketConfig,
+    GiftSave: handlers.MarketObjectUpdate,
+    GiftCreate: ({ metaobject }) => {
+      if (metaobjects.some((o) => o.type === metaobject.type && o.handle === metaobject.handle)) return { metaobjectCreate: ok({ userErrors: [{ message: 'Handle taken' }] }) };
+      const out = handlers.MarketObjectCreate({ metaobject });
+      if (out.metaobjectCreate.metaobject) out.metaobjectCreate.metaobject.handle = metaobject.handle;
+      return out;
+    },
+    GiftVariants: ({ ids }) => ({
+      nodes: ids.map((id) => {
+        const hit = variantById(id);
+        // Local dev only: a bag from the real storefront has real variant ids; stand in for them.
+        if (!hit && settings.anyGiftVariant) return { id, title: 'Default Title', price: '499.00', availableForSale: true, image: null, product: { title: 'Gift from your bag (test)', handle: 'test-gift', status: 'ACTIVE', featuredImage: null } };
+        return hit ? { id, title: hit.v.title, price: hit.v.price, availableForSale: true, image: null, product: { title: hit.p.title, handle: hit.p.handle, status: hit.p.status || 'ACTIVE', featuredImage: null } } : null;
+      }),
+    }),
+    GiftOrderCreate: (vars) => {
+      const out = handlers.AdminOrderCreate(vars);
+      const o = out.orderCreate.order;
+      if (o) Object.assign(o, { shippingAddress: vars.order.shippingAddress, customAttributes: vars.order.customAttributes, lineItemsInput: vars.order.lineItems });
+      return out;
+    },
     AccountDefinition: handlers.MarketDefinition,
     AccountCreateDefinition: handlers.MarketCreateDefinition,
     AccountByHandle: handlers.MarketConfig,
@@ -574,5 +599,5 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     return json(200, { data: handler(JSON.parse(JSON.stringify(variables || {}))) });
   }
 
-  return { fetch: mockFetch, calls, addOrder, state: { products, orders, customers, expenses, metaobjects, published, blogs, articles } };
+  return { fetch: mockFetch, calls, addOrder, settings, state: { products, orders, customers, expenses, metaobjects, published, blogs, articles } };
 }

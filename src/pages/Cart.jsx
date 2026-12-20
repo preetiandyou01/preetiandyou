@@ -132,6 +132,12 @@ export default function Cart() {
             )}
             {!isShopify && <p className="small text-muted">Try <b>NEW100</b> for ₹100 off.</p>}
 
+            {isShopify && (
+              <div className="gl-cart-note">
+                <b>🎁 Don&apos;t know their address?</b>
+                <span>Choose <b>Send as a gift link</b> at checkout. They add the address themselves.</span>
+              </div>
+            )}
             <div className="wa-order-note">
               <b>Order now, pay on WhatsApp</b>
               <span>Place your order with your address. We confirm it on WhatsApp and you pay by UPI or Cash on Delivery.</span>
