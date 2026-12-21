@@ -204,15 +204,6 @@ export default function Footer() {
         </div>
       </div>
 
-      <a
-        className="whatsapp-float"
-        href="https://wa.me/917303757736?text=GIFT"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat on WhatsApp"
-      >
-        <MessageCircle />
-      </a>
     </footer>
   );
 }

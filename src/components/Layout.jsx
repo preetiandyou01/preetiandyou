@@ -4,6 +4,7 @@ import Footer from './Footer';
 import { ToastHost } from './Common';
 import WelcomeOffer from './WelcomeOffer';
 import RefCode from './RefCode';
+import WhatsAppChat from './WhatsAppChat';
 import { PAGE_BANNERS } from '../lib/siteImages';
 import { useSiteImage } from '../context/SiteImagesContext';
 
@@ -26,6 +27,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <WhatsAppChat />
       <ToastHost />
       <WelcomeOffer />
       <RefCode />
