@@ -8,6 +8,7 @@ import { Seo } from '../lib/seo';
 import { customLabel, readCustomAttributes } from '../lib/customiser';
 import WelcomeNudge from '../components/WelcomeNudge';
 import { DELIVERY, freeDeliveryShortfall } from '../lib/delivery';
+import PincodeCheck from '../components/PincodeCheck';
 
 // Lines added from Build Your Hamper carry a Hamper attribute naming their box.
 const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
@@ -129,6 +130,7 @@ export default function Cart() {
             {discount > 0 && <div className="summary-row text-amber"><span>Coupon discount</span><b>− ₹{Math.round(discount).toLocaleString('en-IN')}</b></div>}
             <div className="summary-row"><span>Delivery fee</span><b>{delivery ? `₹${delivery}` : <span className="text-amber">FREE</span>}</b></div>
             <div className="summary-row total"><span>Total Amount</span><span>₹{Math.round(payable).toLocaleString('en-IN')}</span></div>
+            <PincodeCheck personalised={cart.lines.some((l) => l.attributes?.some((a) => a.key === 'Photos'))} />
 
             <WelcomeNudge />
             {couponCode ? (

@@ -11,6 +11,7 @@ import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import CollageBuilder from '../components/CollageBuilder';
 import RecentWork from '../components/RecentWork';
+import PincodeCheck from '../components/PincodeCheck';
 import { ProductReviews } from '../components/Reviews';
 import { customiserFor } from '../lib/customiser';
 import { DELIVERY } from '../lib/delivery';
@@ -20,29 +21,6 @@ import { Seo, productSchema, breadcrumbSchema, productFaqs, faqSchema } from '..
 import { categoryPagePath } from '../data/giftPages';
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`;
-
-// Adds business days (Mon–Fri) to a date.
-function addBusinessDays(from, days) {
-  const date = new Date(from);
-  let left = days;
-  while (left > 0) {
-    date.setDate(date.getDate() + 1);
-    const day = date.getDay();
-    if (day !== 0 && day !== 6) left -= 1;
-  }
-  return date;
-}
-
-// "16 – 19 Dec": the 4–7 business-day delivery window from today.
-function deliveryWindow(now = new Date()) {
-  const start = addBusinessDays(now, 4);
-  const end = addBusinessDays(now, 7);
-  const day = (d) => d.toLocaleDateString('en-IN', { day: 'numeric' });
-  const month = (d) => d.toLocaleDateString('en-IN', { month: 'short' });
-  return month(start) === month(end)
-    ? `${day(start)} – ${day(end)} ${month(end)}`
-    : `${day(start)} ${month(start)} – ${day(end)} ${month(end)}`;
-}
 
 function Accordion({ title, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -100,7 +78,6 @@ export default function ProductDetail() {
     return exact || product.variants.find((v) => v.available) || product.variants[0];
   }, [product, selected]);
 
-  const eta = useMemo(() => deliveryWindow(), []);
 
   // The gallery is one swipeable strip; thumbnails and arrows scroll it.
   const showImage = useCallback((index) => {
@@ -383,10 +360,11 @@ export default function ProductDetail() {
           <div className="pdp-delivery">
             <Truck size={20} strokeWidth={1.6} />
             <span>
-              <b>{freeShip ? 'Free delivery' : `Delivery ₹${DELIVERY.fee} (free on ₹${DELIVERY.freeFrom}+)`} · arrives {eta}</b>
-              <small>Usually 4–7 business days across India</small>
+              <b>{freeShip ? 'Free delivery' : `Delivery ₹${DELIVERY.fee} (free on ₹${DELIVERY.freeFrom}+)`}</b>
+              <small>Standard courier from Delhi NCR · 2–7 business days</small>
             </span>
           </div>
+          <PincodeCheck personalised={Boolean(custom || isPersonalised)} />
 
           <ul className="pdp-trust">
             <li><Gift size={18} strokeWidth={1.6} /><span><b>Gift-ready</b><small>Beautifully packed</small></span></li>

@@ -717,3 +717,29 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pc-image-wrap img, .pc-quick, .nav-link::before, .pdp-nav { transition: none; }
 }
+
+/* PIN code delivery check (product page, bag) */
+.pin-check {
+  margin: -4px 0 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.summary-card .pin-check { margin: 14px 0 0; }
+.pin-check-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; }
+.pin-check-head svg { color: var(--brand); }
+.pin-check-form { display: flex; gap: 8px; }
+.pin-check-form .input { flex: 1 1 auto; min-width: 0; letter-spacing: 2px; }
+.pin-check-form .btn { flex: 0 0 auto; padding-inline: 18px; }
+.pin-check-result { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+.pin-check-result svg { color: var(--brand); flex: 0 0 auto; margin-top: 2px; }
+.pin-check-result > span { flex: 1 1 auto; min-width: 0; }
+.pin-check-result b { color: #1a7f37; }
+.pin-check-result small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.pin-check-change {
+  flex: 0 0 auto; background: none; border: 0; padding: 0;
+  color: var(--brand); font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.pin-check-error { color: #c0392b; font-size: 12.5px; margin: 8px 0 0; }
+.pin-check-note { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
