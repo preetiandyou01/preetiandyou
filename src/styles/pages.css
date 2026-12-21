@@ -1181,3 +1181,4 @@
 .gc-err { margin: 10px 0; }
 @media (max-width: 800px) { .gc-layout { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .gl-tabs { grid-template-columns: 1fr; } .gc-code { flex-direction: column; } }
+.ck-ship-tip { margin: 4px 0 8px; padding: 7px 10px; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 12.5px; font-weight: 600; }

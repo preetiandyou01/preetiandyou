@@ -135,7 +135,7 @@ export default function GiftClaim() {
               <div><b>{item.title}</b><span className="small text-muted">{item.variant ? `${item.variant} · ` : ''}Qty {item.quantity}</span></div>
             </div>
           ))}
-          <p className="ck-eta"><Truck size={13} /> Free delivery · arrives in about 4–7 working days</p>
+          <p className="ck-eta"><Truck size={13} /> Arrives in about 4–7 working days</p>
           <p className="small text-muted gl-private"><ShieldCheck size={13} /> Your address is only used for delivery. {gift.from} will not see it.</p>
         </section>
 

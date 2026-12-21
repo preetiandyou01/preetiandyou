@@ -5,6 +5,7 @@ import {
 import useAdminQuery from './useAdminQuery';
 import { Empty, LoadError, Loading, Notice, PaidBadge, PanelHead, StatusBadge } from './BizCommon';
 import { adminApi, dateTime, inr, STATUS_LABELS, statusMessage, whatsappLink } from '../../lib/adminApi';
+import { DELIVERY, deliveryFee } from '../../lib/delivery';
 
 const FILTERS = [
   ['all', 'All'],
@@ -80,7 +81,10 @@ function NewOrderForm({ onCancel, onCreated }) {
   const coinInfo = wallet && wallet.phone === digits ? wallet : null;
   const maxCoins = coinInfo ? Math.max(0, Math.min(coinInfo.balance, Math.floor((subtotal * (coinInfo.rules?.maxRedeemPercent || 20)) / 100))) : 0;
   const usedCoins = Math.min(Math.max(0, Math.floor(Number(form.coins) || 0)), maxCoins);
-  const total = subtotal - usedCoins + (Number(form.shipping) || 0);
+  // Delivery follows the store rule (free from ₹500, else ₹100) unless typed in by hand.
+  const autoShipping = deliveryFee(subtotal - usedCoins);
+  const shipping = form.shipping === '' ? autoShipping : Math.max(0, Number(form.shipping) || 0);
+  const total = subtotal - usedCoins + shipping;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -94,7 +98,7 @@ function NewOrderForm({ onCancel, onCreated }) {
       const { order } = await adminApi('orders.create', {
         customer: { name: form.name, phone: form.phone, address: form.address, city: form.city, pincode: form.pincode },
         items: form.items.map((i) => ({ variantId: i.variantId, title: i.title, price: Number(i.price) || 0, quantity: Number(i.quantity) || 1 })),
-        shipping: Number(form.shipping) || 0,
+        shipping,
         paid: form.paid,
         note: form.note,
         coins: usedCoins,
@@ -186,7 +190,7 @@ function NewOrderForm({ onCancel, onCreated }) {
             </label>
           )}
           {coinInfo && coinInfo.balance === 0 && <p className="small text-muted biz-wide">🪙 Is customer ke paas abhi 0 coins hain.</p>}
-          <label className="admin-field"><span>Delivery charge ₹</span><input className="input" type="number" min="0" value={form.shipping} onChange={(e) => set({ shipping: e.target.value })} placeholder="0" /></label>
+          <label className="admin-field"><span>Delivery charge ₹</span><input className="input" type="number" min="0" value={form.shipping} onChange={(e) => set({ shipping: e.target.value })} placeholder={`${autoShipping} (auto: free from ₹${DELIVERY.freeFrom})`} /></label>
           <div className="admin-field">
             <span>Has the customer paid?</span>
             <div className="biz-toggle">

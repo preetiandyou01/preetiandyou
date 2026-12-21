@@ -10,7 +10,7 @@ const HERO_DEFAULTS = {
   eyebrow: 'Personalised gifts & hampers for every occasion',
   title: 'Little gifts, big feelings.',
   accent: 'For your special someone.',
-  text: 'Photo frames, polaroids, jewellery, crochet and hampers, made with your photos and words. Starting at ₹… with free delivery across India.',
+  text: 'Photo frames, polaroids, jewellery, crochet and hampers, made with your photos and words. Starting at ₹… with free delivery across India on orders of ₹500+.',
 };
 const HERO_FIELDS = [
   ['eyebrow', 'Small line above the heading', 90],

@@ -116,7 +116,7 @@ function UpiForm({ creator, onSaved }) {
 function Dashboard({ creator, earnings, reload }) {
   const [copied, copy] = useCopy();
   const link = `${SITE}/?code=${creator.code}`;
-  const caption = `My favourite personalised gifts are from @preetiandyou 💝 Photo frames, hampers and more, free delivery across India. Use my code ${creator.code} for ${creator.off}% off: ${link}`;
+  const caption = `My favourite personalised gifts are from @preetiandyou 💝 Photo frames, hampers and more, free delivery on orders of ₹500+. Use my code ${creator.code} for ${creator.off}% off: ${link}`;
   const e = earnings || { orders: [], payouts: [] };
 
   return (

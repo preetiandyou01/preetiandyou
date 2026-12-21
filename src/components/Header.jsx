@@ -13,7 +13,7 @@ const WELCOME_LINE = `🎉 New here? ₹${WELCOME.amount} OFF on orders of ₹${
 
 // Shown until the owner sets their own in Admin > Site content.
 const DEFAULT_ANNOUNCEMENTS = [
-  '🚚 Free Delivery on Every Order',
+  '🚚 Free Delivery on Orders of ₹500+',
   '🎁 Pocket-friendly Gifts, Big Feels',
   '📸 Personalise with Your Photos — DM ‘GIFT’ on WhatsApp',
   '🔒 100% Secure Checkout',

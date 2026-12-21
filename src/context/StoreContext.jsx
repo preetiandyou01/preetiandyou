@@ -5,6 +5,7 @@ import { KEYS, read, write, remove } from '../lib/storage';
 import { orderId } from '../lib/format';
 import * as shopify from '../lib/shopify';
 import { WELCOME, welcomeShortfall } from '../lib/offer';
+import { deliveryFee } from '../lib/delivery';
 
 const StoreContext = createContext(null);
 
@@ -96,7 +97,7 @@ function recalcLocalCart(lines, couponCode) {
   const coupon = COUPONS[couponCode];
   const discount = coupon && !(coupon.min && subtotal < coupon.min) ? (coupon.type === 'flat' ? coupon.value : (subtotal * coupon.value) / 100) : 0;
   const discounted = Math.max(0, subtotal - discount);
-  const shipping = 0; // Delivery is free on every order.
+  const shipping = deliveryFee(discounted); // free from ₹500 (src/lib/delivery.js)
   return {
     id: null,
     lines,
@@ -791,8 +792,17 @@ export function StoreProvider({ children }) {
     [cart, couponCode, clearCart]
   );
 
+  // What the shopper pays: items after discounts, plus delivery (free from ₹500).
+  // Shopify carts carry no delivery before checkout, so it is worked out here.
+  const itemsTotal = Math.max(0, (Number(cart.total) || 0) - (Number(cart.shipping) || 0));
+  const delivery = cart.lines.length ? deliveryFee(itemsTotal) : 0;
+  const payable = itemsTotal + delivery;
+
   const value = useMemo(
     () => ({
+      itemsTotal,
+      delivery,
+      payable,
       products,
       hamperItems,
       categories,
@@ -836,7 +846,7 @@ export function StoreProvider({ children }) {
       placeDemoOrder,
     }),
     [
-      products, hamperItems, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
+      itemsTotal, delivery, payable, products, hamperItems, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
       dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, addHamperToCart, goToCheckout,
       updateQuantity, removeLine, clearCart, applyCoupon, holdCoupon, removeCoupon, editAddress, toggleWishlist, login, register,
       logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,

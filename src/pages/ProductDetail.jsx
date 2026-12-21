@@ -13,6 +13,7 @@ import CollageBuilder from '../components/CollageBuilder';
 import RecentWork from '../components/RecentWork';
 import { ProductReviews } from '../components/Reviews';
 import { customiserFor } from '../lib/customiser';
+import { DELIVERY } from '../lib/delivery';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
 import { Seo, productSchema, breadcrumbSchema, productFaqs, faqSchema } from '../lib/seo';
@@ -132,6 +133,7 @@ export default function ProductDetail() {
   }
 
   const displayPrice = variant?.price ?? product.price;
+  const freeShip = Number(displayPrice) * qty >= DELIVERY.freeFrom;
   const displayCompareAt = variant?.compareAtPrice ?? product.compareAtPrice;
   const saved = wishlist.includes(product.handle);
   const off = displayCompareAt > displayPrice ? discountPercent(displayPrice, displayCompareAt) : 0;
@@ -165,7 +167,7 @@ export default function ProductDetail() {
     { name: product.title, path: `/products/${product.handle}` },
   ];
   const summary = String(product.description || '').replace(/\s+/g, ' ').trim();
-  const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
+  const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India on orders of ₹500+. ${summary}`;
   const hamperOnly = isHamperItem(product);
   const custom = hamperOnly ? null : customiserFor(product);
   // Photo gifts get the "Our recent work" strip of real customer frames.
@@ -280,7 +282,7 @@ export default function ProductDetail() {
               </>
             )}
           </div>
-          <p className="pdp-tax">Inclusive of all taxes · Free delivery across India</p>
+          <p className="pdp-tax">Inclusive of all taxes · {freeShip ? 'Free delivery across India' : `Free delivery on orders of ₹${DELIVERY.freeFrom}+`}</p>
 
           {/* The collage builder asks for the size (and frame) itself. */}
           {!(!isHamperItem(product) && customiserFor(product)) && Object.entries(product.options || {}).map(([name, values]) => (
@@ -376,7 +378,7 @@ export default function ProductDetail() {
           <div className="pdp-delivery">
             <Truck size={20} strokeWidth={1.6} />
             <span>
-              <b>Free delivery · arrives {eta}</b>
+              <b>{freeShip ? 'Free delivery' : `Delivery ₹${DELIVERY.fee} (free on ₹${DELIVERY.freeFrom}+)`} · arrives {eta}</b>
               <small>Usually 4–7 business days across India</small>
             </span>
           </div>
@@ -410,7 +412,7 @@ export default function ProductDetail() {
               </table>
             </Accordion>
             <Accordion title="Delivery & Returns">
-              Delivery is free on every order. Orders are typically delivered in 4–7 business days. Uncustomized items can be returned or exchanged within 14 days in unused, original condition.
+              Delivery is free on orders of ₹500+. Orders are typically delivered in 4–7 business days. Uncustomized items can be returned or exchanged within 14 days in unused, original condition.
             </Accordion>
             <Accordion title="Questions about this gift">
               {questions.map(([question, answer]) => (
@@ -438,7 +440,7 @@ export default function ProductDetail() {
       <div className="pdp-sticky" role="region" aria-label="Quick buy">
         <div className="pdp-sticky-price">
           <b>{rupees(displayPrice)}</b>
-          <small>Free delivery</small>
+          <small>{freeShip ? 'Free delivery' : `Free delivery on ₹${DELIVERY.freeFrom}+`}</small>
         </div>
         <button type="button" className="btn btn-outline btn-cart-outline" disabled={!variant?.available || adding} onClick={addToBag}>{adding ? 'Adding…' : 'Add to Bag'}</button>
         <button type="button" className="btn btn-primary" disabled={!variant?.available || adding} onClick={buyNow}>Buy Now</button>

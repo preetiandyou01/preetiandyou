@@ -78,7 +78,7 @@ export const GUIDES = [
       },
       {
         h2: 'Make it arrive on the day',
-        paras: ['Order 7–9 days before the birthday. Delivery is free across India and takes 4–7 business days; personalised gifts need 1–2 extra days.'],
+        paras: ['Order 7–9 days before the birthday. Delivery is free across India on orders of ₹500+ and takes 4–7 business days; personalised gifts need 1–2 extra days.'],
       },
     ],
     faqs: [

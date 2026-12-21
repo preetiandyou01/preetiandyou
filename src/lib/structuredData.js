@@ -12,7 +12,7 @@ export const SITE = {
   url: 'https://www.preetiandyou.com',
   tagline: 'Where Every Gift Tells a Story',
   description:
-    'Preeti & You is an Indian online gift store for personalised photo frames, custom polaroids, gift hampers and trendy jewellery. Free delivery on every order across India.',
+    'Preeti & You is an Indian online gift store for personalised photo frames, custom polaroids, gift hampers and trendy jewellery. Free delivery across India on orders of ₹500+.',
   logo: '/images/brand/logo-512.png',
   ogImage: '/images/brand/og-image.png',
   phone: '+91 73037 57736',
@@ -155,10 +155,10 @@ export function productSchema(product, { price, available, sku } = {}) {
 export const STORE_FAQS = [
   ['What does Preeti & You sell?', 'Preeti & You sells personalised gifts online in India: custom collage and wall photo frames, custom polaroid prints, gift hampers (teddy, Raksha Bandhan), and trendy jewellery such as pendant necklaces, charm bracelets and earring sets.'],
   ['How much do gifts cost at Preeti & You?', 'Gifts are pocket-friendly. The current price is shown on each product page and includes all taxes, and delivery is always free.'],
-  ['Is delivery free?', 'Yes. Delivery is free on every order across India, with no minimum order value.'],
+  ['Is delivery free?', 'Delivery is free across India on orders of ₹500+ on orders of ₹500 or more; below ₹500 it is ₹100.'],
   ['How long does delivery take?', 'Orders are usually delivered within 4–7 business days anywhere in India. Personalised gifts may take 1–2 extra days to prepare.'],
   ['Can I personalise a gift with my own photos or names?', 'Yes. After ordering, send your photos, names or message on WhatsApp at +91 73037 57736 (DM ‘GIFT’). Personalised gifts come with 2 design options to choose from.'],
-  ['Which gift is best for a birthday or anniversary?', 'For birthdays, a custom collage photo frame, a gold heart pendant or a teddy gift hamper are popular. For anniversaries, the wall-mount photo frame set and custom polaroids work well. All come with free delivery.'],
+  ['Which gift is best for a birthday or anniversary?', 'For birthdays, a custom collage photo frame, a gold heart pendant or a teddy gift hamper are popular. For anniversaries, the wall-mount photo frame set and custom polaroids work well. Delivery is free on orders of ₹500+.'],
   ['Can I return or exchange a gift?', 'Items that are not personalised can be returned or exchanged within 14 days if unused and in original packaging. Personalised items are replaced if they arrive damaged.'],
   ['How do I pay?', 'Checkout is secured by Shopify. You enter your delivery address first and then pay online.'],
 ];
@@ -172,7 +172,7 @@ export function productFaqs(product, priceText) {
   const name = product.title;
   const custom = isPersonalised(product);
   return [
-    [`How much does ${name} cost?`, `${name} costs ${priceText} at Preeti & You, inclusive of all taxes, with free delivery anywhere in India.`],
+    [`How much does ${name} cost?`, `${name} costs ${priceText} at Preeti & You, inclusive of all taxes. Delivery is free anywhere in India on orders of ₹500+ (₹100 below that).`],
     [`How long does delivery take for ${name}?`, custom
       ? 'Usually 4–7 business days anywhere in India, plus 1–2 days to prepare the personalised design.'
       : 'Usually 4–7 business days anywhere in India.'],
@@ -199,7 +199,7 @@ export function localServiceSchema(page, place) {
     url: absoluteUrl(page.path),
     provider: { '@id': STORE_ID },
     areaServed: place,
-    offers: { '@type': 'Offer', priceCurrency: 'INR', price: '0', description: 'Free delivery', url: absoluteUrl(page.path) },
+    offers: { '@type': 'Offer', priceCurrency: 'INR', price: '0', description: 'Free delivery on orders of ₹500+', url: absoluteUrl(page.path) },
   };
 }
 

@@ -10,6 +10,7 @@ import { giftApi, giftFormErrors } from '../lib/giftApi';
 import { Seo } from '../lib/seo';
 import { read, write } from '../lib/storage';
 import { customLabel } from '../lib/customiser';
+import { DELIVERY, freeDeliveryShortfall } from '../lib/delivery';
 import WelcomeNudge from '../components/WelcomeNudge';
 import {
   blankAddress, validateAddress, toForm, addressLine, toCartAddress, deliveryWindow, cleanMobile,
@@ -30,7 +31,8 @@ const GIFT_KEY = 'preetiandyou.giftSender';
 const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
 const money = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
-function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
+function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon, delivery, payable, itemsTotal }) {
+  const shortfall = freeDeliveryShortfall(itemsTotal);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   // Shopify gives the total after discounts; the demo cart gives the discount itself.
@@ -62,8 +64,9 @@ function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
       <p className="ck-side-label">Price details ({cart.totalQuantity} {cart.totalQuantity === 1 ? 'item' : 'items'})</p>
       <div className="summary-row"><span>Bag total</span><b>{money(cart.subtotal)}</b></div>
       {discount > 0 && <div className="summary-row ck-green"><span>Coupon discount</span><b>− {money(discount)}</b></div>}
-      <div className="summary-row"><span>Delivery fee</span><b className="ck-green">FREE</b></div>
-      <div className="summary-row total"><span>Total amount</span><span>{money(cart.total)}</span></div>
+      <div className="summary-row"><span>Delivery fee</span>{delivery ? <b>{money(delivery)}</b> : <b className="ck-green">FREE</b>}</div>
+      {shortfall > 0 && <p className="ck-ship-tip">Add {money(shortfall)} more for free delivery (free on orders of ₹{DELIVERY.freeFrom}+).</p>}
+      <div className="summary-row total"><span>Total amount</span><span>{money(payable)}</span></div>
       {discount > 0 && <p className="ck-saving">You save {money(discount)} on this order 🎉</p>}
     </div>
   );
@@ -72,7 +75,7 @@ function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
 export default function Checkout() {
   const {
     cart, user, addAddress, editAddress, removeAddress, makeDefaultAddress, placeDemoOrder, isShopify, toast,
-    goToCheckout, getProduct, couponCode, applyCoupon, removeCoupon, clearCart,
+    goToCheckout, getProduct, couponCode, applyCoupon, removeCoupon, clearCart, delivery, payable, itemsTotal,
   } = useStore();
   const navigate = useNavigate();
   const guest = !user;
@@ -228,7 +231,7 @@ export default function Checkout() {
     ? <button className="btn btn-primary btn-block ck-go" onClick={toReview} disabled={giftMode ? loose.length > 0 : (showForm || !selected || loose.length > 0)}>Continue</button>
     : (
       <button className="btn btn-primary btn-block ck-go" onClick={placeOrder} disabled={placing || loose.length > 0}>
-        <Lock size={15} /> {placing ? 'Please wait…' : `${giftMode ? 'Create gift link' : 'Place Order'} · ${money(cart.total)}`}
+        <Lock size={15} /> {placing ? 'Please wait…' : `${giftMode ? 'Create gift link' : 'Place Order'} · ${money(payable)}`}
       </button>
     );
 
@@ -389,17 +392,17 @@ export default function Checkout() {
           {step === 'address' && !giftMode && selectedOk && !showForm && (
             <div className="ck-side-eta"><Truck size={15} /><span>Delivery by <b>{eta.from} – {eta.to}</b> to {selectedForm.pincode}</span></div>
           )}
-          <PriceDetails cart={cart} couponCode={couponCode} applyCoupon={applyCoupon} removeCoupon={removeCoupon} />
+          <PriceDetails cart={cart} couponCode={couponCode} applyCoupon={applyCoupon} removeCoupon={removeCoupon} delivery={delivery} payable={payable} itemsTotal={itemsTotal} />
           {sideButton}
           {step === 'review'
             ? <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={() => setStep('address')}><ArrowLeft size={13} /> {giftMode ? 'Back to gift details' : 'Back to address'}</button>
             : <Link className="btn btn-ghost btn-block btn-sm" to="/cart"><ArrowLeft size={13} /> Back to bag</Link>}
-          <p className="ck-safe"><ShieldCheck size={14} /> Safe and secure · Free delivery · Easy returns</p>
+          <p className="ck-safe"><ShieldCheck size={14} /> Safe and secure · Free delivery on ₹{DELIVERY.freeFrom}+ · Easy returns</p>
         </aside>
       </div>
 
       <div className="ck-bar">
-        <div><b>{money(cart.total)}</b><span>{cart.totalQuantity} {cart.totalQuantity === 1 ? 'item' : 'items'}</span></div>
+        <div><b>{money(payable)}</b><span>{cart.totalQuantity} {cart.totalQuantity === 1 ? 'item' : 'items'}</span></div>
         {sideButton}
       </div>
     </div>

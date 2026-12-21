@@ -52,7 +52,7 @@ function RelatedLinks({ paths, title = 'Related gift ideas' }) {
 
 const TrustRow = () => (
   <ul className="lp-promise">
-    <li><Truck size={16} aria-hidden="true" /> Free delivery across India</li>
+    <li><Truck size={16} aria-hidden="true" /> Free delivery on orders of ₹500+</li>
     <li><Sparkles size={16} aria-hidden="true" /> 2 design options before printing</li>
     <li><MessageCircle size={16} aria-hidden="true" /> Help on WhatsApp {SITE.phone}</li>
   </ul>
@@ -165,7 +165,7 @@ export function GiftsHub() {
     <div className="container lp-page">
       <Seo
         title="Gift Ideas by Person, Occasion & Budget"
-        description="Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India."
+        description="Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India on orders of ₹500+."
         path="/gifts"
         schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Gift ideas', path: '/gifts' }])]}
       />

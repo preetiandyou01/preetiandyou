@@ -15,7 +15,7 @@ import { LOCAL_PAGES } from './localPages.js';
 
 // Questions every gift page answers; page-specific FAQs come first.
 export const COMMON_FAQS = [
-  ['Is delivery free?', 'Yes. Delivery is free on every order across India, with no minimum order value. Most orders arrive in 4–7 business days; personalised gifts can take 1–2 extra days to make.'],
+  ['Is delivery free?', 'Delivery is free across India on orders of ₹500+ on orders of ₹500 or more; below ₹500 it is ₹100. Most orders arrive in 4–7 business days; personalised gifts can take 1–2 extra days to make.'],
   ['How do I personalise the gift?', 'Place the order, then send your photos, names or message on WhatsApp at +91 73037 57736 (DM ‘GIFT’). We share 2 design options and print only after you approve one.'],
 ];
 
@@ -36,8 +36,8 @@ export const LANDING_PAGES = [
   recipient('her', {
     name: 'Gifts for Her',
     h1: 'Personalised Gifts for Her',
-    title: 'Personalised Gifts for Her Online – Free Delivery',
-    description: 'Personalised gifts for her: photo frames with your memories, pendants, crochet flowers, sketches and hampers. Free delivery across India.',
+    title: 'Personalised Gifts for Her Online – Free Delivery ₹500+',
+    description: 'Personalised gifts for her: photo frames with your memories, pendants, crochet flowers, sketches and hampers. Free delivery across India on orders of ₹500+.',
     intro: 'The best gifts for her are the ones made around your story: a photo frame of your favourite memories, a dainty pendant, a hand-made crochet bouquet or a portrait sketch. Pick one, send us your photos or names on WhatsApp, and we make it, pack it and deliver it free anywhere in India.',
     picks: [
       ['Photo frame or collage', 'Your favourite pictures together, ready to hang or keep on her desk.'],
@@ -55,8 +55,8 @@ export const LANDING_PAGES = [
   recipient('him', {
     name: 'Gifts for Him',
     h1: 'Personalised Gifts for Him',
-    title: 'Personalised Gifts for Him Online – Free Delivery',
-    description: 'Gifts for him that he will actually keep: photo frames, portrait sketches, hampers for him and keepsakes. Free delivery across India.',
+    title: 'Personalised Gifts for Him Online – Free Delivery ₹500+',
+    description: 'Gifts for him that he will actually keep: photo frames, portrait sketches, hampers for him and keepsakes. Free delivery across India on orders of ₹500+.',
     intro: 'Men often say they want nothing, yet they keep the gifts that hold a memory. A wooden photo frame of a trip together, a hand-drawn portrait sketch or a hamper picked for him works for a boyfriend, husband, brother or father. Every order ships free across India.',
     picks: [
       ['Wooden photo frame', 'A clean, classic frame for his desk or wall.'],
@@ -73,8 +73,8 @@ export const LANDING_PAGES = [
   recipient('wife', {
     name: 'Gifts for Wife',
     h1: 'Gifts for Wife',
-    title: 'Romantic Gifts for Wife – Personalised, Free Delivery',
-    description: 'Romantic, personalised gifts for your wife: memory photo frames, jewellery, crochet roses and couple hampers. Free delivery across India.',
+    title: 'Romantic Gifts for Wife – Personalised, Free Delivery ₹500+',
+    description: 'Romantic, personalised gifts for your wife: memory photo frames, jewellery, crochet roses and couple hampers. Free delivery across India on orders of ₹500+.',
     intro: 'For your wife, the most loved gifts bring back your shared moments: a collage frame of your wedding and travels, a pendant she can wear daily, crochet roses that last forever, or a couple hamper for a quiet evening together. We make them with your photos and deliver free across India.',
     picks: [
       ['Collage photo frame', 'Your wedding, travels and everyday moments in one frame.'],
@@ -91,9 +91,9 @@ export const LANDING_PAGES = [
   recipient('husband', {
     name: 'Gifts for Husband',
     h1: 'Gifts for Husband',
-    title: 'Personalised Gifts for Husband – Free Delivery',
-    description: 'Personalised gifts for your husband: wooden photo frames, portrait sketches, hampers for him and couple gifts. Free delivery across India.',
-    intro: 'For your husband, choose a gift that says “us”: a wooden photo frame of your best day together, a portrait sketch of the two of you, or a hamper filled with things he enjoys. Each one is made with your photos and delivered free anywhere in India.',
+    title: 'Personalised Gifts for Husband – Free Delivery ₹500+',
+    description: 'Personalised gifts for your husband: wooden photo frames, portrait sketches, hampers for him and couple gifts. Free delivery across India on orders of ₹500+.',
+    intro: 'For your husband, choose a gift that says “us”: a wooden photo frame of your best day together, a portrait sketch of the two of you, or a hamper filled with things he enjoys. Each one is made with your photos and delivered anywhere in India, free on orders of ₹500+.',
     picks: [
       ['Wooden photo frame', 'Your best day together, framed for his desk.'],
       ['Couple portrait sketch', 'A hand-drawn sketch of the two of you.'],
@@ -109,8 +109,8 @@ export const LANDING_PAGES = [
   recipient('girlfriend', {
     name: 'Gifts for Girlfriend',
     h1: 'Gifts for Girlfriend',
-    title: 'Cute Gifts for Girlfriend – Personalised, Free Delivery',
-    description: 'Cute, personalised gifts for your girlfriend: teddy hampers, crochet flowers, jewellery and photo frames of your memories. Free delivery in India.',
+    title: 'Cute Gifts for Girlfriend – Personalised, Free Delivery ₹500+',
+    description: 'Cute, personalised gifts for your girlfriend: teddy hampers, crochet flowers, jewellery and photo frames of your memories. Free delivery in India on orders of ₹500+.',
     intro: 'Girlfriends love gifts that feel thoughtful and a little cute: a teddy hamper, a crochet rose bouquet, a pendant, or a photo frame of your first trip together. Choose one, send your photos on WhatsApp, and we deliver it free anywhere in India.',
     picks: [
       ['Teddy gift hamper', 'Soft toy, flowers and treats in one box.'],
@@ -127,8 +127,8 @@ export const LANDING_PAGES = [
   recipient('boyfriend', {
     name: 'Gifts for Boyfriend',
     h1: 'Gifts for Boyfriend',
-    title: 'Personalised Gifts for Boyfriend – Free Delivery',
-    description: 'Personalised gifts for your boyfriend: photo frames of your memories, portrait sketches and hampers for him. Free delivery across India.',
+    title: 'Personalised Gifts for Boyfriend – Free Delivery ₹500+',
+    description: 'Personalised gifts for your boyfriend: photo frames of your memories, portrait sketches and hampers for him. Free delivery across India on orders of ₹500+.',
     intro: 'A great gift for your boyfriend mixes memories with something he will use: a wooden photo frame of your favourite moment, a portrait sketch of the two of you, or a hamper for him. We make it with your photos and deliver it free anywhere in India.',
     picks: [
       ['Photo frame', 'Your favourite moment together.'],
@@ -145,8 +145,8 @@ export const LANDING_PAGES = [
   recipient('couple', {
     name: 'Gifts for Couples',
     h1: 'Gifts for Couples',
-    title: 'Gifts for Couples – Personalised, Free Delivery',
-    description: 'Gifts for couples and newly-weds: photo frames, couple sketches and couple hampers, personalised with their photos. Free delivery in India.',
+    title: 'Gifts for Couples – Personalised, Free Delivery ₹500+',
+    description: 'Gifts for couples and newly-weds: photo frames, couple sketches and couple hampers, personalised with their photos. Free delivery in India on orders of ₹500+.',
     intro: 'For a couple, the best gift celebrates the two of them: a frame with their photos, a sketch of them together, or a couple hamper. It works for anniversaries, weddings and housewarmings, and every order ships free across India.',
     picks: [
       ['Couple photo frame', 'Their best photos together.'],
@@ -162,8 +162,8 @@ export const LANDING_PAGES = [
   recipient('mother', {
     name: 'Gifts for Mother',
     h1: 'Gifts for Mother',
-    title: 'Personalised Gifts for Mother (Mom) – Free Delivery',
-    description: 'Personalised gifts for your mother: family photo frames, sketches, crochet flowers and hampers she will treasure. Free delivery in India.',
+    title: 'Personalised Gifts for Mother (Mom) – Free Delivery ₹500+',
+    description: 'Personalised gifts for your mother: family photo frames, sketches, crochet flowers and hampers she will treasure. Free delivery in India on orders of ₹500+.',
     intro: 'Mothers treasure gifts that hold family memories: a frame with photos of the whole family, a portrait sketch, crochet flowers that last, or a hamper of little comforts. We make each one with your photos and deliver free across India.',
     picks: [
       ['Family photo frame', 'Everyone she loves, in one frame.'],
@@ -180,9 +180,9 @@ export const LANDING_PAGES = [
   recipient('father', {
     name: 'Gifts for Father',
     h1: 'Gifts for Father',
-    title: 'Personalised Gifts for Father (Dad) – Free Delivery',
-    description: 'Gifts for your father: wooden photo frames, portrait sketches and hampers for dad, personalised and delivered free across India.',
-    intro: 'Dads rarely ask for anything, which is why a gift with a family memory means so much: a wooden photo frame for his desk, a portrait sketch from an old photo, or a hamper made for him. Delivery is free anywhere in India.',
+    title: 'Personalised Gifts for Father (Dad) – Free Delivery ₹500+',
+    description: 'Gifts for your father: wooden photo frames, portrait sketches and hampers for dad, personalised and delivered free across India on orders of ₹500+.',
+    intro: 'Dads rarely ask for anything, which is why a gift with a family memory means so much: a wooden photo frame for his desk, a portrait sketch from an old photo, or a hamper made for him. Delivery is free anywhere in India on orders of ₹500+.',
     picks: [
       ['Wooden photo frame', 'A family photo for his desk.'],
       ['Portrait sketch', 'An old favourite photo turned into art.'],
@@ -197,9 +197,9 @@ export const LANDING_PAGES = [
   recipient('parents', {
     name: 'Gifts for Parents',
     h1: 'Gifts for Parents',
-    title: 'Gifts for Parents – Anniversary & Family, Free Delivery',
-    description: 'Gifts for your parents: family collage frames, sketches and hampers for their anniversary or any day. Free delivery across India.',
-    intro: 'For your parents, a family collage frame or a sketch of the two of them makes a gift they will show to every guest. It suits their anniversary, a housewarming or just a visit home, and delivery is free across India.',
+    title: 'Gifts for Parents – Anniversary & Family, Free Delivery ₹500+',
+    description: 'Gifts for your parents: family collage frames, sketches and hampers for their anniversary or any day. Free delivery across India on orders of ₹500+.',
+    intro: 'For your parents, a family collage frame or a sketch of the two of them makes a gift they will show to every guest. It suits their anniversary, a housewarming or just a visit home, and delivery is free across India on orders of ₹500+.',
     picks: [
       ['Family collage frame', 'Years of photos in one frame.'],
       ['Couple sketch', 'Your parents, hand-drawn from a photo.'],
@@ -213,9 +213,9 @@ export const LANDING_PAGES = [
   recipient('sister', {
     name: 'Gifts for Sister',
     h1: 'Gifts for Sister',
-    title: 'Gifts for Sister – Cute & Personalised, Free Delivery',
-    description: 'Cute gifts for your sister: jewellery, crochet gifts, photo frames and hampers for Rakhi, birthdays or any day. Free delivery in India.',
-    intro: 'Sisters love gifts that are cute and personal: a jewellery piece, a crochet gift, a frame of your childhood photos, or a hamper you build for her. Perfect for Rakhi, Bhai Dooj or her birthday, with free delivery across India.',
+    title: 'Gifts for Sister – Cute & Personalised, Free Delivery ₹500+',
+    description: 'Cute gifts for your sister: jewellery, crochet gifts, photo frames and hampers for Rakhi, birthdays or any day. Free delivery in India on orders of ₹500+.',
+    intro: 'Sisters love gifts that are cute and personal: a jewellery piece, a crochet gift, a frame of your childhood photos, or a hamper you build for her. Perfect for Rakhi, Bhai Dooj or her birthday, with free delivery across India on orders of ₹500+.',
     picks: [
       ['Jewellery', 'Earrings, pendants or bracelets.'],
       ['Crochet gifts', 'Cute, hand-made and long-lasting.'],
@@ -230,9 +230,9 @@ export const LANDING_PAGES = [
   recipient('brother', {
     name: 'Gifts for Brother',
     h1: 'Gifts for Brother',
-    title: 'Gifts for Brother – Personalised, Free Delivery',
-    description: 'Gifts for your brother: photo frames, sketches and hampers for Rakhi, Bhai Dooj or his birthday. Free delivery across India.',
-    intro: 'For your brother, pick something with a shared memory: a frame of your childhood photos, a portrait sketch, or a hamper with his favourite things. Great for Rakhi, Bhai Dooj and birthdays, delivered free across India.',
+    title: 'Gifts for Brother – Personalised, Free Delivery ₹500+',
+    description: 'Gifts for your brother: photo frames, sketches and hampers for Rakhi, Bhai Dooj or his birthday. Free delivery across India on orders of ₹500+.',
+    intro: 'For your brother, pick something with a shared memory: a frame of your childhood photos, a portrait sketch, or a hamper with his favourite things. Great for Rakhi, Bhai Dooj and birthdays, delivered free across India on orders of ₹500+.',
     picks: [
       ['Photo frame', 'Your childhood photos together.'],
       ['Portrait sketch', 'Hand-drawn from his favourite photo.'],
@@ -246,9 +246,9 @@ export const LANDING_PAGES = [
   recipient('friends', {
     name: 'Gifts for Friends',
     h1: 'Gifts for Best Friends',
-    title: 'Gifts for Best Friend – Personalised, Free Delivery',
-    description: 'Gifts for your best friend: photo frames of your memories, crochet gifts, keepsakes and hampers. Free delivery across India.',
-    intro: 'For a best friend, the gift should be full of inside jokes and memories: a photo frame of your trips, a crochet keepsake, or a small hamper. It works for Friendship Day, birthdays or just because, with free delivery across India.',
+    title: 'Gifts for Best Friend – Personalised, Free Delivery ₹500+',
+    description: 'Gifts for your best friend: photo frames of your memories, crochet gifts, keepsakes and hampers. Free delivery across India on orders of ₹500+.',
+    intro: 'For a best friend, the gift should be full of inside jokes and memories: a photo frame of your trips, a crochet keepsake, or a small hamper. It works for Friendship Day, birthdays or just because, with free delivery across India on orders of ₹500+.',
     picks: [
       ['Photo frame', 'Your trips and memories together.'],
       ['Crochet keepsake', 'Cute, hand-made and long-lasting.'],
@@ -262,8 +262,8 @@ export const LANDING_PAGES = [
   recipient('colleagues', {
     name: 'Gifts for Colleagues',
     h1: 'Gifts for Colleagues & Teachers',
-    title: 'Thank You Gifts for Colleagues – Free Delivery',
-    description: 'Thoughtful thank-you gifts for colleagues, teachers and clients: keepsakes, small hampers and frames. Free delivery across India.',
+    title: 'Thank You Gifts for Colleagues – Free Delivery ₹500+',
+    description: 'Thoughtful thank-you gifts for colleagues, teachers and clients: keepsakes, small hampers and frames. Free delivery across India on orders of ₹500+.',
     intro: 'For colleagues, teachers and clients, choose a gift that says thank you without being too personal: a small hamper, a desk-friendly frame or a keepsake. Every order ships free across India.',
     picks: [
       ['Small hamper', 'Treats packed neatly, ready to hand over.'],
@@ -280,8 +280,8 @@ export const LANDING_PAGES = [
   occasion('valentines-day', {
     name: "Valentine's Day Gifts",
     h1: "Valentine's Day Gifts",
-    title: "Valentine's Day Gifts – Personalised, Free Delivery",
-    description: "Personalised Valentine's Day gifts for him and her: teddy hampers, crochet roses, photo frames and jewellery. Free delivery across India.",
+    title: "Valentine's Day Gifts – Personalised, Free Delivery ₹500+",
+    description: "Personalised Valentine's Day gifts for him and her: teddy hampers, crochet roses, photo frames and jewellery. Free delivery across India on orders of ₹500+.",
     intro: "Valentine's Day is on 14 February, and the week before it (Rose Day to Kiss Day) is a reason to gift every day. The most loved Valentine's gifts are personal: a photo frame of your memories, crochet roses that never wilt, a teddy hamper or jewellery. Order early, since personalised gifts take a few days to make.",
     picks: [
       ['Crochet roses', 'For Rose Day, and they last forever.'],
@@ -298,8 +298,8 @@ export const LANDING_PAGES = [
   occasion('birthday', {
     name: 'Birthday Gifts',
     h1: 'Personalised Birthday Gifts',
-    title: 'Personalised Birthday Gifts Online – Free Delivery',
-    description: 'Personalised birthday gifts for him, her, friends and family: photo frames, hampers, sketches and jewellery. Free delivery across India.',
+    title: 'Personalised Birthday Gifts Online – Free Delivery ₹500+',
+    description: 'Personalised birthday gifts for him, her, friends and family: photo frames, hampers, sketches and jewellery. Free delivery across India on orders of ₹500+.',
     intro: 'The birthday gifts people remember are made around them: a photo frame of their year, a hamper of their favourite things, a portrait sketch, or jewellery. Choose by person below, add your photos on WhatsApp, and we deliver free across India.',
     picks: [
       ['Photo frame or collage', 'Their best moments of the year.'],
@@ -309,16 +309,16 @@ export const LANDING_PAGES = [
     ],
     faqs: [
       ['What is the best birthday gift?', 'A personalised photo frame suits almost anyone because it is built around your shared memories. Hampers you build yourself and portrait sketches are great too.'],
-      ['Can I send a birthday gift to another city?', 'Yes. Enter their address at checkout; delivery is free anywhere in India.'],
+      ['Can I send a birthday gift to another city?', 'Yes. Enter their address at checkout; delivery is free anywhere in India on orders of ₹500+.'],
     ],
     related: ['/gifts/birthday-for-girlfriend', '/gifts/birthday-for-boyfriend', '/gifts/birthday-for-mother', '/gifts/birthday-for-sister', '/guides/birthday-gift-ideas'],
   }),
   occasion('anniversary', {
     name: 'Anniversary Gifts',
     h1: 'Anniversary Gifts',
-    title: 'Personalised Anniversary Gifts – Free Delivery',
-    description: 'Personalised anniversary gifts for wife, husband and parents: memory frames, couple sketches and hampers. Free delivery across India.',
-    intro: 'An anniversary gift should look back at the years together: a collage frame from the wedding to today, a sketch of the couple, or a couple hamper. It works for your partner or your parents, and delivery is free across India.',
+    title: 'Personalised Anniversary Gifts – Free Delivery ₹500+',
+    description: 'Personalised anniversary gifts for wife, husband and parents: memory frames, couple sketches and hampers. Free delivery across India on orders of ₹500+.',
+    intro: 'An anniversary gift should look back at the years together: a collage frame from the wedding to today, a sketch of the couple, or a couple hamper. It works for your partner or your parents, and delivery is free across India on orders of ₹500+.',
     picks: [
       ['Collage photo frame', 'Every year together in one frame.'],
       ['Couple sketch', 'Hand-drawn from their photo.'],
@@ -332,8 +332,8 @@ export const LANDING_PAGES = [
   occasion('mothers-day', {
     name: "Mother's Day Gifts",
     h1: "Mother's Day Gifts",
-    title: "Mother's Day Gifts – Personalised, Free Delivery",
-    description: "Mother's Day gifts she will treasure: family photo frames, sketches, crochet flowers and hampers. Free delivery across India.",
+    title: "Mother's Day Gifts – Personalised, Free Delivery ₹500+",
+    description: "Mother's Day gifts she will treasure: family photo frames, sketches, crochet flowers and hampers. Free delivery across India on orders of ₹500+.",
     intro: "Mother's Day in India falls on the second Sunday of May. Give her something she will keep on display: a family photo frame, a portrait sketch, crochet flowers or a hamper of little comforts.",
     picks: [
       ['Family photo frame', 'Everyone she loves in one frame.'],
@@ -348,8 +348,8 @@ export const LANDING_PAGES = [
   occasion('fathers-day', {
     name: "Father's Day Gifts",
     h1: "Father's Day Gifts",
-    title: "Father's Day Gifts – Personalised, Free Delivery",
-    description: "Father's Day gifts for dad: wooden photo frames, portrait sketches and hampers, personalised and delivered free across India.",
+    title: "Father's Day Gifts – Personalised, Free Delivery ₹500+",
+    description: "Father's Day gifts for dad: wooden photo frames, portrait sketches and hampers, personalised and delivered free across India on orders of ₹500+.",
     intro: "Father's Day in India is the third Sunday of June. A wooden photo frame for his desk, a portrait sketch from an old family photo, or a hamper made for him are gifts dads quietly treasure.",
     picks: [
       ['Wooden photo frame', 'A family photo for his desk.'],
@@ -364,8 +364,8 @@ export const LANDING_PAGES = [
   occasion('rakhi', {
     name: 'Rakhi Gifts',
     h1: 'Rakhi Gifts for Sister & Brother',
-    title: 'Rakhi Gifts for Sister & Brother – Free Delivery',
-    description: 'Rakhi gifts for your sister or brother: jewellery, photo frames, crochet gifts and Raksha Bandhan hampers. Free delivery across India.',
+    title: 'Rakhi Gifts for Sister & Brother – Free Delivery ₹500+',
+    description: 'Rakhi gifts for your sister or brother: jewellery, photo frames, crochet gifts and Raksha Bandhan hampers. Free delivery across India on orders of ₹500+.',
     intro: 'For Raksha Bandhan, brothers often gift jewellery, a crochet gift or a frame of childhood photos, and sisters send a hamper or a sketch. Order early: Rakhi is one of the busiest weeks for delivery in India.',
     picks: [
       ['Jewellery for sister', 'Earrings, pendants or bracelets.'],
@@ -373,15 +373,15 @@ export const LANDING_PAGES = [
       ['Rakhi hamper', 'A ready-to-gift box.'],
     ],
     faqs: [
-      ['Can I send a Rakhi gift to my sister in another city?', 'Yes. Enter her address at checkout; delivery is free anywhere in India.'],
+      ['Can I send a Rakhi gift to my sister in another city?', 'Yes. Enter her address at checkout; delivery is free anywhere in India on orders of ₹500+.'],
     ],
     related: ['/gifts/for-sister', '/gifts/for-brother', '/collections/jewellery'],
   }),
   occasion('friendship-day', {
     name: 'Friendship Day Gifts',
     h1: 'Friendship Day Gifts',
-    title: 'Friendship Day Gifts for Best Friends – Free Delivery',
-    description: 'Friendship Day gifts for your best friend: photo frames, crochet keepsakes and small hampers. Free delivery across India.',
+    title: 'Friendship Day Gifts for Best Friends – Free Delivery ₹500+',
+    description: 'Friendship Day gifts for your best friend: photo frames, crochet keepsakes and small hampers. Free delivery across India on orders of ₹500+.',
     intro: 'Friendship Day in India is the first Sunday of August. Celebrate your best friend with a frame of your trips together, a crochet keepsake or a small hamper.',
     picks: [
       ['Photo frame', 'Your memories together.'],
@@ -396,8 +396,8 @@ export const LANDING_PAGES = [
   occasion('karwa-chauth', {
     name: 'Karwa Chauth Gifts',
     h1: 'Karwa Chauth Gifts for Wife',
-    title: 'Karwa Chauth Gifts for Wife – Free Delivery',
-    description: 'Karwa Chauth gifts for your wife: jewellery, memory photo frames, crochet roses and hampers. Free delivery across India.',
+    title: 'Karwa Chauth Gifts for Wife – Free Delivery ₹500+',
+    description: 'Karwa Chauth gifts for your wife: jewellery, memory photo frames, crochet roses and hampers. Free delivery across India on orders of ₹500+.',
     intro: 'On Karwa Chauth, husbands traditionally gift their wife something special at the end of her fast. Jewellery, a photo frame of your wedding, crochet roses or a hamper are loved choices.',
     picks: [
       ['Jewellery', 'A pendant or earrings.'],
@@ -412,8 +412,8 @@ export const LANDING_PAGES = [
   occasion('diwali', {
     name: 'Diwali Gifts',
     h1: 'Diwali Gifts',
-    title: 'Diwali Gifts for Family & Friends – Free Delivery',
-    description: 'Diwali gifts for family, friends and colleagues: festive hampers, photo frames and keepsakes. Free delivery across India.',
+    title: 'Diwali Gifts for Family & Friends – Free Delivery ₹500+',
+    description: 'Diwali gifts for family, friends and colleagues: festive hampers, photo frames and keepsakes. Free delivery across India on orders of ₹500+.',
     intro: 'For Diwali, festive hampers are the classic gift for family, friends and colleagues, and a family photo frame makes it personal. Order 10 days ahead: delivery is busy in the festive season.',
     picks: [
       ['Festive hamper', 'Ready to gift, packed with care.'],
@@ -429,7 +429,7 @@ export const LANDING_PAGES = [
     name: 'Christmas Gifts',
     h1: 'Christmas Gifts',
     title: 'Christmas Gifts – Ornaments, Cards & Hampers',
-    description: 'Christmas gifts: personalised photo ornaments, pop-up cards, frames and hampers. Free delivery across India.',
+    description: 'Christmas gifts: personalised photo ornaments, pop-up cards, frames and hampers. Free delivery across India on orders of ₹500+.',
     intro: 'For Christmas, personalised photo ornaments, a pop-up Christmas card or a festive hamper make the season feel special. Add your photos on WhatsApp and we deliver free across India.',
     picks: [
       ['Photo bauble ornaments', 'Your photos on the tree.'],
@@ -444,9 +444,9 @@ export const LANDING_PAGES = [
   occasion('new-year', {
     name: 'New Year Gifts',
     h1: 'New Year Gifts',
-    title: 'New Year Gifts – Personalised, Free Delivery',
-    description: 'New Year gifts for loved ones and colleagues: memory frames, hampers and keepsakes. Free delivery across India.',
-    intro: 'A New Year gift can look back at the year gone by: a collage frame of its best moments, a hamper to start the year sweet, or a keepsake. Delivery is free across India.',
+    title: 'New Year Gifts – Personalised, Free Delivery ₹500+',
+    description: 'New Year gifts for loved ones and colleagues: memory frames, hampers and keepsakes. Free delivery across India on orders of ₹500+.',
+    intro: 'A New Year gift can look back at the year gone by: a collage frame of its best moments, a hamper to start the year sweet, or a keepsake. Delivery is free across India on orders of ₹500+.',
     picks: [
       ['Year-in-photos frame', 'The best moments of the year.'],
       ['Hamper', 'Start the year with treats.'],
@@ -460,9 +460,9 @@ export const LANDING_PAGES = [
   occasion('wedding', {
     name: 'Wedding Gifts',
     h1: 'Wedding Gifts for Couples',
-    title: 'Personalised Wedding Gifts for Couples – Free Delivery',
-    description: 'Personalised wedding gifts for the couple: photo frames, couple sketches and hampers. Free delivery across India.',
-    intro: 'A personalised wedding gift stands out among the envelopes and boxes: a frame of the couple, a sketch from their engagement photo, or a couple hamper. Delivery is free across India.',
+    title: 'Personalised Wedding Gifts for Couples – Free Delivery ₹500+',
+    description: 'Personalised wedding gifts for the couple: photo frames, couple sketches and hampers. Free delivery across India on orders of ₹500+.',
+    intro: 'A personalised wedding gift stands out among the envelopes and boxes: a frame of the couple, a sketch from their engagement photo, or a couple hamper. Delivery is free across India on orders of ₹500+.',
     picks: [
       ['Couple photo frame', 'Their photos, beautifully framed.'],
       ['Couple sketch', 'Hand-drawn from their photo.'],
@@ -478,8 +478,8 @@ export const LANDING_PAGES = [
   combo('valentines-day', 'girlfriend', {
     name: "Valentine's Gifts for Girlfriend",
     h1: "Valentine's Day Gifts for Girlfriend",
-    title: "Valentine's Day Gifts for Girlfriend – Free Delivery",
-    description: "Valentine's gifts for your girlfriend: teddy hampers, crochet roses, jewellery and photo frames. Free delivery across India.",
+    title: "Valentine's Day Gifts for Girlfriend – Free Delivery ₹500+",
+    description: "Valentine's gifts for your girlfriend: teddy hampers, crochet roses, jewellery and photo frames. Free delivery across India on orders of ₹500+.",
     boost: 'valentin|love|rose|teddy|heart|crochet',
     intro: "For your girlfriend this Valentine's Day, combine something cute with something personal: crochet roses or a teddy hamper, plus a photo frame of your memories or a pendant. Order by early February for on-time delivery.",
     picks: [['Crochet roses', 'For Rose Day and beyond.'], ['Teddy hamper', 'Cute and ready to gift.'], ['Pendant', 'Something she wears daily.'], ['Photo frame', 'Your story together.']],
@@ -489,8 +489,8 @@ export const LANDING_PAGES = [
   combo('valentines-day', 'boyfriend', {
     name: "Valentine's Gifts for Boyfriend",
     h1: "Valentine's Day Gifts for Boyfriend",
-    title: "Valentine's Day Gifts for Boyfriend – Free Delivery",
-    description: "Valentine's gifts for your boyfriend: photo frames, portrait sketches and hampers for him. Free delivery across India.",
+    title: "Valentine's Day Gifts for Boyfriend – Free Delivery ₹500+",
+    description: "Valentine's gifts for your boyfriend: photo frames, portrait sketches and hampers for him. Free delivery across India on orders of ₹500+.",
     boost: 'valentin|love|couple|heart',
     intro: "For your boyfriend this Valentine's Day, a frame of your favourite moment, a portrait sketch of the two of you or a hamper for him show real thought. Order by early February.",
     picks: [['Photo frame', 'Your favourite moment.'], ['Couple sketch', 'Hand-drawn from your photo.'], ['Hamper for him', 'Treats he enjoys.']],
@@ -500,7 +500,7 @@ export const LANDING_PAGES = [
   combo('anniversary', 'wife', {
     name: 'Anniversary Gifts for Wife',
     h1: 'Anniversary Gifts for Wife',
-    title: 'Anniversary Gifts for Wife – Free Delivery',
+    title: 'Anniversary Gifts for Wife – Free Delivery ₹500+',
     description: 'Anniversary gifts for your wife: collage frames of your years together, jewellery, crochet roses and couple hampers.',
     boost: 'anniversary|couple|love|collage|necklace|pendant',
     intro: 'For your anniversary, give your wife a look back at your years together: a collage frame from the wedding to today, with jewellery or crochet roses alongside.',
@@ -511,7 +511,7 @@ export const LANDING_PAGES = [
   combo('anniversary', 'husband', {
     name: 'Anniversary Gifts for Husband',
     h1: 'Anniversary Gifts for Husband',
-    title: 'Anniversary Gifts for Husband – Free Delivery',
+    title: 'Anniversary Gifts for Husband – Free Delivery ₹500+',
     description: 'Anniversary gifts for your husband: wooden photo frames, couple sketches and hampers for him.',
     boost: 'anniversary|couple|love|wooden',
     intro: 'For your anniversary, your husband will treasure a wooden frame of your best day together or a sketch of the two of you, with a hamper for him alongside.',
@@ -522,7 +522,7 @@ export const LANDING_PAGES = [
   combo('birthday', 'girlfriend', {
     name: 'Birthday Gifts for Girlfriend',
     h1: 'Birthday Gifts for Girlfriend',
-    title: 'Birthday Gifts for Girlfriend – Free Delivery',
+    title: 'Birthday Gifts for Girlfriend – Free Delivery ₹500+',
     description: 'Birthday gifts for your girlfriend: teddy hampers, jewellery, crochet flowers and photo frames.',
     boost: 'birthday|teddy|crochet|pendant|necklace',
     intro: 'For her birthday, pair something cute with something personal: a teddy hamper or crochet flowers, with a frame of your memories or a pendant.',
@@ -533,7 +533,7 @@ export const LANDING_PAGES = [
   combo('birthday', 'boyfriend', {
     name: 'Birthday Gifts for Boyfriend',
     h1: 'Birthday Gifts for Boyfriend',
-    title: 'Birthday Gifts for Boyfriend – Free Delivery',
+    title: 'Birthday Gifts for Boyfriend – Free Delivery ₹500+',
     description: 'Birthday gifts for your boyfriend: photo frames, portrait sketches and hampers for him.',
     boost: 'birthday|him|wooden',
     intro: 'For his birthday, a frame of your favourite moments, a portrait sketch or a hamper for him show that you put thought into it.',
@@ -544,7 +544,7 @@ export const LANDING_PAGES = [
   combo('birthday', 'wife', {
     name: 'Birthday Gifts for Wife',
     h1: 'Birthday Gifts for Wife',
-    title: 'Birthday Gifts for Wife – Personalised, Free Delivery',
+    title: 'Birthday Gifts for Wife – Personalised, Free Delivery ₹500+',
     description: 'Birthday gifts for your wife: jewellery, memory frames, crochet roses and hampers.',
     boost: 'birthday|necklace|pendant|crochet|collage',
     intro: 'For your wife’s birthday, a collage frame of her year, jewellery or crochet roses make a gift she will keep.',
@@ -555,7 +555,7 @@ export const LANDING_PAGES = [
   combo('birthday', 'husband', {
     name: 'Birthday Gifts for Husband',
     h1: 'Birthday Gifts for Husband',
-    title: 'Birthday Gifts for Husband – Free Delivery',
+    title: 'Birthday Gifts for Husband – Free Delivery ₹500+',
     description: 'Birthday gifts for your husband: wooden photo frames, sketches and hampers for him.',
     boost: 'birthday|him|wooden',
     intro: 'For your husband’s birthday, a wooden frame of your memories, a portrait sketch or a hamper for him are gifts he will keep.',
@@ -566,7 +566,7 @@ export const LANDING_PAGES = [
   combo('birthday', 'mother', {
     name: 'Birthday Gifts for Mother',
     h1: 'Birthday Gifts for Mom',
-    title: 'Birthday Gifts for Mother – Personalised, Free Delivery',
+    title: 'Birthday Gifts for Mother – Personalised, Free Delivery ₹500+',
     description: 'Birthday gifts for your mother: family photo frames, crochet flowers, sketches and hampers.',
     boost: 'birthday|family|crochet|collage',
     intro: 'For your mother’s birthday, a family photo frame, crochet flowers or a portrait sketch are gifts she will keep on display for years.',
@@ -593,17 +593,17 @@ export const LANDING_PAGES = [
     match: { maxPrice: max },
     name: `Gifts under ₹${max.toLocaleString('en-IN')}`,
     h1: `Gifts under ₹${max.toLocaleString('en-IN')}`,
-    title: `Personalised Gifts under ₹${max.toLocaleString('en-IN')} – Free Delivery`,
-    description: `Thoughtful gifts under ₹${max.toLocaleString('en-IN')}, with free delivery across India and no hidden charges. Updated live with prices.`,
+    title: `Personalised Gifts under ₹${max.toLocaleString('en-IN')} – Free Delivery ₹500+`,
+    description: `Thoughtful gifts under ₹${max.toLocaleString('en-IN')}, with free delivery across India on orders of ₹500+ and no hidden charges. Updated live with prices.`,
     intro: {
-      299: 'Small budget, big feelings: these gifts cost ₹299 or less, with free delivery and taxes included. Good for friends, colleagues, Secret Santa and just-because surprises.',
-      499: 'Gifts under ₹499 that still feel personal: crochet pieces, jewellery, small frames and keepsakes. Delivery is free across India, with no hidden charges.',
-      999: 'Under ₹999 you can gift something truly personal: photo frames, portrait sketches, jewellery and hampers. Free delivery across India.',
-      1999: 'Under ₹1,999 you get our bigger gifts: collage and wall frames, large hampers and sketch combos. Free delivery across India.',
+      299: 'Small budget, big feelings: these gifts cost ₹299 or less, with taxes included. Delivery is free on orders of ₹500+. Good for friends, colleagues, Secret Santa and just-because surprises.',
+      499: 'Gifts under ₹499 that still feel personal: crochet pieces, jewellery, small frames and keepsakes. Delivery is free across India on orders of ₹500+, with no hidden charges.',
+      999: 'Under ₹999 you can gift something truly personal: photo frames, portrait sketches, jewellery and hampers. Free delivery across India on orders of ₹500+.',
+      1999: 'Under ₹1,999 you get our bigger gifts: collage and wall frames, large hampers and sketch combos. Free delivery across India on orders of ₹500+.',
     }[max],
     picks: [],
     faqs: [
-      [`Is delivery included under ₹${max}?`, 'Yes. Delivery is free on every order and prices include taxes, so the price you see is the price you pay.'],
+      [`Is delivery included under ₹${max}?`, 'Yes. Prices include taxes, and delivery is free on orders of ₹500 or more (₹100 below that).'],
     ],
     related: [299, 499, 999, 1999].filter((m) => m !== max).map((m) => `/gifts/under-${m}`).concat('/build-your-hamper'),
   })),
@@ -612,10 +612,10 @@ export const LANDING_PAGES = [
   collection('photo-frames', {
     name: 'Photo Frames',
     h1: 'Personalised Photo Frames',
-    title: 'Personalised Photo Frames Online – Free Delivery',
-    description: 'Personalised photo frames: wooden frames, collage frames and wall sets printed with your photos. 2 design options, free delivery across India.',
+    title: 'Personalised Photo Frames Online – Free Delivery ₹500+',
+    description: 'Personalised photo frames: wooden frames, collage frames and wall sets printed with your photos. 2 design options, free delivery on orders of ₹500+.',
     match: { tag: 'cat-photo-frames' },
-    intro: 'Our personalised photo frames are printed with your photos and come in wooden, collage and wall-set styles. After you order, send your photos on WhatsApp; we share 2 design options and print only after you approve. Free delivery across India.',
+    intro: 'Our personalised photo frames are printed with your photos and come in wooden, collage and wall-set styles. After you order, send your photos on WhatsApp; we share 2 design options and print only after you approve. Free delivery across India on orders of ₹500+.',
     picks: [['Wooden frames', 'Classic and warm, for a desk or shelf.'], ['Collage frames', 'Many memories in one frame.'], ['Wall sets', 'A gallery wall in one order.']],
     faqs: [
       ['What photo quality do I need?', 'Clear phone photos work well. Send the original images on WhatsApp, not screenshots, for the sharpest print.'],
@@ -626,8 +626,8 @@ export const LANDING_PAGES = [
   collection('gift-hampers', {
     name: 'Gift Hampers',
     h1: 'Gift Hampers',
-    title: 'Gift Hampers Online – Ready to Gift, Free Delivery',
-    description: 'Gift hampers for every occasion: teddy hampers, couple hampers, festive boxes, or build your own. Free delivery across India.',
+    title: 'Gift Hampers Online – Ready to Gift, Free Delivery ₹500+',
+    description: 'Gift hampers for every occasion: teddy hampers, couple hampers, festive boxes, or build your own. Free delivery across India on orders of ₹500+.',
     match: { tag: 'cat-gift-hampers' },
     intro: 'Our gift hampers arrive packed and ready to hand over: teddy hampers, couple hampers and festive boxes. Want to choose every item? Build your own hamper in an occasion box with fairy lights.',
     picks: [['Ready hampers', 'Packed and ready to gift.'], ['Couple hampers', 'Made for two.'], ['Build your own', 'Pick every item.']],
@@ -637,8 +637,8 @@ export const LANDING_PAGES = [
   collection('personalised-gifts', {
     name: 'Personalised Gifts',
     h1: 'Personalised Gifts',
-    title: 'Personalised Gifts Online India – Free Delivery',
-    description: 'Personalised gifts made with your photos, names and words: frames, sketches, polaroids, keepsakes. Free delivery across India.',
+    title: 'Personalised Gifts Online India – Free Delivery ₹500+',
+    description: 'Personalised gifts made with your photos, names and words: frames, sketches, polaroids, keepsakes. Free delivery across India on orders of ₹500+.',
     match: { tag: 'cat-personalised-gifts' },
     intro: 'Personalised gifts are made with your photos, names and words, so no two are the same. Order, send your details on WhatsApp, approve one of 2 designs, and we deliver free across India.',
     picks: [['Photo frames', 'Your memories, printed.'], ['Portrait sketches', 'Hand-drawn from a photo.'], ['Keepsakes', 'Names, dates and messages.']],
@@ -649,9 +649,9 @@ export const LANDING_PAGES = [
     name: 'Jewellery',
     h1: 'Jewellery Gifts',
     title: 'Jewellery Gifts for Her – Pendants, Bracelets, Earrings',
-    description: 'Jewellery gifts for her: pendants, charm bracelets and earring sets at pocket-friendly prices. Free delivery across India.',
+    description: 'Jewellery gifts for her: pendants, charm bracelets and earring sets at pocket-friendly prices. Free delivery across India on orders of ₹500+.',
     match: { tag: 'cat-jewellery-accessories' },
-    intro: 'Pendants, charm bracelets and earring sets make easy gifts that she can wear every day. Prices are pocket-friendly and delivery is free across India.',
+    intro: 'Pendants, charm bracelets and earring sets make easy gifts that she can wear every day. Prices are pocket-friendly and delivery is free across India on orders of ₹500+.',
     picks: [['Pendants', 'Dainty, everyday wear.'], ['Bracelets', 'Charm bracelets she can stack.'], ['Earrings', 'Sets for every outfit.']],
     faqs: [['Is jewellery gift-wrapped?', 'Yes, it comes packed and ready to gift.']],
     related: ['/gifts/for-her', '/gifts/for-girlfriend', '/gifts/karwa-chauth'],
@@ -659,8 +659,8 @@ export const LANDING_PAGES = [
   collection('crochet-gifts', {
     name: 'Crochet Gifts',
     h1: 'Crochet Gifts & Flowers',
-    title: 'Crochet Flowers & Gifts – Hand-made, Free Delivery',
-    description: 'Hand-made crochet gifts: rose bouquets, tulips and cute keepsakes that last forever. Free delivery across India.',
+    title: 'Crochet Flowers & Gifts – Hand-made, Free Delivery ₹500+',
+    description: 'Hand-made crochet gifts: rose bouquets, tulips and cute keepsakes that last forever. Free delivery across India on orders of ₹500+.',
     match: { tag: 'cat-crochet-gifts' },
     intro: 'Our crochet gifts are made by hand, stitch by stitch: rose bouquets, tulips and cute keepsakes that never wilt. A lovely gift for Rose Day, birthdays or just because.',
     picks: [['Crochet rose bouquet', 'Forever roses.'], ['Crochet tulips', 'Bright and cheerful.'], ['Crochet keepsakes', 'Small and cute.']],
@@ -670,8 +670,8 @@ export const LANDING_PAGES = [
   collection('portrait-sketches', {
     name: 'Portrait Sketches',
     h1: 'Portrait Sketches from Photo',
-    title: 'Hand-Drawn Portrait Sketch from Photo – Free Delivery',
-    description: 'Hand-drawn portrait sketches from your photo: single, couple and family sketches by our artists. Free delivery across India.',
+    title: 'Hand-Drawn Portrait Sketch from Photo – Free Delivery ₹500+',
+    description: 'Hand-drawn portrait sketches from your photo: single, couple and family sketches by our artists. Free delivery across India on orders of ₹500+.',
     match: { tag: 'cat-portrait-sketches' },
     intro: 'Our artists draw your portrait by hand from any clear photo: single, couple or family. Send the photo on WhatsApp after ordering, and we deliver the finished sketch free across India.',
     picks: [['Single portrait', 'One person, hand-drawn.'], ['Couple sketch', 'The two of you.'], ['Family sketch', 'Everyone together.']],
