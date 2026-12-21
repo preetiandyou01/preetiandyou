@@ -11,6 +11,10 @@ import { PAGE_BY_PATH, PAGE_GROUPS, productsForLanding, occasionDateLine, pageFa
 import { GUIDES, GUIDE_BY_SLUG, GUIDE_AUTHOR } from '../data/guides';
 import { findGift } from '../data/giftFinder';
 import { NotFound } from './Info';
+import RecentWork from '../components/RecentWork';
+
+// Collection pages that show real photos and clips of that kind of order.
+const WORK_SET = { '/collections/jewellery': 'jewellery', '/collections/gift-hampers': 'hampers', '/collections/photo-frames': 'frames' };
 
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const labelFor = (path) => PAGE_BY_PATH[path]?.name || GUIDE_BY_SLUG[path.replace('/guides/', '')]?.title || (path === '/build-your-hamper' ? 'Build your own hamper' : path);
@@ -136,6 +140,8 @@ export function GiftLandingPage() {
           </>
         )}
       </section>
+
+      {WORK_SET[page.path] && <section className="lp-section"><RecentWork compact set={WORK_SET[page.path]} /></section>}
 
       <Faqs faqs={faqs} />
 

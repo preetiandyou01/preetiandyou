@@ -10,6 +10,7 @@ import { Seo, breadcrumbSchema } from '../lib/seo';
 import { RECIPIENTS, hamperItemsFor } from '../data/giftFinder';
 import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
 import WishHamper from '../components/WishHamper';
+import RecentWork from '../components/RecentWork';
 
 export { GLOW_BOX_HANDLE };
 
@@ -451,6 +452,8 @@ export default function BuildHamper() {
         </aside>
       </div>
       </>)}
+
+      <section className="bh-section bh-real"><RecentWork compact set="hampers" /></section>
     </div>
   );
 }
