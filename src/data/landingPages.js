@@ -15,7 +15,7 @@ import { LOCAL_PAGES } from './localPages.js';
 
 // Questions every gift page answers; page-specific FAQs come first.
 export const COMMON_FAQS = [
-  ['Is delivery free?', 'Delivery is free across India on orders of ₹500+ on orders of ₹500 or more; below ₹500 it is ₹100. Most orders arrive in 4–7 business days; personalised gifts can take 1–2 extra days to make.'],
+  ['Is delivery free?', 'Delivery is free across India on orders of ₹500 or more; below ₹500 it is ₹100. Most orders arrive in 4–7 business days; personalised gifts can take 1–2 extra days to make.'],
   ['How do I personalise the gift?', 'Place the order, then send your photos, names or message on WhatsApp at +91 73037 57736 (DM ‘GIFT’). We share 2 design options and print only after you approve one.'],
 ];
 

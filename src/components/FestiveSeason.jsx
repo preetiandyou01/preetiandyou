@@ -18,6 +18,12 @@ import { giftLink } from '../data/giftFinder';
  * stops under prefers-reduced-motion (see .fx-* rules in styles/festive.css).
  */
 
+// Always-on chips to the two biggest festive picks.
+const COLLECTIONS = [
+  { to: '/collections/gift-hampers', label: '🎁 Gift hampers' },
+  { to: '/collections/photo-frames', label: '🖼️ Photo frames' },
+];
+
 const FEATURED = [
   { handle: 'personalised-christmas-tree-pop-up-card', label: 'Christmas tree pop-up card' },
   { handle: 'photo-bauble-christmas-ornament-set', label: 'Photo bauble ornaments' },
@@ -140,18 +146,17 @@ export default function FestiveBanner() {
             <h2 id="fx-title">
               Christmas &amp; New Year <span>gifts</span>
             </h2>
-            <p>Photo ornaments, pop-up cards and hampers, personalised and wrapped for the season.</p>
+            <p>Photo frames, hampers, photo ornaments and pop-up cards, personalised and wrapped for the season.</p>
             <div className="fx-cta">
               <Link className="btn btn-primary" to={giftLink(isNewYear ? 'new-year' : 'christmas')}>
                 {isNewYear ? 'New Year gifts' : 'Christmas gifts'} <ArrowRight size={15} />
               </Link>
               <Link className="btn btn-glass" to="/build-your-hamper">Build a festive hamper <Gift size={15} /></Link>
             </div>
-            {featured.length > 0 && (
-              <div className="fx-chips">
-                {featured.map((f) => <Link key={f.handle} to={`/products/${f.handle}`}>{f.label}</Link>)}
-              </div>
-            )}
+            <div className="fx-chips">
+              {COLLECTIONS.map((c) => <Link key={c.to} to={c.to}>{c.label}</Link>)}
+              {featured.map((f) => <Link key={f.handle} to={`/products/${f.handle}`}>{f.label}</Link>)}
+            </div>
           </div>
 
           <div className="fx-side">
