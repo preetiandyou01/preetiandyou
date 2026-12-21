@@ -9,6 +9,7 @@ import { useSiteContent } from '../context/SiteImagesContext';
 import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
+import RecentWork from '../components/RecentWork';
 import FestiveBanner, { FestiveSnow } from '../components/FestiveSeason';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 import { occasionsByMonth, productsForGift, giftLink, shortDate, RECIPIENTS } from '../data/giftFinder';
@@ -411,6 +412,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <RecentWork />
 
       <ReelsSection />
 
