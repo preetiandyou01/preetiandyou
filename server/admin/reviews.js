@@ -1,11 +1,12 @@
 // Customer reviews sent from the website. Each review is one Shopify metaobject
-// (type product_review) with the review as JSON and a status the owner sets in
+// (type site_review) with the review as JSON and a status the owner sets in
 // Admin > Reviews. Only approved reviews are ever shown on the website, and only
 // the fields in publicReview(). Storefront access is off: the website reads them
 // through /api/reviews.
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 
-export const REVIEW_TYPE = 'product_review';
+// Not 'product_review': Shopify reserves that name for its own standard definition.
+export const REVIEW_TYPE = 'site_review';
 export const REVIEW_STATUSES = ['pending', 'approved', 'rejected'];
 
 const bad = (message, status = 400, code = 'bad_request') => new ShopifyError(message, { status, code });
