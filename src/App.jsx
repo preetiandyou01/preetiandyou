@@ -22,6 +22,8 @@ import Orders from './pages/Orders';
 import Invoice from './pages/Invoice';
 import Careers from './pages/Careers';
 import ReviewPage from './pages/Review';
+import Creators from './pages/Creators';
+import CreatorDashboard from './pages/CreatorDashboard';
 import GiftClaim from './pages/GiftClaim';
 import { DigitalGifts, MomentBuilder } from './pages/DigitalGifts';
 import MomentPage from './pages/Moment';
@@ -81,6 +83,9 @@ const router = createBrowserRouter([
       { path: '/privacy', element: <Privacy /> },
       { path: '/careers', element: <Careers /> },
       { path: '/review', element: <ReviewPage /> },
+      { path: '/creators', element: <Creators /> },
+      { path: '/creators/dashboard', element: <CreatorDashboard /> },
+      { path: '/influencers', element: <Navigate to="/creators" replace /> },
       { path: '/gift', element: <GiftClaim /> },
       { path: '/gift/:code', element: <GiftClaim /> },
       { path: '/hiring', element: <Navigate to="/careers" replace /> },

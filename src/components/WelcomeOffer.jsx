@@ -13,7 +13,7 @@ import '../styles/welcome-offer.css';
  */
 const KEY = 'preetiandyou.welcome';
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
-const QUIET_PATHS = /^\/(cart|checkout|admin|account|orders|order-success|invoice|gift|moment|digital-gifts\/new|review|login|register|forgot|reset|artist|corporate\/account)/;
+const QUIET_PATHS = /^\/(cart|checkout|admin|account|orders|order-success|invoice|gift|moment|digital-gifts\/new|review|login|register|forgot|reset|artist|creators|corporate\/account)/;
 
 const readState = () => {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
@@ -30,7 +30,8 @@ export default function WelcomeOffer() {
   const shown = useRef(false);
   const closeRef = useRef(null);
 
-  const eligible = !QUIET_PATHS.test(pathname) && couponCode !== WELCOME.code && !(orders?.length > 0);
+  // Any code already on the bag (WELCOME100 or a creator's code) means no popup.
+  const eligible = !QUIET_PATHS.test(pathname) && !couponCode && !(orders?.length > 0);
 
   const show = useCallback(() => {
     if (shown.current) return;

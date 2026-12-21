@@ -2671,3 +2671,32 @@ button.dash-kpi:focus-visible { outline: 2px solid var(--primary); outline-offse
 .rvp-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fff4e5; color: #7a4a00; white-space: nowrap; }
 .rvp-status.s-approved { background: #effaf3; color: #17643a; }
 .rvp-status.s-rejected { background: #f1f1f1; color: #666; }
+
+/* Admin > Creators (CreatorsPanel.jsx) */
+.crp-totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.crp-totals div { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--adm-border, #eceef2); }
+.crp-totals small { font-size: 12px; color: var(--adm-muted, #6b6f7b); }
+.crp-totals b { font-size: 20px; }
+.crp-code { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #16161a; color: #fff; font-size: 13px; letter-spacing: .06em; vertical-align: middle; }
+.crp-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fff4e5; color: #7a4a00; white-space: nowrap; }
+.crp-status.s-approved { background: #effaf3; color: #17643a; }
+.crp-status.s-paused, .crp-status.s-rejected { background: #f1f1f1; color: #666; }
+.crp-about { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: #f7f3f5; font-size: 13.5px; white-space: pre-line; }
+.crp-earn { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #f6f7fb; font-size: 13.5px; }
+.crp-earn b { color: #a9134f; }
+.crp-approve { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; align-items: end; margin: 10px 0; padding: 12px; border-radius: 12px; border: 1px dashed #d9c6d0; }
+.crp-approve label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.crp-approve .crp-check { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.crp-approve .btn { grid-column: 1 / -1; justify-self: start; }
+.crp-more { margin-top: 10px; }
+.crp-more summary { cursor: pointer; font-size: 13.5px; font-weight: 600; }
+.crp-orders { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; font-size: 13px; }
+.crp-orders li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; background: #fafafa; }
+.crp-orders li.s-cancelled { color: #999; }
+.crp-pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.crp-pay .input { flex: 1 1 140px; }
+@media (max-width: 700px) {
+  .crp-totals { grid-template-columns: 1fr 1fr; }
+  .crp-approve { grid-template-columns: 1fr 1fr; }
+  .crp-approve label:first-child { grid-column: 1 / -1; }
+}
