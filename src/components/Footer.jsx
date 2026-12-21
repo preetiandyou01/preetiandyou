@@ -1,38 +1,79 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone, MapPin, Gift, ArrowRight } from 'lucide-react';
+import { MessageCircle, Truck, RefreshCcw, ShieldCheck, Headphones, Mail, Phone, MapPin, Gift, ArrowRight, ChevronDown } from 'lucide-react';
 
-const byRecipient = [
-  ['Gifts for Her', '/gifts/for-her'],
-  ['Gifts for Him', '/gifts/for-him'],
-  ['Gifts for Wife', '/gifts/for-wife'],
-  ['Gifts for Husband', '/gifts/for-husband'],
-  ['Gifts for Girlfriend', '/gifts/for-girlfriend'],
-  ['Gifts for Boyfriend', '/gifts/for-boyfriend'],
-  ['Gifts for Mother', '/gifts/for-mother'],
-  ['Gifts for Couples', '/gifts/for-couple'],
-  ['Gifts for Friends', '/gifts/for-friends'],
-  ['Gifts under ₹499', '/gifts/under-499'],
-];
-
-const byOccasion = [
-  ['Valentine\'s Day Gifts', '/gifts/valentines-day'],
-  ['Birthday Gifts', '/gifts/birthday'],
-  ['Anniversary Gifts', '/gifts/anniversary'],
-  ['Wedding Gifts', '/gifts/wedding'],
-  ['Rakhi Gifts', '/gifts/rakhi'],
-  ['Festive Gifts', '/shop?category=festive-gifts'],
-  ['Thank You Gifts', '/shop?category=thank-you-gifts'],
-  ['Surprise Gifts', '/shop?category=surprise-gifts'],
-];
-
-const byGiftType = [
-  ['Photo Frames', '/collections/photo-frames'],
-  ['Personalised Gifts', '/collections/personalised-gifts'],
-  ['Gift Hampers', '/collections/gift-hampers'],
-  ['Crochet & Handmade', '/collections/crochet-gifts'],
-  ['Portrait Sketches', '/collections/portrait-sketches'],
-  ['Jewellery & Accessories', '/collections/jewellery'],
-  ['Cards & Keepsakes', '/shop?category=cards-keepsakes'],
+// Footer link groups. On phones each group folds into a tap-to-open list.
+const LINK_GROUPS = [
+  {
+    title: 'Shop',
+    links: [
+      ['Shop All Gifts', '/shop'],
+      ['Photo Frames', '/collections/photo-frames'],
+      ['Gift Hampers', '/collections/gift-hampers'],
+      ['Build Your Hamper', '/build-your-hamper'],
+      ['Personalised Gifts', '/collections/personalised-gifts'],
+      ['Jewellery & Accessories', '/collections/jewellery'],
+      ['Crochet & Handmade', '/collections/crochet-gifts'],
+      ['Portrait Sketches', '/collections/portrait-sketches'],
+      ['Cards & Keepsakes', '/shop?category=cards-keepsakes'],
+      ['Digital Gifts', '/digital-gifts'],
+      ['Best Deals', '/shop?sort=discount'],
+    ],
+  },
+  {
+    title: 'By Recipient',
+    links: [
+      ['Gifts for Her', '/gifts/for-her'],
+      ['Gifts for Him', '/gifts/for-him'],
+      ['Gifts for Wife', '/gifts/for-wife'],
+      ['Gifts for Husband', '/gifts/for-husband'],
+      ['Gifts for Girlfriend', '/gifts/for-girlfriend'],
+      ['Gifts for Boyfriend', '/gifts/for-boyfriend'],
+      ['Gifts for Mother', '/gifts/for-mother'],
+      ['Gifts for Couples', '/gifts/for-couple'],
+      ['Gifts for Friends', '/gifts/for-friends'],
+      ['Gifts under ₹499', '/gifts/under-499'],
+    ],
+  },
+  {
+    title: 'By Occasion',
+    links: [
+      ['Birthday Gifts', '/gifts/birthday'],
+      ['Anniversary Gifts', '/gifts/anniversary'],
+      ['Valentine\'s Day Gifts', '/gifts/valentines-day'],
+      ['Wedding Gifts', '/gifts/wedding'],
+      ['Rakhi Gifts', '/gifts/rakhi'],
+      ['Festive Gifts', '/shop?category=festive-gifts'],
+      ['Thank You Gifts', '/shop?category=thank-you-gifts'],
+      ['Surprise Gifts', '/shop?category=surprise-gifts'],
+      ['All Gift Ideas', '/gifts'],
+      ['Gift Guides', '/guides'],
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      ['Track Order', '/track-order'],
+      ['Claim a Gift', '/gift'],
+      ['Returns & Exchange', '/returns'],
+      ['FAQ', '/faq'],
+      ['Contact Us', '/contact'],
+      ['Browse Categories', '/categories'],
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      ['Our Story', '/about'],
+      ['Blog', '/blog'],
+      ['Careers & Internship', '/careers'],
+      ['Our Artists', '/artists'],
+      ['Become a Vendor', '/artist'],
+      ['Creator Program', '/creators'],
+      ['New Joinee Kits', '/corporate/new-joinee-kits'],
+      ['Company Login', '/corporate/account'],
+    ],
+  },
 ];
 
 // Local gift pages (src/data/localPages.js), linked from every page.
@@ -50,27 +91,18 @@ const deliveryAreas = [
   ['Central Delhi', '/gifts/central-delhi'],
 ];
 
-const quickLinks = [
-  ['Shop All Gifts', '/shop'],
-  ['Best Deals', '/shop?sort=discount'],
-  ['Digital Gifts', '/digital-gifts'],
-  ['Gift Ideas', '/gifts'],
-  ['Gift Guides', '/guides'],
-  ['Blog', '/blog'],
-  ['New Joinee Kits', '/corporate/new-joinee-kits'],
-  ['Company Login', '/corporate/account'],
-  ['Browse Categories', '/categories'],
-  ['Our Story', '/about'],
-  ['Careers & Internship', '/careers'],
-  ['Claim a Gift', '/gift'],
-  ['Track Order', '/track-order'],
-  ['Returns & Exchange', '/returns'],
-  ['FAQ', '/faq'],
-  ['Contact Us', '/contact'],
-  ['Our Artists', '/artists'],
-  ['Become a Vendor', '/artist'],
-  ['Creator Program (earn 5%)', '/creators'],
-];
+// Open on wide screens; folded on phones until tapped.
+const WIDE = '(min-width: 761px)';
+function useWide() {
+  const [wide, setWide] = useState(() => typeof window === 'undefined' || window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
 
 const trustBadges = [
   { icon: Truck, title: 'Free Delivery ₹500+', text: 'Below ₹500, delivery is ₹100' },
@@ -82,6 +114,7 @@ const trustBadges = [
 const YEAR = new Date().getFullYear();
 
 export default function Footer() {
+  const wide = useWide();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -142,54 +175,26 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="footer-col">
-            <h4>By Recipient</h4>
-            <ul className="footer-links">
-              {byRecipient.map(([label, href]) => (
-                <li key={label}><Link to={href}>{label}</Link></li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4>By Occasion</h4>
-            <ul className="footer-links">
-              {byOccasion.map(([label, href]) => (
-                <li key={label}><Link to={href}>{label}</Link></li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4>By Gift Type</h4>
-            <ul className="footer-links">
-              {byGiftType.map(([label, href]) => (
-                <li key={label}><Link to={href}>{label}</Link></li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4>Quick Links</h4>
-            <ul className="footer-links">
-              {quickLinks.map(([label, href]) => (
-                <li key={label}><Link to={href}>{label}</Link></li>
-              ))}
-            </ul>
-            <a
-              className="footer-cta"
-              style={{ marginTop: 14 }}
-              href="https://wa.me/917303757736?text=GIFT"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={15} /> DM ‘GIFT’ on WhatsApp
-            </a>
-          </div>
+          {LINK_GROUPS.map(({ title, links }) => (
+            // key on `wide` so the lists open again when the screen grows.
+            <details className="footer-col" key={`${title}-${wide}`} open={wide || undefined}>
+              <summary><h4>{title}</h4><ChevronDown size={16} aria-hidden="true" /></summary>
+              <ul className="footer-links">
+                {links.map(([label, href]) => (
+                  <li key={label}><Link to={href}>{label}</Link></li>
+                ))}
+              </ul>
+              {title === 'Help' && (
+                <a className="footer-cta" href="https://wa.me/917303757736?text=GIFT" target="_blank" rel="noreferrer">
+                  <MessageCircle size={15} /> DM ‘GIFT’ on WhatsApp
+                </a>
+              )}
+            </details>
+          ))}
         </div>
 
-        <nav className="footer-areas" aria-label="Gift delivery areas" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 13, padding: '14px 0', alignItems: 'center' }}>
-          <b>Gift delivery in:</b>
+        <nav className="footer-areas" aria-label="Gift delivery areas">
+          <b><MapPin size={14} aria-hidden="true" /> Gift delivery in:</b>
           {deliveryAreas.map(([label, href]) => <Link key={href} to={href}>{label}</Link>)}
         </nav>
 

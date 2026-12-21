@@ -715,3 +715,48 @@ body:has(.site-header)::before {
   .fr-hero-bg img { transition: none; }
   .fr-hero-bg img.is-on { animation: none; transform: none; }
 }
+
+/* Footer: brand + five link groups (Shop, By Recipient, By Occasion, Help,
+   Company). On phones each group is a fold-out list. */
+.site-footer .footer-top {
+  grid-template-columns: minmax(240px, 1.5fr) repeat(5, minmax(0, 1fr));
+  gap: 30px 28px;
+}
+.footer-col summary { list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.footer-col summary::-webkit-details-marker { display: none; }
+.footer-col summary h4 { margin-bottom: 14px; }
+.footer-col summary svg { display: none; color: var(--muted); transition: transform 0.2s; }
+.footer-col .footer-cta { margin-top: 14px; white-space: nowrap; font-size: 13px; }
+.footer-areas {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 16px 0; font-size: 13px; border-top: 1px solid var(--line-strong);
+}
+.footer-areas b { display: inline-flex; align-items: center; gap: 6px; }
+.footer-areas a { color: var(--muted); }
+.footer-areas a:hover { color: var(--primary); }
+
+@media (min-width: 761px) {
+  .footer-col summary { pointer-events: none; }
+}
+@media (max-width: 1180px) {
+  .site-footer .footer-top { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .site-footer .footer-brand { grid-column: 1 / -1; max-width: 560px; }
+}
+@media (max-width: 960px) and (min-width: 761px) {
+  .site-footer .footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .site-footer .footer-top { grid-template-columns: 1fr; gap: 0; }
+  .site-footer .footer-brand { margin-bottom: 18px; }
+  .site-footer .footer-col:last-child { grid-column: auto; }
+  .footer-col { border-top: 1px solid var(--line-strong); }
+  .footer-col:last-of-type { border-bottom: 1px solid var(--line-strong); }
+  .footer-col summary { padding: 14px 2px; cursor: pointer; }
+  .footer-col summary h4 { margin: 0; }
+  .footer-col summary svg { display: block; }
+  .footer-col[open] summary svg { transform: rotate(180deg); }
+  .footer-col .footer-links { padding: 0 2px 14px; columns: 2; column-gap: 16px; }
+  .footer-col .footer-links li { break-inside: avoid; }
+  .footer-col .footer-cta { margin: 0 0 16px; }
+  .footer-areas { border-top: 0; }
+}
