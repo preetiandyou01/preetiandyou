@@ -5,7 +5,7 @@ import { CHOCOLATE_RANGES, WISH_IDEAS, WISH_ITEMS, wishMessage, wishWhatsappLink
 test('the gift list has every item once and ideas only use real items', () => {
   const ids = WISH_ITEMS.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 32);
+  assert.equal(ids.length, 35);
   WISH_IDEAS.forEach((idea) => idea.items.forEach((id) => assert.ok(ids.includes(id), `${idea.slug}: ${id}`)));
   assert.equal(CHOCOLATE_RANGES[0], 100);
   assert.equal(CHOCOLATE_RANGES.at(-1), 1500);
