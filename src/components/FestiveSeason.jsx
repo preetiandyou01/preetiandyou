@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gift, PartyPopper, TreePine } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
 import { giftLink } from '../data/giftFinder';
 
 /*
@@ -24,10 +23,6 @@ const COLLECTIONS = [
   { to: '/collections/photo-frames', label: '🖼️ Photo frames' },
 ];
 
-const FEATURED = [
-  { handle: 'personalised-christmas-tree-pop-up-card', label: 'Christmas tree pop-up card' },
-  { handle: 'photo-bauble-christmas-ornament-set', label: 'Photo bauble ornaments' },
-];
 
 function previewDate() {
   if (typeof window === 'undefined') return null;
@@ -119,14 +114,11 @@ export function FestiveSnow() {
 
 export default function FestiveBanner() {
   const now = useNow();
-  const { products } = useStore();
   const season = previewDate() !== 'off' ? festiveSeason(now) : null;
   if (!season) return null;
 
   const isNewYear = season.phase === 'newyear';
   const arrived = now >= season.target;
-  // Only link products the store actually has, so a chip never leads to a 404.
-  const featured = FEATURED.filter((f) => products.some((p) => p.handle === f.handle));
 
   return (
     <section className="fx-banner-wrap" aria-labelledby="fx-title">
@@ -146,7 +138,7 @@ export default function FestiveBanner() {
             <h2 id="fx-title">
               Christmas &amp; New Year <span>gifts</span>
             </h2>
-            <p>Photo frames, hampers, photo ornaments and pop-up cards, personalised and wrapped for the season.</p>
+            <p>Photo frames, hampers and more, personalised and wrapped for the season.</p>
             <div className="fx-cta">
               <Link className="btn btn-primary" to={giftLink(isNewYear ? 'new-year' : 'christmas')}>
                 {isNewYear ? 'New Year gifts' : 'Christmas gifts'} <ArrowRight size={15} />
@@ -155,7 +147,6 @@ export default function FestiveBanner() {
             </div>
             <div className="fx-chips">
               {COLLECTIONS.map((c) => <Link key={c.to} to={c.to}>{c.label}</Link>)}
-              {featured.map((f) => <Link key={f.handle} to={`/products/${f.handle}`}>{f.label}</Link>)}
             </div>
           </div>
 
