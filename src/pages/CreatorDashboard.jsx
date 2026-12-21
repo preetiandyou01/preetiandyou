@@ -222,7 +222,7 @@ export default function CreatorDashboard() {
           <Link className="btn btn-primary btn-lg" to={`/register?redirect=${encodeURIComponent(HERE)}`}>Create account</Link>
           <Link className="btn btn-outline btn-lg" to={`/login?redirect=${encodeURIComponent(HERE)}`}>Log in</Link>
         </div>
-        <Link className="cr-back" to="/creators">How the program works</Link>
+        <Link className="cr-back" to="/creators?about=1">How the program works</Link>
       </section>
     );
   }
