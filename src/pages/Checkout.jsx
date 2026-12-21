@@ -11,9 +11,10 @@ import { Seo } from '../lib/seo';
 import { read, write } from '../lib/storage';
 import { customLabel } from '../lib/customiser';
 import { DELIVERY, freeDeliveryShortfall } from '../lib/delivery';
+import { deliveryEstimate } from '../lib/pincode';
 import WelcomeNudge from '../components/WelcomeNudge';
 import {
-  blankAddress, validateAddress, toForm, addressLine, toCartAddress, deliveryWindow, cleanMobile,
+  blankAddress, validateAddress, toForm, addressLine, toCartAddress, cleanMobile,
 } from '../lib/checkoutAddress';
 
 const demoMethods = [
@@ -106,7 +107,10 @@ export default function Checkout() {
   const selectedProblems = selected ? validateAddress(toForm(selected), { needEmail: guest }) : {};
   const selectedOk = selected && !Object.keys(selectedProblems).length;
   const showForm = Boolean(editing) || (!addresses.length && step === 'address');
-  const eta = deliveryWindow();
+  // Standard delivery dates for the chosen address's PIN code.
+  const eta = deliveryEstimate(selected ? toForm(selected).pincode : '', {
+    personalised: cart.lines.some((l) => l.attributes?.some((a) => a.key === 'Photos')),
+  });
 
   // Hamper items are sold only inside a hamper box that is also in the bag.
   const boxed = new Set(cart.lines.filter((l) => isBox(getProduct(l.handle) || { handle: l.handle })).map(hamperOf).filter(Boolean));
