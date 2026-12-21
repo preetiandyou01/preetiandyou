@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BadgePercent, Camera, Gift, IndianRupee, LineChart, Link2, Sparkles, Wallet } from 'lucide-react';
 import { Seo, faqSchema } from '../lib/seo';
+import { useStore } from '../context/StoreContext';
 import { Faqs } from './GiftLanding';
 import { formatPrice as rupees } from '../lib/format';
 import '../styles/creators.css';
@@ -56,6 +57,11 @@ function Calculator() {
 }
 
 export default function Creators() {
+  const { user } = useStore();
+  const [params] = useSearchParams();
+  // Signed in: go straight to the dashboard (it shows the apply form to new creators).
+  // ?about=1 keeps the landing page, for the dashboard's "How the program works" link.
+  if (user && !params.has('about')) return <Navigate to={APPLY} replace />;
   return (
     <div className="cr">
       <Seo
