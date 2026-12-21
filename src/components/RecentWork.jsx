@@ -27,6 +27,7 @@ const PHOTOS = [
 ].map(([id, title]) => ({ id, title, src: `/images/recent-work/${id}.jpg` }));
 
 const CLIPS = [
+  ['family-collage-frame', 'Family collage frame'],
   ['frames-collection', 'A batch ready to pack'],
   ['couple-frame-in-hand', 'Couple frame, up close'],
   ['bhawana-sunset', 'Floral name frame at sunset'],
@@ -37,6 +38,7 @@ const CLIPS = [
   ['frames-wall', 'Frames laid out for delivery'],
   ['bhawana-in-hand', 'Name frame in hand'],
   ['friends-forever-closeup', 'Friends forever, up close'],
+  ['family-frame-unboxing', 'Family frame, unboxed'],
 ].map(([id, title]) => clip(id, title));
 
 function clip(id, title) {
