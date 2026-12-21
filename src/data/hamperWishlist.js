@@ -21,9 +21,12 @@ export const WISH_GROUPS = [
   {
     slug: 'personal', title: 'Personalised', note: 'With their photo or name. Send it on WhatsApp',
     items: [
+      { id: 'photo-frame', name: 'Photo Frame', emoji: '🖼️', personal: true },
+      { id: 'collage-frame', name: 'Collage Photo Frame', emoji: '🎞️', personal: true },
+      { id: 'polaroids', name: 'Polaroid Photos', emoji: '📸', personal: true },
       { id: 'mug', name: 'Customised Mug', emoji: '☕', personal: true },
       { id: 'keychain', name: 'Photo Keychain', emoji: '🔑', personal: true },
-      { id: 'plaque', name: 'Customised Acrylic Plaque', emoji: '🖼️', personal: true },
+      { id: 'plaque', name: 'Customised Acrylic Plaque', emoji: '💎', personal: true },
       { id: 'calendar', name: 'Personalised Calendar', emoji: '📅', personal: true },
       { id: 'memory-jar', name: 'Memory Jar', emoji: '🫙', personal: true },
     ],
@@ -81,9 +84,9 @@ export const CHOCOLATE_RANGES = [100, 200, 300, 500, 750, 1000, 1500];
 export const WISH_IDEAS = [
   { slug: 'her', label: 'For her', emoji: '👩', items: ['chocolate', 'crochet-bouquet', 'sunset-lamp', 'nail-paint', 'jewellery-organiser', 'affirmation-cards'], chocolate: 300 },
   { slug: 'him', label: 'For him', emoji: '👨', items: ['chocolate', 'watch', 'wallet', 'pen', 'coffee'], chocolate: 300 },
-  { slug: 'parents', label: 'For parents', emoji: '👪', items: ['dry-fruits', 'tea', 'plant', 'calendar', 'glasses-case', 'prayer-diary'] },
-  { slug: 'love', label: 'Love & memories', emoji: '❤️', items: ['chocolate', 'memory-jar', 'plaque', 'keychain', 'led-light'], chocolate: 500 },
-  { slug: 'friend', label: 'Best friend', emoji: '🤝', items: ['chocolate', 'mug', 'socks', 'puzzle', 'tattoos', 'tote'], chocolate: 200 },
+  { slug: 'parents', label: 'For parents', emoji: '👪', items: ['dry-fruits', 'tea', 'plant', 'photo-frame', 'calendar', 'glasses-case', 'prayer-diary'] },
+  { slug: 'love', label: 'Love & memories', emoji: '❤️', items: ['chocolate', 'collage-frame', 'memory-jar', 'polaroids', 'keychain', 'led-light'], chocolate: 500 },
+  { slug: 'friend', label: 'Best friend', emoji: '🤝', items: ['chocolate', 'polaroids', 'mug', 'socks', 'puzzle', 'tattoos', 'tote'], chocolate: 200 },
   { slug: 'travel', label: 'Travel lover', emoji: '✈️', items: ['passport-cover', 'travel-organiser', 'earbuds-case', 'shopping-tote', 'cookies'] },
 ];
 
