@@ -9,6 +9,7 @@ import { Breadcrumbs } from '../components/Common';
 import { Seo, breadcrumbSchema } from '../lib/seo';
 import { RECIPIENTS, hamperItemsFor } from '../data/giftFinder';
 import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
+import WishHamper from '../components/WishHamper';
 
 export { GLOW_BOX_HANDLE };
 
@@ -138,6 +139,12 @@ export default function BuildHamper() {
   const { getProduct, hamperItems, loading, addHamperToCart, toast } = useStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const shopMode = params.get('mode') === 'shop';
+  const setMode = (shop) => {
+    const next = new URLSearchParams(params);
+    if (shop) next.set('mode', 'shop'); else next.delete('mode');
+    setParams(next, { replace: true });
+  };
   const recipient = RECIPIENTS.find((r) => r.slug === params.get('for')) || null;
   const glow = getProduct(GLOW_BOX_HANDLE);
   // Every box: glow box occasions plus plain gifting boxes, cheapest first.
@@ -246,7 +253,7 @@ export default function BuildHamper() {
     <div className="container bh-page">
       <Seo
         title="Build Your Own Gift Hamper"
-        description="Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with chocolates, perfumes, flowers, soft toys, jewellery, beauty and more. Free delivery across India on orders of ₹500+."
+        description="Make your own gift hamper: tick the gifts you want (chocolates from ₹100 to ₹1,500, personalised mugs, crochet bouquets, sunset lamps and more), tell us your budget and we put it together. Final details on WhatsApp. Free delivery across India on orders of ₹500+."
         path="/build-your-hamper"
         schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Build Your Hamper', path: '/build-your-hamper' }])}
       />
@@ -256,19 +263,40 @@ export default function BuildHamper() {
         <div className="bh-hero-copy">
           <span className="bh-kicker"><Sparkles size={14} /> Make it yourself</span>
           <h1>Build Your Own <em>Hamper</em></h1>
-          <p>Choose a box for the occasion, fill it with the gifts they love, and we pack everything together with fairy lights, a ribbon and your message.</p>
+          <p>Tick the gifts you want, tell us your budget, and we put together the best hamper for it. Photos, final price and details on WhatsApp.</p>
           <ul className="bh-perks">
-            {giftCount > 0 && <li><Gift size={15} /> {giftCount}+ gifts to pick from</li>}
+            <li><Gift size={15} /> 30+ gift ideas, chocolates ₹100 – ₹1,500</li>
             <li><Truck size={15} /> Free delivery on orders of ₹500+</li>
-            <li><MessageCircle size={15} /> Photos &amp; details on WhatsApp</li>
+            <li><MessageCircle size={15} /> Final details on WhatsApp</li>
           </ul>
         </div>
-        <ol className="bh-steps" aria-label="Steps">
-          <li className={occasion ? 'done' : 'active'}><span>{occasion ? <Check size={13} /> : 1}</span> Choose the box</li>
-          <li className={count ? 'done' : occasion ? 'active' : ''}><span>{count ? <Check size={13} /> : 2}</span> Add gifts</li>
-          <li className={occasion && count ? 'active' : ''}><span>3</span> Add to bag</li>
-        </ol>
+        {shopMode ? (
+          <ol className="bh-steps" aria-label="Steps">
+            <li className={occasion ? 'done' : 'active'}><span>{occasion ? <Check size={13} /> : 1}</span> Choose the box</li>
+            <li className={count ? 'done' : occasion ? 'active' : ''}><span>{count ? <Check size={13} /> : 2}</span> Add gifts</li>
+            <li className={occasion && count ? 'active' : ''}><span>3</span> Add to bag</li>
+          </ol>
+        ) : (
+          <ol className="bh-steps" aria-label="Steps">
+            <li className="active"><span>1</span> Tick gifts</li>
+            <li><span>2</span> Your budget</li>
+            <li><span>3</span> WhatsApp</li>
+          </ol>
+        )}
       </header>
+
+      <div className="wh-modes" role="tablist" aria-label="How do you want to make it?">
+        <button type="button" role="tab" aria-selected={!shopMode} className={`wh-mode${shopMode ? '' : ' is-active'}`} onClick={() => setMode(false)}>
+          <b><Sparkles size={16} aria-hidden="true" /> Easy way</b>
+          <small>Tick gifts + budget, we suggest on WhatsApp</small>
+        </button>
+        <button type="button" role="tab" aria-selected={shopMode} className={`wh-mode${shopMode ? ' is-active' : ''}`} onClick={() => setMode(true)}>
+          <b><ShoppingBag size={16} aria-hidden="true" /> Pick from our shop</b>
+          <small>{giftCount > 0 ? `${giftCount}+ ready gifts, ` : ''}add to bag and pay</small>
+        </button>
+      </div>
+
+      {!shopMode ? <WishHamper key={recipient?.slug || 'all'} recipient={recipient} /> : (<>
 
       <section className="bh-section" aria-labelledby="bh-step1">
         <h2 id="bh-step1"><span className="bh-num">1</span> Choose your box</h2>
@@ -422,6 +450,7 @@ export default function BuildHamper() {
           <p className="small text-muted bh-summary-note">Free delivery on orders of ₹500+. Share your message for the card on WhatsApp after ordering.</p>
         </aside>
       </div>
+      </>)}
     </div>
   );
 }
