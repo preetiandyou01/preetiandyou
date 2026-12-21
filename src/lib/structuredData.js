@@ -155,7 +155,7 @@ export function productSchema(product, { price, available, sku } = {}) {
 export const STORE_FAQS = [
   ['What does Preeti & You sell?', 'Preeti & You sells personalised gifts online in India: custom collage and wall photo frames, custom polaroid prints, gift hampers (teddy, Raksha Bandhan), and trendy jewellery such as pendant necklaces, charm bracelets and earring sets.'],
   ['How much do gifts cost at Preeti & You?', 'Gifts are pocket-friendly. The current price is shown on each product page and includes all taxes, and delivery is always free.'],
-  ['Is delivery free?', 'Delivery is free across India on orders of ₹500+ on orders of ₹500 or more; below ₹500 it is ₹100.'],
+  ['Is delivery free?', 'Delivery is free across India on orders of ₹500 or more; below ₹500 it is ₹100.'],
   ['How long does delivery take?', 'Orders are usually delivered within 4–7 business days anywhere in India. Personalised gifts may take 1–2 extra days to prepare.'],
   ['Can I personalise a gift with my own photos or names?', 'Yes. After ordering, send your photos, names or message on WhatsApp at +91 73037 57736 (DM ‘GIFT’). Personalised gifts come with 2 design options to choose from.'],
   ['Which gift is best for a birthday or anniversary?', 'For birthdays, a custom collage photo frame, a gold heart pendant or a teddy gift hamper are popular. For anniversaries, the wall-mount photo frame set and custom polaroids work well. Delivery is free on orders of ₹500+.'],

@@ -209,7 +209,7 @@ async function main() {
     return c ? (categoryPagePath(c) || `/shop?category=${c}`) : '/shop';
   };
   const keyFacts = `<ul>
-        <li>Free delivery on every order across India, usually in 4–7 business days.</li>
+        <li>Free delivery across India on orders of ₹500+, usually in 4–7 business days.</li>
         <li>Prices include all taxes. Secure checkout by Shopify.</li>
         <li>Personalised gifts: send photos or names on WhatsApp ${PHONE}; 2 design options before printing.</li>
         <li>Returns within 14 days on items that are not personalised.</li>
@@ -266,7 +266,7 @@ async function main() {
   write('/', page(template, {
     url: '/',
     title: 'Preeti & You — Personalised Gifts, Photo Frames, Hampers & Jewellery',
-    description: 'Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery with free delivery on every order across India.',
+    description: 'Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery with free delivery across India on orders of ₹500+.',
     pageType: 'WebPage',
     schema: [faqSchema(STORE_FAQS.slice(0, 6)), liveGifts.length ? itemListSchema(liveGifts, 'Bestselling gifts') : null],
     body: `<h1>Personalised Gifts Online in India</h1>
@@ -284,7 +284,7 @@ async function main() {
   write('/shop', page(template, {
     url: '/shop',
     title: 'Buy All Gifts Online – Free Delivery | Preeti & You',
-    description: 'Shop personalised photo frames, polaroids, gift hampers and jewellery at Preeti & You. Free delivery on every order across India.',
+    description: 'Shop personalised photo frames, polaroids, gift hampers and jewellery at Preeti & You. Free delivery across India on orders of ₹500+.',
     pageType: 'CollectionPage',
     schema: [itemListSchema(shopList, 'All gifts'), crumbs([['Home', '/'], ['Shop', '/shop']])],
     body: `<h1>Shop All Gifts</h1><p>${shopList.length} gifts. Prices include taxes; delivery is free across India.</p>
@@ -306,7 +306,7 @@ async function main() {
         { '@type': 'HowToStep', name: 'Add your message', text: 'We pack everything together with lights, a ribbon and your message, and deliver free across India.' },
       ],
     }],
-    body: `<h1>Build Your Own Hamper</h1><p>Step 1: choose an occasion box (Birthday, Love &amp; Anniversary, Sorry, Christmas &amp; New Year). Step 2: add the gifts you like. We pack everything together with lights, a ribbon and your message. Free delivery across India.</p><ul>${hamperItems.map(card).join('')}</ul>
+    body: `<h1>Build Your Own Hamper</h1><p>Step 1: choose an occasion box (Birthday, Love &amp; Anniversary, Sorry, Christmas &amp; New Year). Step 2: add the gifts you like. We pack everything together with lights, a ribbon and your message. Free delivery across India on orders of ₹500+.</p><ul>${hamperItems.map(card).join('')}</ul>
       <p>Read the guide: <a href="/guides/build-the-perfect-gift-hamper">How to build the perfect gift hamper</a>.</p>`,
   }));
 
@@ -319,7 +319,7 @@ async function main() {
 
   info('/faq', 'FAQ', {
     title: 'Frequently Asked Questions | Preeti & You',
-    description: 'Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment.',
+    description: 'Answers about Preeti & You gifts: prices, free delivery on ₹500+, delivery time, personalisation, returns and payment.',
     schema: [faqSchema(FAQS)],
     body: `<h1>Frequently Asked Questions</h1>${FAQS.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}`,
   });
@@ -331,7 +331,7 @@ async function main() {
     body: `<h1>About Preeti &amp; You</h1>
       <p>Preeti &amp; You is an online gift store from Delhi NCR, India, with the tagline “${esc(STORE.tagline)}”. We make gifting personal: personalised photo frames, custom polaroids, curated gift hampers, portrait sketches, crochet gifts and trendy jewellery.</p>
       <h2>Why Preeti &amp; You?</h2>
-      <ul><li>Personalised with 2 design options before printing.</li><li>Premium gift packaging for every occasion.</li><li>Pocket-friendly prices, including gifts under ₹299.</li><li>Free delivery on every order across India.</li></ul>
+      <ul><li>Personalised with 2 design options before printing.</li><li>Premium gift packaging for every occasion.</li><li>Pocket-friendly prices, including gifts under ₹299.</li><li>Free delivery across India on orders of ₹500+.</li></ul>
       <h2>Gifts for every occasion</h2>${linkList(PAGE_GROUPS.find((g) => g.kind === 'occasion').pages.map((lp) => lp.path))}
       <p>Contact: WhatsApp ${PHONE}, email ${esc(STORE.email)}, Instagram @preetiandyou.</p>`,
   });
@@ -480,7 +480,7 @@ async function main() {
         <p>${esc(lp.intro)}</p>
         ${place ? `<p>${esc(localDeliveryLine(lp.place.name))}</p>` : ''}
         ${dateLine ? `<p>${esc(dateLine)} Order 7–10 days ahead for personalised gifts.</p>` : ''}
-        <p>${list.length} gifts${from ? `, from ${rupees(from)}` : ''}. Prices include taxes. Free delivery across India. 2 design options before printing. WhatsApp: ${PHONE}.</p>
+        <p>${list.length} gifts${from ? `, from ${rupees(from)}` : ''}. Prices include taxes. Free delivery across India on orders of ₹500+. 2 design options before printing. WhatsApp: ${PHONE}.</p>
         ${lp.picks?.length ? `<h2>Popular picks</h2><ol>${lp.picks.map(([n, why]) => `<li><b>${esc(n)}</b>: ${esc(why)}</li>`).join('')}</ol>` : ''}
         <h2>Shop ${esc(lp.name.toLowerCase())}</h2><ul>${list.slice(0, 40).map(card).join('')}</ul>
         ${faqHtml(faqs)}
@@ -491,10 +491,10 @@ async function main() {
   write('/gifts', page(template, {
     url: '/gifts',
     title: 'Gift Ideas by Person, Occasion & Budget | Preeti & You',
-    description: 'Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India.',
+    description: 'Find the right gift fast: gift ideas for her, him, parents and friends, for every occasion and budget. Free delivery across India on orders of ₹500+.',
     pageType: 'CollectionPage',
     schema: [crumbs([['Home', '/'], ['Gift ideas', '/gifts']])],
-    body: `<h1>Gift ideas</h1><p>Find the right gift by who it is for, the occasion or your budget. Free delivery across India.</p>
+    body: `<h1>Gift ideas</h1><p>Find the right gift by who it is for, the occasion or your budget. Free delivery across India on orders of ₹500+.</p>
       ${PAGE_GROUPS.map((g) => `<h2>${esc(g.label)}</h2>${linkList(g.pages.map((p) => p.path))}`).join('')}
       <h2>Gift guides</h2>${linkList(GUIDES.map((g) => `/guides/${g.slug}`))}`,
   }));
@@ -615,14 +615,14 @@ ${urls.map(([u, priority, lastmod]) => {
 - Website: ${SITE}
 - Based in: Delhi NCR, India. Ships across India.
 - Prices: pocket-friendly, in INR, taxes included. Current prices are listed below and on each product page.
-- Delivery: free on every order, usually 4–7 business days.
+- Delivery: free on orders of ₹500+ (₹100 below), usually 4–7 business days.
 - Personalisation: send photos, names or a message on WhatsApp ${PHONE} (DM "GIFT"); 2 design options are shared before printing.
 - Returns: items that are not personalised can be returned or exchanged within 14 days; damaged personalised items are replaced.
 - Payment: secure online checkout powered by Shopify.
 - Contact: WhatsApp ${PHONE}, email ${STORE.email}, Instagram @preetiandyou. Hours: ${STORE.hours}.`;
   const intro = `# Preeti & You
 
-> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, portrait sketches, crochet gifts, gift hampers and trendy jewellery at pocket-friendly prices (taxes included), with free delivery on every order across India.`;
+> Preeti & You (preetiandyou.com) is an online gift store from Delhi NCR, India. It sells personalised photo frames, custom polaroid prints, portrait sketches, crochet gifts, gift hampers and trendy jewellery at pocket-friendly prices (taxes included), with free delivery across India on orders of ₹500+.`;
   const productLines = giftList.map((p) => `- [${p.title}](${abs(`/products/${p.handle}`)}): ${rupees(p.price)}${p.productType ? `, ${p.productType}` : ''}${p.available === false ? ', out of stock' : ''}. ${clip(p.description, 180)}`).join('\n');
 
   const llms = `${intro}
