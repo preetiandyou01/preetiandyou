@@ -29,7 +29,7 @@ function ApproveForm({ creator, defaults, onDone, setNotice }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const { creator: saved } = await adminApi('creators.approve', form);
+      const { creator: saved } = await adminApi('creators.approve', { ...form, id: creator.id });
       onDone(saved);
       setNotice({ type: 'success', text: form.existing ? `${saved.name} is approved with your Shopify code ${saved.code}. Send them the welcome message.` : `${saved.name} is approved. Code ${saved.code} is live in Shopify. Send them the welcome message.` });
     } catch (err) {
