@@ -7,6 +7,9 @@ import { useStore } from '../context/StoreContext';
 import { useSiteContent, useSiteImages } from '../context/SiteImagesContext';
 import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
 import { MOMENTS, MOMENT_GROUPS, MOMENT_PRICE } from '../data/moments';
+import { WELCOME } from '../lib/offer';
+
+const WELCOME_LINE = `🎉 New here? ₹${WELCOME.amount} OFF on orders of ₹${WELCOME.min}+ · Code ${WELCOME.code}`;
 
 // Shown until the owner sets their own in Admin > Site content.
 const DEFAULT_ANNOUNCEMENTS = [
@@ -128,7 +131,8 @@ export default function Header() {
 
   const cartCount = cart.totalQuantity || 0;
   const published = useSiteContent().announcements;
-  const announcements = published?.length ? published : DEFAULT_ANNOUNCEMENTS;
+  // The new-customer offer always leads the bar, whatever is set in Admin > Site content.
+  const announcements = [WELCOME_LINE, ...(published?.length ? published : DEFAULT_ANNOUNCEMENTS)];
 
   // One dropdown group in the desktop bar.
   const renderGroup = (root) => {

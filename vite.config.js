@@ -116,6 +116,33 @@ function enquiryApiDev() {
   }
 }
 
+// And customer reviews (/api/reviews).
+function reviewApiDev() {
+  let handler = null
+  return {
+    name: 'review-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/reviews', async (req, res) => {
+        if (!handler) {
+          const { createReviewHandler } = await server.ssrLoadModule('/server/admin/reviewRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createReviewHandler({ env, fetchImpl })
+        }
+        handler(req, res)
+      })
+    },
+  }
+}
+
 // And gift links (/api/gift).
 function giftApiDev() {
   let handler = null
@@ -182,5 +209,5 @@ function momentApiDev() {
 }
 
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), giftApiDev(), momentApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), reviewApiDev(), giftApiDev(), momentApiDev()],
 })

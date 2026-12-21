@@ -563,6 +563,12 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     ContentFileCreate: handlers.MarketFileCreate,
     ContentFile: handlers.MarketFiles,
     // corporate enquiries (enquiries.js) use the same metaobject shapes
+    ReviewDefinition: handlers.MarketDefinition,
+    ReviewCreateDefinition: handlers.MarketCreateDefinition,
+    ReviewObjects: handlers.MarketObjects,
+    ReviewObjectCreate: handlers.MarketObjectCreate,
+    ReviewObjectUpdate: handlers.MarketObjectUpdate,
+    ReviewObjectDelete: handlers.MarketObjectDelete,
     LeadDefinition: handlers.MarketDefinition,
     LeadCreateDefinition: handlers.MarketCreateDefinition,
     LeadObjects: handlers.MarketObjects,

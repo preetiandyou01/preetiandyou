@@ -10,6 +10,7 @@ import ProductCard from '../components/ProductCard';
 import ProductRow from '../components/ProductRow';
 import ReelsSection from '../components/ReelsSection';
 import RecentWork from '../components/RecentWork';
+import { StoreReviews } from '../components/Reviews';
 import FestiveBanner, { FestiveSnow } from '../components/FestiveSeason';
 import { Seo, SITE, STORE_FAQS, faqSchema, itemListSchema } from '../lib/seo';
 import { occasionsByMonth, productsForGift, giftLink, shortDate, RECIPIENTS } from '../data/giftFinder';
@@ -142,6 +143,25 @@ function SectionHead({ title, description, action, actionLabel = 'View all' }) {
 
 const HERO_ART = '/images/homepage/hero-gifts';
 
+// Under the hero buttons: real customer frames (the same photos as "Our recent work").
+const PROOF_THUMBS = ['mumma', 'couple-today-tomorrows', 'friends-forever', 'sunflower-birthday'];
+function HeroProof() {
+  const jump = (e) => {
+    const target = document.getElementById('rw-title');
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <a className="fr-proof" href="#rw-title" onClick={jump}>
+      <span className="fr-proof-faces" aria-hidden="true">
+        {PROOF_THUMBS.map((id) => <img key={id} src={`/images/recent-work/${id}.jpg`} alt="" width="34" height="34" loading="lazy" />)}
+      </span>
+      <span><b>Real frames, made for real customers.</b> See our recent work <ArrowRight size={13} /></span>
+    </a>
+  );
+}
+
 function Hero({ fromPrice }) {
   // Text set in Admin > Site content replaces the built-in hero copy, line by line.
   const hero = useSiteContent().hero || {};
@@ -163,6 +183,7 @@ function Hero({ fromPrice }) {
           <Link className="btn btn-primary btn-lg" to="/shop">Shop gifts <ArrowRight size={16} /></Link>
           <Link className="btn btn-glass btn-lg" to="/build-your-hamper">Build your hamper <Sparkles size={16} /></Link>
         </div>
+        <HeroProof />
 
         {/* Illustration on a white background; multiply blends the white into the page wash. */}
         <div className="fr-hero-stage">
@@ -414,6 +435,8 @@ export default function Home() {
       )}
 
       <RecentWork />
+
+      <StoreReviews />
 
       <ReelsSection />
 

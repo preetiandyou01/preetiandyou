@@ -10,6 +10,7 @@ import { giftApi, giftFormErrors } from '../lib/giftApi';
 import { Seo } from '../lib/seo';
 import { read, write } from '../lib/storage';
 import { customLabel } from '../lib/customiser';
+import WelcomeNudge from '../components/WelcomeNudge';
 import {
   blankAddress, validateAddress, toForm, addressLine, toCartAddress, deliveryWindow, cleanMobile,
 } from '../lib/checkoutAddress';
@@ -45,9 +46,10 @@ function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon }) {
     <div className="ck-price">
       <div className="ck-coupon">
         <p className="ck-side-label"><Tag size={14} /> Coupons</p>
+        <WelcomeNudge />
         {couponCode ? (
           <div className="ck-coupon-on">
-            <span><Check size={14} /> <b>{couponCode}</b> applied</span>
+            <span><Check size={14} /> <b>{couponCode}</b> {cart.discountCodes?.some((d) => d.code?.toUpperCase() === couponCode && d.applicable === false) ? 'saved' : 'applied'}</span>
             <button type="button" className="link" onClick={removeCoupon}>Remove</button>
           </div>
         ) : (

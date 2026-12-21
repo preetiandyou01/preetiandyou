@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import { ToastHost } from './Common';
+import WelcomeOffer from './WelcomeOffer';
 import { PAGE_BANNERS } from '../lib/siteImages';
 import { useSiteImage } from '../context/SiteImagesContext';
 
@@ -25,6 +26,7 @@ export default function Layout() {
       </main>
       <Footer />
       <ToastHost />
+      <WelcomeOffer />
       <ScrollRestoration />
     </>
   );

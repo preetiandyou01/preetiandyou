@@ -4,10 +4,11 @@ import seed from '../data/seed.json';
 import { KEYS, read, write, remove } from '../lib/storage';
 import { orderId } from '../lib/format';
 import * as shopify from '../lib/shopify';
+import { WELCOME, welcomeShortfall } from '../lib/offer';
 
 const StoreContext = createContext(null);
 
-const COUPONS = { NEW100: { type: 'flat', value: 100 } };
+const COUPONS = { NEW100: { type: 'flat', value: 100 }, [WELCOME.code]: { type: 'flat', value: WELCOME.amount, min: WELCOME.min } };
 // Customer accounts always use Shopify when Storefront credentials exist,
 // even when the catalogue is empty and the product grid is in demo mode.
 const customerApi = shopify.isShopifyConfigured;
@@ -93,7 +94,7 @@ function normalizeCustomer(customer) {
 function recalcLocalCart(lines, couponCode) {
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const coupon = COUPONS[couponCode];
-  const discount = coupon ? (coupon.type === 'flat' ? coupon.value : (subtotal * coupon.value) / 100) : 0;
+  const discount = coupon && !(coupon.min && subtotal < coupon.min) ? (coupon.type === 'flat' ? coupon.value : (subtotal * coupon.value) / 100) : 0;
   const discounted = Math.max(0, subtotal - discount);
   const shipping = 0; // Delivery is free on every order.
   return {
@@ -105,7 +106,7 @@ function recalcLocalCart(lines, couponCode) {
     total: discounted + shipping,
     totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
     currency: 'INR',
-    discountCodes: couponCode ? [{ code: couponCode, applicable: true }] : [],
+    discountCodes: couponCode ? [{ code: couponCode, applicable: discount > 0 }] : [],
     checkoutUrl: null,
   };
 }
@@ -240,7 +241,9 @@ export function StoreProvider({ children }) {
     async (handle) => {
       const local = getProduct(handle);
       if (local) return local;
-      if (dataSource === 'shopify') {
+      // Ask Shopify for this one product even before the whole catalogue has loaded:
+      // shoppers from an ad land straight on a product page.
+      if (dataSource === 'shopify' || shopify.isShopifyConfigured) {
         try {
           const product = await shopify.fetchProduct(handle);
           return product || null;
@@ -491,6 +494,11 @@ export function StoreProvider({ children }) {
           if (ok) {
             setCouponCode(normalized);
             toast('Coupon applied');
+          } else if (normalized === WELCOME.code && welcomeShortfall(next.subtotal) > 0) {
+            // Shopify keeps the code on the cart and applies it once the bag reaches the minimum.
+            setCouponCode(normalized);
+            toast(`${WELCOME.code} saved: add ₹${welcomeShortfall(next.subtotal)} more to unlock ₹${WELCOME.amount} off`, 'info');
+            return true;
           } else {
             // Put the previous coupon back instead of leaving a bad code on the cart.
             const restored = await shopify.setDiscountCodes(cart.id, couponCode ? [couponCode] : []).catch(() => null);
@@ -513,6 +521,29 @@ export function StoreProvider({ children }) {
       return false;
     },
     [cart.id, couponCode, toast, dataSource]
+  );
+
+  // Welcome popup: put the code on the bag (or keep it for the bag that is created next)
+  // without a "not valid" message while the bag is still under the minimum.
+  const holdCoupon = useCallback(
+    async (code) => {
+      const normalized = String(code || '').trim().toUpperCase();
+      if (!normalized) return false;
+      if (dataSource === 'shopify' && cart.id) {
+        try {
+          const next = await shopify.setDiscountCodes(cart.id, [normalized]);
+          setCart({ ...next, shipping: 0, discount: 0 });
+        } catch (error) {
+          toast(error.message, 'error');
+          return false;
+        }
+      } else if (dataSource !== 'shopify') {
+        setCart((prev) => recalcLocalCart(prev.lines, normalized));
+      }
+      setCouponCode(normalized);
+      return true;
+    },
+    [cart.id, dataSource, toast]
   );
 
   const removeCoupon = useCallback(async () => {
@@ -789,6 +820,7 @@ export function StoreProvider({ children }) {
       removeLine,
       clearCart,
       applyCoupon,
+      holdCoupon,
       removeCoupon,
       editAddress,
       toggleWishlist,
@@ -806,7 +838,7 @@ export function StoreProvider({ children }) {
     [
       products, hamperItems, categories, loading, cart, wishlist, user, orders, recent, couponCode, toasts,
       dataSource, toast, dismissToast, getProduct, getProductAsync, searchProducts, trackView, addToCart, addHamperToCart, goToCheckout,
-      updateQuantity, removeLine, clearCart, applyCoupon, removeCoupon, editAddress, toggleWishlist, login, register,
+      updateQuantity, removeLine, clearCart, applyCoupon, holdCoupon, removeCoupon, editAddress, toggleWishlist, login, register,
       logout, forgotPassword, resetPassword, updateProfile, addAddress, removeAddress, makeDefaultAddress, placeDemoOrder,
     ]
   );

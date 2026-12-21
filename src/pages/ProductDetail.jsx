@@ -11,6 +11,7 @@ import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import CollageBuilder from '../components/CollageBuilder';
 import RecentWork from '../components/RecentWork';
+import { ProductReviews } from '../components/Reviews';
 import { customiserFor } from '../lib/customiser';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
@@ -167,6 +168,8 @@ export default function ProductDetail() {
   const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India. ${summary}`;
   const hamperOnly = isHamperItem(product);
   const custom = hamperOnly ? null : customiserFor(product);
+  // Photo gifts get the "Our recent work" strip of real customer frames.
+  const isPersonalised = !hamperOnly && /photo|frame|polaroid|personalis|custom/i.test([product.productType, product.title, ...(product.tags || [])].join(' '));
   // A customised product carries its photos, name and message on the cart line.
   const addWithPhotos = async () => {
     if (!custom) return addToCart(product, variant, qty);
@@ -385,7 +388,7 @@ export default function ProductDetail() {
             <li><BadgeCheck size={18} strokeWidth={1.6} /><span><b>2 design options</b><small>Personalise it</small></span></li>
           </ul>
 
-          {custom && <RecentWork compact />}
+          {(custom || isPersonalised) && <RecentWork compact />}
 
           <div className="pdp-details">
             <Accordion title="Gift Description" defaultOpen>
@@ -418,6 +421,8 @@ export default function ProductDetail() {
               ))}
             </Accordion>
           </div>
+
+          {!hamperOnly && <ProductReviews product={product} />}
         </div>
       </div>
 
