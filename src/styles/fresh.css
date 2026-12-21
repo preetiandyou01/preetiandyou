@@ -660,3 +660,58 @@ body:has(.site-header)::before {
 .fr-proof-faces img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: #f6eef1; }
 .fr-proof-faces img + img { margin-left: -10px; }
 @media (max-width: 560px) { .fr-proof { font-size: 12px; text-align: left; } .fr-proof-faces img { width: 30px; height: 30px; } }
+
+/* Hero background slides: full-width pictures behind the hero text that
+   cross-fade every few seconds, with a soft wash so the text stays readable. */
+.fr-hero-top {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: clamp(36px, 4vw, 56px);
+}
+.fr-hero-bg {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * clamp(40px, 6vw, 72px));
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+.fr-hero-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.2s ease;
+}
+.fr-hero-bg img.is-on { opacity: 1; animation: fr-hero-zoom 7s ease-out forwards; }
+@keyframes fr-hero-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+.fr-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 46% 62% at 50% 48%, rgba(255, 249, 251, 0.86), rgba(255, 249, 251, 0.5) 72%, rgba(255, 249, 251, 0.18));
+}
+.fr-hero-dots { order: 10; display: flex; gap: 8px; margin-top: 18px; } /* shown under the buttons */
+.fr-hero-dots button {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px;
+  background: rgba(214, 36, 106, 0.28); cursor: pointer; transition: width 0.3s, background 0.3s;
+}
+.fr-hero-dots button.is-on { width: 22px; background: var(--primary); }
+@media (max-width: 760px) {
+  .fr-hero-bg::after { background: linear-gradient(rgba(255, 249, 251, 0.4), rgba(255, 249, 251, 0.72) 35%, rgba(255, 249, 251, 0.6)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-hero-bg img { transition: none; }
+  .fr-hero-bg img.is-on { animation: none; transform: none; }
+}
