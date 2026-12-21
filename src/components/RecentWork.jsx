@@ -3,8 +3,8 @@ import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import '../styles/recent-work.css';
 
 /*
- * "Our recent work": photos and short clips of real frames we designed and
- * printed for customers.
+ * "Our recent work": photos and short clips of real orders. One strip per
+ * set: frames (the default), jewellery, hampers and packing.
  * Photos: public/images/recent-work/ (900px, metadata stripped).
  * Clips: public/videos/recent-work/ (480px H.264, no sound, up to 12s, with a .jpg poster).
  */
@@ -37,17 +37,79 @@ const CLIPS = [
   ['frames-wall', 'Frames laid out for delivery'],
   ['bhawana-in-hand', 'Name frame in hand'],
   ['friends-forever-closeup', 'Friends forever, up close'],
-].map(([id, title]) => ({
-  id, title, video: `/videos/recent-work/${id}.mp4`, src: `/videos/recent-work/${id}.jpg`,
-}));
+].map(([id, title]) => clip(id, title));
+
+function clip(id, title) {
+  return { id, title, video: `/videos/recent-work/${id}.mp4`, src: `/videos/recent-work/${id}.jpg` };
+}
+const photo = (id, title) => ({ id, title, src: `/images/recent-work/${id}.jpg` });
 
 // A clip after every photo or two, so the strip moves as soon as it is seen.
-const WORK = [];
-for (let p = 0, c = 0; p < PHOTOS.length || c < CLIPS.length;) {
-  if (c < CLIPS.length) WORK.push(CLIPS[c++]);
-  if (p < PHOTOS.length) WORK.push(PHOTOS[p++]);
-  if (p < PHOTOS.length && p % 3 === 0) WORK.push(PHOTOS[p++]);
+function mix(photos, clips) {
+  const out = [];
+  for (let p = 0, c = 0; p < photos.length || c < clips.length;) {
+    if (c < clips.length) out.push(clips[c++]);
+    if (p < photos.length) out.push(photos[p++]);
+    if (p < photos.length && p % 3 === 0) out.push(photos[p++]);
+  }
+  return out;
 }
+
+const SETS = {
+  frames: {
+    kicker: 'made for real customers',
+    title: <>Our <span className="fr-accent">Recent Work</span></>,
+    text: 'Frames we designed and printed for our customers. Yours could be next.',
+    items: mix(PHOTOS, CLIPS),
+  },
+  jewellery: {
+    kicker: 'real pieces, real packing',
+    title: <>Jewellery, <span className="fr-accent">Up Close</span></>,
+    text: 'Every piece comes on our Preeti & You gift card, ready to give. Shot by us, not stock photos.',
+    items: mix([
+      photo('jw-hand-chain-card', 'Hand chain on our gift card'),
+      photo('jw-bow-set-card', 'Bow pendant and earrings'),
+      photo('jw-green-pendant-card', 'Green stone pendant'),
+      photo('jw-heart-pendant-card', 'Heart pendant'),
+      photo('jw-charm-hand-chain-card', 'Charm hand chain'),
+      photo('jw-bow-pendant-card', 'Bow pendant, ready to gift'),
+      photo('jw-heart-chain-card', 'Heart chain'),
+    ], [
+      clip('jw-cherry-set', 'Cherry earrings set'),
+      clip('jw-green-heart', 'Green heart pendant'),
+      clip('jw-butterfly-set', 'Butterfly necklace set'),
+      clip('jw-bangle', 'Rose gold bangle'),
+      clip('jw-hand-chain', 'Hand chain, up close'),
+      clip('jw-bow-set', 'Bow necklace set'),
+      clip('jw-clover-pendant', 'Clover pendant'),
+      clip('jw-necklace-set', 'Necklace and earrings set'),
+    ]),
+  },
+  hampers: {
+    kicker: 'opened on camera',
+    title: <>Hampers <span className="fr-accent">We Packed</span></>,
+    text: 'Real hampers for real birthdays: chocolates, jewellery, a photo and a card, all in one box.',
+    items: [
+      clip('hp-birthday-reveal', 'Happy Birthday hamper'),
+      clip('hp-chocolate-box', 'Golden chocolate hamper'),
+      clip('hp-birthday-open', 'Chocolates, bracelet and a photo'),
+      clip('hp-gift-box', 'Gift box, packed with love'),
+      clip('pk-packing-timelapse', 'One order, packed by hand'),
+    ],
+  },
+  packing: {
+    kicker: 'packed by hand',
+    title: <>How We <span className="fr-accent">Pack Your Gift</span></>,
+    text: 'Box, tissue, the little extras and a red ribbon. Every order is packed by hand, gift-ready.',
+    items: [
+      clip('pk-packing-timelapse', 'One order, packed in 14 seconds'),
+      clip('pk-ribbon', 'Tied with a red ribbon'),
+      clip('pk-scrunchie', 'Little extras inside'),
+      clip('pk-wrapped', 'Wrapped and ready'),
+      clip('pk-panda-wrap', 'Gift wrap, done'),
+    ],
+  },
+};
 
 /* Muted looping clip that only plays while it is on screen. */
 function Clip({ item }) {
@@ -66,7 +128,10 @@ function Clip({ item }) {
   return <video ref={ref} src={item.video} poster={item.src} muted loop playsInline preload="none" aria-label={item.title} />;
 }
 
-export default function RecentWork({ compact = false }) {
+export default function RecentWork({ compact = false, set = 'frames' }) {
+  const { kicker, title, text, items: WORK } = SETS[set] || SETS.frames;
+  // The home page links to #rw-title (the frames strip).
+  const titleId = `rw-title${set === 'frames' ? '' : `-${set}`}${compact ? '-pdp' : ''}`;
   const rowRef = useRef(null);
   const [open, setOpen] = useState(-1);
 
@@ -79,23 +144,23 @@ export default function RecentWork({ compact = false }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, WORK.length]);
 
   const scroll = (dir) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.8, behavior: 'smooth' });
   const item = WORK[open];
 
   return (
-    <section className={`rw ${compact ? 'rw-compact' : 'fr-section'}`} aria-labelledby={compact ? 'rw-title-pdp' : 'rw-title'}>
+    <section className={`rw ${compact ? 'rw-compact' : 'fr-section'}`} aria-labelledby={titleId}>
       <div className={compact ? '' : 'container'}>
         <div className="rw-head">
           <div>
-            {!compact && <span className="rw-kicker">made for real customers</span>}
-            <h2 id={compact ? 'rw-title-pdp' : 'rw-title'}>Our <span className="fr-accent">Recent Work</span></h2>
-            <p>Frames we designed and printed for our customers. Yours could be next.</p>
+            {!compact && <span className="rw-kicker">{kicker}</span>}
+            <h2 id={titleId}>{title}</h2>
+            <p>{text}</p>
           </div>
           <div className="rw-arrows">
-            <button type="button" onClick={() => scroll(-1)} aria-label="Previous frames"><ChevronLeft size={19} /></button>
-            <button type="button" onClick={() => scroll(1)} aria-label="More frames"><ChevronRight size={19} /></button>
+            <button type="button" onClick={() => scroll(-1)} aria-label="Previous"><ChevronLeft size={19} /></button>
+            <button type="button" onClick={() => scroll(1)} aria-label="More"><ChevronRight size={19} /></button>
           </div>
         </div>
         <ul className="rw-row" ref={rowRef}>

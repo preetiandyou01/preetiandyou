@@ -170,8 +170,13 @@ export default function ProductDetail() {
   const metaDescription = `${product.title} at ₹${Math.round(displayPrice)} with free delivery across India on orders of ₹500+. ${summary}`;
   const hamperOnly = isHamperItem(product);
   const custom = hamperOnly ? null : customiserFor(product);
-  // Photo gifts get the "Our recent work" strip of real customer frames.
-  const isPersonalised = !hamperOnly && /photo|frame|polaroid|personalis|custom/i.test([product.productType, product.title, ...(product.tags || [])].join(' '));
+  // Which strip of real photos and clips (RecentWork) suits this product.
+  const kindText = [product.productType, product.title, ...(product.tags || [])].join(' ');
+  const isPersonalised = !hamperOnly && /photo|frame|polaroid|personalis|custom/i.test(kindText);
+  const workSet = /hamper/i.test(kindText) ? 'hampers'
+    : (custom || isPersonalised) ? 'frames'
+    : /jewel|necklace|earring|bracelet|pendant|bangle|anklet|jhumka|hand ?chain/i.test(kindText) ? 'jewellery'
+    : 'packing';
   // A customised product carries its photos, name and message on the cart line.
   const addWithPhotos = async () => {
     if (!custom) return addToCart(product, variant, qty);
@@ -390,7 +395,7 @@ export default function ProductDetail() {
             <li><BadgeCheck size={18} strokeWidth={1.6} /><span><b>2 design options</b><small>Personalise it</small></span></li>
           </ul>
 
-          {(custom || isPersonalised) && <RecentWork compact />}
+          <RecentWork compact set={workSet} />
 
           <div className="pdp-details">
             <Accordion title="Gift Description" defaultOpen>

@@ -435,6 +435,7 @@ export default function Home() {
       )}
 
       <RecentWork />
+      <RecentWork set="packing" />
 
       <StoreReviews />
 
