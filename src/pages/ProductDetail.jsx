@@ -10,6 +10,7 @@ import { GLOW_BOX_HANDLE, isBox } from '../data/hamperBoxes';
 import { useSiteImage } from '../context/SiteImagesContext';
 import ProductRow from '../components/ProductRow';
 import CollageBuilder from '../components/CollageBuilder';
+import RecentWork from '../components/RecentWork';
 import { customiserFor } from '../lib/customiser';
 import { Breadcrumbs, SectionHead } from '../components/Common';
 import { discountPercent, slugify } from '../lib/format';
@@ -383,6 +384,8 @@ export default function ProductDetail() {
             <li><ShieldCheck size={18} strokeWidth={1.6} /><span><b>Secure checkout</b><small>Safe &amp; private</small></span></li>
             <li><BadgeCheck size={18} strokeWidth={1.6} /><span><b>2 design options</b><small>Personalise it</small></span></li>
           </ul>
+
+          {custom && <RecentWork compact />}
 
           <div className="pdp-details">
             <Accordion title="Gift Description" defaultOpen>
