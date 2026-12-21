@@ -143,6 +143,47 @@ function SectionHead({ title, description, action, actionLabel = 'View all' }) {
 
 const HERO_ART = '/images/homepage/hero-gifts';
 
+// Pictures that slide behind the hero text (made with Cloudflare Workers AI).
+const HERO_BG = '/images/homepage/hero-bg';
+const HERO_SLIDES = [
+  ['festive', 'Christmas gifts'],
+  ['hamper', 'Gift hamper'],
+  ['frames', 'Photo frames'],
+  ['jewellery', 'Jewellery'],
+];
+
+function HeroSlides() {
+  const [on, setOn] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => setOn((n) => (n + 1) % HERO_SLIDES.length), 5500);
+    return () => clearInterval(timer);
+  }, [on]); // a tap on a dot restarts the timer
+  return (
+    <>
+      <div className="fr-hero-bg" aria-hidden="true">
+        {HERO_SLIDES.map(([key], i) => (
+          <img
+            key={key}
+            className={i === on ? 'is-on' : ''}
+            src={`${HERO_BG}/${key}-1536.jpg`}
+            srcSet={`${HERO_BG}/${key}-800.jpg 800w, ${HERO_BG}/${key}-1536.jpg 1536w`}
+            sizes="100vw"
+            alt=""
+            decoding="async"
+            fetchPriority={i === 0 ? 'high' : 'low'}
+          />
+        ))}
+      </div>
+      <div className="fr-hero-dots">
+        {HERO_SLIDES.map(([key, label], i) => (
+          <button key={key} type="button" className={i === on ? 'is-on' : ''} aria-label={`Show ${label.toLowerCase()} picture`} aria-pressed={i === on} onClick={() => setOn(i)} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 // Under the hero buttons: real customer frames (the same photos as "Our recent work").
 const PROOF_THUMBS = ['mumma', 'couple-today-tomorrows', 'friends-forever', 'sunflower-birthday'];
 function HeroProof() {
@@ -168,6 +209,8 @@ function Hero({ fromPrice }) {
   return (
     <section className="fr-hero">
       <div className="container fr-hero-inner">
+        <div className="fr-hero-top">
+        <HeroSlides />
         <span className="fr-eyebrow">{hero.eyebrow || 'Personalised gifts & hampers for every occasion'}</span>
         <h1>
           {hero.title || 'Little gifts, big feelings.'}{' '}<br />
@@ -184,6 +227,7 @@ function Hero({ fromPrice }) {
           <Link className="btn btn-glass btn-lg" to="/build-your-hamper">Build your hamper <Sparkles size={16} /></Link>
         </div>
         <HeroProof />
+        </div>
 
         {/* Illustration on a white background; multiply blends the white into the page wash. */}
         <div className="fr-hero-stage">
