@@ -183,3 +183,85 @@
   .bh-box-ranges { margin-right: -16px; padding-right: 16px; }
   .bh-occasion { flex: 0 0 46%; }
 }
+
+/* ---- Easy hamper (WishHamper): tick gifts, budget, WhatsApp. Icon cards, no photos. ---- */
+.wh-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
+.wh-mode { display: grid; gap: 3px; text-align: left; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.wh-mode b { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; color: var(--ink); }
+.wh-mode b svg { color: var(--brand); }
+.wh-mode small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.wh-mode.is-active { border-color: var(--brand); box-shadow: 0 0 0 4px var(--primary-soft); background: #FFF9F7; }
+
+.wh { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; margin-top: 14px; }
+.wh-block { min-width: 0; }
+.wh-h { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; margin: 8px 0 4px; }
+.wh-sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+
+.wh-ideas { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+.wh-ideas::-webkit-scrollbar { display: none; }
+.wh-idea { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px; border: 1.5px dashed #F1C7BF; background: #FFF6F3; font-weight: 600; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.wh-idea.is-active { border-style: solid; border-color: var(--brand); background: var(--brand); color: #fff; }
+
+.wh-group { margin-top: 18px; }
+.wh-group h3 { font-size: 15.5px; font-weight: 700; margin: 0 0 9px; }
+.wh-group h3 small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.wh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.wh-item { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 118px; padding: 14px 10px 12px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; text-align: center; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.wh-item:hover { border-color: var(--line-strong); }
+.wh-item:active { transform: scale(.97); }
+.wh-emoji { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--blush); font-size: 26px; line-height: 1; }
+.wh-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.wh-tag { font-size: 11px; font-weight: 700; color: var(--brand); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; }
+.wh-tick { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--muted); font-size: 15px; line-height: 1; background: #fff; }
+.wh-item.is-on { border-color: var(--brand); background: #FFF6F3; box-shadow: 0 0 0 3px var(--primary-soft); }
+.wh-item.is-on .wh-emoji { background: #fff; }
+.wh-item.is-on .wh-tick { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.wh-choc { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #FFF4E8; border: 1px solid #F4DEC4; }
+.wh-choc p { margin: 0 0 8px; font-weight: 700; font-size: 14px; }
+.wh-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.wh-send { position: sticky; top: 90px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.wh-send .wh-h:first-child { margin-top: 0; }
+.wh-budget-input { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--muted); }
+.wh-budget-input input { width: 74px; border: 0; outline: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); }
+.wh-budget-input:focus-within { border-color: var(--brand); }
+.wh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.wh-row label, .wh-note { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.wh-note { margin-top: 10px; }
+.wh-note textarea { resize: vertical; min-height: 58px; }
+.wh-summary { margin: 6px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--cream); }
+.wh-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wh-summary li { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+.wh-summary li small { color: var(--muted); font-weight: 600; }
+.wh-empty { margin: 0; font-size: 13px; color: var(--muted); }
+.wh-total { display: flex; justify-content: space-between; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 14px; }
+.wh .btn-primary.wh-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #1FA855; border-color: #1FA855; color: #fff; box-shadow: 0 8px 20px rgba(31, 168, 85, .28); }
+.wh .btn-primary.wh-cta:hover { background: #178A45; border-color: #178A45; }
+.wh-cta.is-disabled { opacity: .5; cursor: not-allowed; }
+.wh-hint { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.wh-hint svg { color: var(--brand); flex: none; margin-top: 2px; }
+
+@media (max-width: 900px) {
+  .wh { grid-template-columns: 1fr; }
+  .wh-send { position: static; }
+}
+@media (max-width: 560px) {
+  .wh-modes { gap: 8px; }
+  .wh-mode { padding: 11px 12px; }
+  .wh-mode b { font-size: 14px; }
+  .wh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wh-item { min-height: 108px; padding: 12px 6px 10px; border-radius: 16px; }
+  .wh-emoji { width: 42px; height: 42px; font-size: 22px; }
+  .wh-name { font-size: 12px; }
+  .wh-tag { font-size: 10px; padding: 1px 6px; }
+  .wh-tick { width: 19px; height: 19px; top: 6px; right: 6px; font-size: 13px; }
+  .wh-row { grid-template-columns: 1fr; }
+}
+/* On phones the send box is far below the list, so a bar keeps the next step in reach. */
+.wh-bar { display: none; }
+@media (max-width: 900px) {
+  .wh-bar { position: fixed; left: 10px; right: 78px; bottom: 12px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--ink); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); font-size: 13.5px; }
+  .wh-bar .btn { padding: 9px 16px; min-height: 0; border-radius: 999px; font-size: 13.5px; white-space: nowrap; }
+  .wh { padding-bottom: 70px; }
+}
