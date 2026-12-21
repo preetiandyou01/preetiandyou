@@ -1044,3 +1044,125 @@
 .dl-card-swatch span { filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
 .dl-card-swatch > span { display: none; }
 .dgp-pass { font-family: ui-monospace, Menlo, Consolas, monospace; padding: 1px 8px; border-radius: 6px; background: #fff4d6; }
+
+/* ================= royal entrance (wedding invitation) =================
+   gate → doors open → walk in → curtains part → gone. See Entrance in Invitation.jsx. */
+.re { position: fixed; inset: 0; z-index: 6; overflow: hidden; background: #12060a; font-family: 'Cormorant Garamond', serif; --gold: #e2bc5c; --gold-d: #9c7424; }
+.re-gone { opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+
+/* the world in front of the curtains: sky, palace wall, arch, doors */
+.re-world { position: absolute; inset: 0; transform-origin: 50% 46%; transition: transform 1.5s cubic-bezier(.55,.05,.35,1), opacity .55s ease .95s; }
+.re-inside .re-world, .re-curtains .re-world, .re-gone .re-world { transform: scale(4.2); opacity: 0; }
+.re-sky { position: absolute; inset: 0; background:
+  radial-gradient(1.5px 1.5px at 12% 14%, #fff8 50%, transparent), radial-gradient(1px 1px at 32% 8%, #fff9 50%, transparent),
+  radial-gradient(1.5px 1.5px at 78% 12%, #fff8 50%, transparent), radial-gradient(1px 1px at 90% 26%, #fff7 50%, transparent),
+  radial-gradient(1px 1px at 60% 4%, #fff9 50%, transparent),
+  radial-gradient(120% 70% at 50% 0%, #3b0f2a 0%, #1a0714 55%, #0d0409 100%); }
+
+/* sandstone palace wall with a jali pattern */
+.re-wall { position: absolute; left: 50%; bottom: 0; width: max(100vw, 560px); height: 92%; transform: translateX(-50%);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 2 L42 22 L22 42 L2 22Z' fill='none' stroke='%23a9803d' stroke-opacity='.28' stroke-width='1.4'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23a9803d' fill-opacity='.22'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #e9cf9c 0%, #d8b274 55%, #b98d4f 100%);
+  box-shadow: inset 0 40px 60px -30px rgba(0,0,0,.45);
+  clip-path: polygon(0 5%, 8% 5%, 8% 0, 14% 0, 14% 5%, 86% 5%, 86% 0, 92% 0, 92% 5%, 100% 5%, 100% 100%, 0 100%); }
+
+.re-plaque { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; color: #5a1220; }
+.re-plaque small { font-size: 15px; letter-spacing: .2em; color: #8a1d2c; }
+.re-plaque b { font-size: clamp(24px, 6.5vw, 34px); font-weight: 700; }
+.re-plaque i { font-weight: 500; color: #9c7424; }
+
+/* the pointed Mughal arch holding the doors */
+.re-arch { --w: min(70vw, 330px, 35vh); position: absolute; left: 50%; bottom: 14%; width: var(--w); height: calc(var(--w) * 1.55); transform: translateX(-50%); perspective: 1400px;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  box-shadow: 0 0 0 16px #8a1d2c, 0 0 0 22px #e2bc5c, 0 0 0 26px #6d1420, 0 30px 80px rgba(0,0,0,.55); }
+.re-light { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  background: radial-gradient(60% 50% at 50% 42%, #fff6d6 0%, #ffd27a 30%, #e2933a 62%, #7a2a10 100%); }
+.re-light::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,240,200,.35) 0 4deg, transparent 4deg 12deg); animation: reRays 14s linear infinite; }
+.re-chandelier { position: absolute; left: 50%; top: 14%; width: 70px; height: 46px; transform: translateX(-50%); border-radius: 0 0 50% 50%;
+  background: radial-gradient(circle at 50% 30%, #fff 0 10%, transparent 12%), repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 2px, transparent 2px 9px); filter: drop-shadow(0 0 12px #fff3c4); opacity: .85; }
+.re-door { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 1.7s cubic-bezier(.6,.04,.28,1); backface-visibility: hidden;
+  background:
+    radial-gradient(circle, #f1d48a 0 2.2px, transparent 2.8px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(0,0,0,.35), transparent 18%, transparent 82%, rgba(0,0,0,.35)),
+    linear-gradient(180deg, #7a2a14 0%, #5b1d0c 50%, #3e1206 100%);
+  box-shadow: inset 0 0 0 10px #3a1206, inset 0 0 0 13px #c79b4b, inset 0 0 0 26px #5b1d0c, inset 0 0 0 28px #c79b4b, inset 0 0 50px rgba(0,0,0,.6); }
+.re-door::before { content: ''; position: absolute; left: 22%; right: 22%; top: 18%; bottom: 52%; border: 2px solid #c79b4b; border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
+  background: radial-gradient(circle at 50% 60%, #b98a3a 0 6%, transparent 7%), repeating-radial-gradient(circle at 50% 60%, transparent 0 9px, rgba(199,155,75,.4) 9px 10px); }
+.re-door::after { content: ''; position: absolute; left: 22%; right: 22%; top: 56%; bottom: 10%; border: 2px solid #c79b4b; border-radius: 6px;
+  background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(199,155,75,.35) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(199,155,75,.35) 10px 11px); }
+.re-door.l { left: 0; transform-origin: left center; }
+.re-door.r { right: 0; transform-origin: right center; }
+.re-ring { position: absolute; top: 50%; width: 22px; height: 22px; border: 4px solid #e2bc5c; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.re-door.l .re-ring { right: 10px; }
+.re-door.r .re-ring { left: 10px; }
+.re-doors .re-door.l, .re-inside .re-door.l { transform: rotateY(-112deg); }
+.re-doors .re-door.r, .re-inside .re-door.r { transform: rotateY(112deg); }
+.re-doors .re-arch, .re-inside .re-arch { box-shadow: 0 0 0 16px #8a1d2c, 0 0 0 22px #e2bc5c, 0 0 0 26px #6d1420, 0 0 140px 40px rgba(255,210,120,.65); transition: box-shadow 1.2s ease .4s; }
+
+/* marigold toran across the top of the arch */
+.re-toran { position: absolute; left: 50%; bottom: calc(14% + min(70vw, 330px, 35vh) * 1.55 + 18px); width: min(86vw, 420px); height: 14px; transform: translateX(-50%); display: flex; justify-content: space-between;
+  background: radial-gradient(circle, #ffb81c 0 5px, #e8740c 6px 7px, transparent 7.5px) 0 50% / 15px 15px repeat-x; }
+.re-toran i { position: relative; width: 12px; height: var(--h); margin-top: 7px; background: radial-gradient(circle, #ffc93c 0 4px, #e8740c 5px 6px, transparent 6.5px) 50% 0 / 12px 12px repeat-y; transform-origin: top; animation: reSway 3.2s ease-in-out infinite alternate; }
+.re-toran i:nth-child(even) { animation-delay: -1.6s; background-image: radial-gradient(circle, #fff1d0 0 4px, #f2b84b 5px 6px, transparent 6.5px); }
+.re-toran i::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 10px; height: 16px; transform: translateX(-50%); border-radius: 50% 50% 50% 0; background: #3f8a3a; rotate: -45deg; }
+
+/* diyas with flickering flames */
+.re-diya { position: absolute; bottom: 9%; width: 54px; height: 22px; border-radius: 0 0 50% 50%; background: linear-gradient(#c2642c, #7d3512); box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+.re-diya.l { left: calc(50% - min(35vw, 165px, 17.5vh) - 64px); }
+.re-diya.r { right: calc(50% - min(35vw, 165px, 17.5vh) - 64px); }
+.re-diya i { position: absolute; left: 50%; bottom: 16px; width: 14px; height: 26px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 75%, #fff 0 18%, #ffd54a 40%, #ff8a00 75%); box-shadow: 0 0 22px 10px rgba(255,170,40,.55); animation: reFlame .18s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.re-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #e8dcc6, #bfae92); box-shadow: inset 0 10px 20px rgba(0,0,0,.25); }
+.re-floor::before { content: ''; position: absolute; left: 50%; top: 18%; width: 120px; height: 40px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, #d81b60 0 14%, #ff9800 15% 30%, #ffeb3b 31% 44%, #8e24aa 45% 58%, transparent 60%); opacity: .8; }
+
+/* gold dust in the air */
+.re-dust i { position: absolute; left: var(--x); bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #ffe8a3; box-shadow: 0 0 8px 2px rgba(255,215,120,.7); animation: reDust var(--s) linear var(--d) infinite; }
+
+/* seal on the doors */
+/* centred with margins, because the seal's pulse animation owns transform */
+.re-seal { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(14% + min(70vw, 330px, 35vh) * .55); width: 176px; height: 210px; z-index: 3; }
+.re:not(.re-gate) .re-seal { opacity: 0; animation: none; transform: scale(1.4); pointer-events: none; }
+
+/* red velvet curtains behind the doorway */
+.re-drape { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 50%, #fff3cf, #e2a24a 60%, #5a1408); }
+.re-curtain { position: absolute; top: 0; bottom: 0; width: 51%; transition: transform 1.6s cubic-bezier(.55,.05,.3,1), filter 1.6s;
+  background:
+    linear-gradient(180deg, transparent 88%, #c79b4b 88% 89.2%, transparent 89.2% 90.4%, #c79b4b 90.4% 91%, transparent 91%),
+    repeating-linear-gradient(90deg, #4a0710 0, #8e1324 14px, #b31b30 22px, #7a0f1e 34px, #4a0710 46px);
+  box-shadow: inset 0 0 80px rgba(0,0,0,.55); }
+.re-curtain::after { content: ''; position: absolute; top: 0; bottom: 0; width: 18px; background: repeating-linear-gradient(180deg, #e2bc5c 0 6px, #9c7424 6px 8px); }
+.re-curtain.l { left: 0; transform-origin: left center; }
+.re-curtain.l::after { right: 0; }
+.re-curtain.r { right: 0; transform-origin: right center; }
+.re-curtain.r::after { left: 0; }
+.re-valance { position: absolute; left: 0; right: 0; top: 0; height: 13%; z-index: 2;
+  background:
+    radial-gradient(circle at 50% 0, transparent 0 34px, #c79b4b 35px 38px, transparent 39px) 0 100% / 76px 40px repeat-x,
+    repeating-linear-gradient(90deg, #5a0912 0, #9b1628 18px, #5a0912 36px); box-shadow: 0 10px 24px rgba(0,0,0,.5); border-bottom: 3px solid #e2bc5c; }
+.re-curtains .re-curtain.l, .re-gone .re-curtain.l { transform: translateX(-88%) scaleX(.55); filter: brightness(.7); }
+.re-curtains .re-curtain.r, .re-gone .re-curtain.r { transform: translateX(88%) scaleX(.55); filter: brightness(.7); }
+.re-curtains .re-drape, .re-gone .re-drape { background: transparent; transition: background .6s; }
+.re.re-curtains, .re.re-gone { background: transparent; transition: background .6s, opacity .7s ease; }
+.re-curtains .re-valance, .re-gone .re-valance { transform: translateY(-100%); transition: transform 1s ease .9s; }
+
+@keyframes reRays { to { transform: rotate(360deg); } }
+@keyframes reSway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes reFlame { from { transform: translateX(-50%) scale(1, 1) skewX(-2deg); } to { transform: translateX(-50%) scale(.92, 1.08) skewX(3deg); } }
+@keyframes reDust { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-105vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .re-world, .re-door, .re-curtain, .re-valance { transition-duration: .01ms !important; }
+  .re-light::before, .re-toran i, .re-diya i, .re-dust i { animation: none; }
+}
+/* layering and phone fixes for the royal entrance */
+.re-drape { z-index: 0; }
+.re-world { z-index: 1; }
+.re-arch { overflow: hidden; }
+.re-diya.l { left: max(8px, calc(50% - min(35vw, 165px, 17.5vh) - 62px)); }
+.re-diya.r { right: max(8px, calc(50% - min(35vw, 165px, 17.5vh) - 62px)); }
+.re-seal { width: 150px; height: 182px; bottom: calc(14% + min(70vw, 330px, 35vh) * .48); }
+.re-seal small { font-size: 26px; }
+.re-seal b { font-size: 19px; }
+.re-plaque { top: auto; bottom: calc(14% + min(70vw, 330px, 35vh) * 1.55 + 58px); }
+.re-diya { z-index: 1; }

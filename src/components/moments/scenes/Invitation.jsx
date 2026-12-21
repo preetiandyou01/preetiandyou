@@ -42,23 +42,62 @@ const Ornament = ({ flip }) => (
 
 const Flourish = () => <div className="wi-flourish" aria-hidden="true"><span /><b>❦</b><span /></div>;
 
-function Doors({ onOpen }) {
+// The royal entrance: a palace gate at dusk with carved doors, a marigold toran and diyas.
+// Tap the seal: the doors swing open on a flood of light, we walk through, and red velvet
+// curtains part on the invitation. All drawn in code (CSS), no photos.
+const ENTRANCE_STEPS = [
+  ['doors', 0], // doors swing open, light pours out
+  ['inside', 1700], // walk through the doorway
+  ['curtains', 2900], // the curtains part
+  ['gone', 4500], // the last of the curtains fades away
+];
+
+function Entrance({ onReveal, onDone }) {
   const run = useRun();
-  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState('gate');
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+  const [a, b] = [first(run.gift.toName), first(run.gift.fromName)];
   const tap = () => {
-    if (open) return;
+    if (step !== 'gate') return;
     run.start();
     run.sfx('whoosh');
-    run.sfx('chime', 0.4);
-    setOpen(true);
-    setTimeout(onOpen, 1500);
+    run.sfx('chime', 0.5);
+    ENTRANCE_STEPS.forEach(([name, at]) => {
+      timers.current.push(setTimeout(() => {
+        setStep(name);
+        if (name === 'curtains') { onReveal(); run.sfx('whoosh'); run.sfx('chime', 0.6); }
+      }, at));
+    });
+    timers.current.push(setTimeout(onDone, 5200));
   };
   return (
-    <div className={`wi-doors ${open ? 'open' : ''}`}>
-      <div className="wi-door l"><i /></div>
-      <div className="wi-door r"><i /></div>
-      <button type="button" className="wi-seal" onClick={tap} aria-label="Open the invitation">
-        <small>{run.gift.toName.split(/\s+/)[0][0]} &amp; {run.gift.fromName.split(/\s+/)[0][0]}</small>
+    <div className={`re re-${step}`}>
+      <div className="re-drape" aria-hidden="true">
+        <div className="re-curtain l" /><div className="re-curtain r" />
+        <div className="re-valance" />
+      </div>
+
+      <div className="re-world" aria-hidden="true">
+        <div className="re-sky" />
+        <div className="re-wall">
+          <p className="re-plaque"><small>॥ शुभ विवाह ॥</small><b>{a} <i>weds</i> {b}</b></p>
+          <div className="re-toran">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--h': `${[46, 62, 52, 70, 58, 70, 52, 62, 46][i]}px` }} />)}</div>
+          <div className="re-arch">
+            <div className="re-light"><span className="re-chandelier" /></div>
+            <div className="re-door l"><span className="re-ring" /></div>
+            <div className="re-door r"><span className="re-ring" /></div>
+          </div>
+          <div className="re-diya l"><i /></div>
+          <div className="re-diya r"><i /></div>
+          <div className="re-floor" />
+        </div>
+        <div className="re-dust">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 5) * 1.1}s`, '--s': `${6 + (i % 4) * 2}s` }} />)}</div>
+      </div>
+
+      <button type="button" className="wi-seal re-seal" onClick={tap} aria-label="Open the invitation">
+        <small>{a[0] || ''} &amp; {b[0] || ''}</small>
         <b>Tap to open</b>
         <span>❦</span>
       </button>
@@ -229,7 +268,8 @@ function Rsvp() {
 export default function Invitation({ cover: art }) {
   const run = useRun();
   const { gift, theme } = run;
-  const [open, setOpen] = useState(false);
+  const [entered, setEntered] = useState(false); // the entrance has finished
+  const [revealed, setRevealed] = useState(false); // the curtains are parting
   const [saving, setSaving] = useState(false);
   const photos = photoList(gift);
   const cover = photos[0]?.url;
@@ -242,10 +282,13 @@ export default function Invitation({ cover: art }) {
   const hashtag = inv.hashtag || `#${firstName(gift.toName)}Weds${firstName(gift.fromName)}`;
   const details = [['👗', 'Dress code', sec.dress], ['🚗', 'Travel and stay', sec.travel], ['🎁', 'Gifts', sec.gifts]].filter(([, , v]) => v);
 
-  if (!open) return <Doors onOpen={() => { setOpen(true); run.fire(); }} />;
+  const entrance = !entered && <Entrance onReveal={() => { setRevealed(true); run.fire(); }} onDone={() => setEntered(true)} />;
+  if (!revealed) return entrance;
 
   return (
-    // Deep red script on light themes, the theme's gold on dark ones (as on printed cards).
+    <>
+    {entrance}
+    {/* Deep red script on light themes, the theme's gold on dark ones (as on printed cards). */}
     <div className="wi-page" style={{ '--wi-red': isLightColor(theme.fg) ? theme.accent : '#9a1b2f' }}>
       <section className={`wi-cover ${art ? `has-art ${art.dark ? 'dark' : 'light'}` : ''}`} style={art ? { backgroundImage: `url("${art.src}")` } : undefined}>
         {inv.ganesh && <p className="wi-ganesh">॥ श्री गणेशाय नमः ॥</p>}
@@ -356,5 +399,6 @@ export default function Invitation({ cover: art }) {
         <p className="mo-made">Made with love on Preeti &amp; You · Turn your feelings into beautiful surprises</p>
       </Section>
     </div>
+    </>
   );
 }
