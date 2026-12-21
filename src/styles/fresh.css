@@ -646,3 +646,17 @@ body:has(.site-header)::before {
 
 @media (prefers-reduced-motion: reduce) {
 }
+
+/* Hero: link to real customer frames, under the buttons (Home.jsx HeroProof). */
+.fr-proof {
+  display: inline-flex; align-items: center; gap: 10px; margin: 16px auto 0; padding: 6px 14px 6px 6px;
+  border-radius: 999px; background: rgba(255, 255, 255, .8); border: 1px solid var(--line, #eadde3);
+  color: var(--ink); font-size: 13px; text-decoration: none; box-shadow: 0 4px 14px rgba(169, 19, 79, .08);
+}
+.fr-proof:hover { border-color: var(--primary); }
+.fr-proof b { font-weight: 700; }
+.fr-proof svg { vertical-align: -2px; color: var(--primary); }
+.fr-proof-faces { display: inline-flex; flex: none; }
+.fr-proof-faces img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: #f6eef1; }
+.fr-proof-faces img + img { margin-left: -10px; }
+@media (max-width: 560px) { .fr-proof { font-size: 12px; text-align: left; } .fr-proof-faces img { width: 30px; height: 30px; } }

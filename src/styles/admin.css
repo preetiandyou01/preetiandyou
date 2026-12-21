@@ -2662,3 +2662,12 @@ button.dash-kpi:focus-visible { outline: 2px solid var(--primary); outline-offse
 .biz-line-photos a.preview { width: 58px; height: 72px; border-color: var(--primary); }
 .biz-line-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .biz-line-photos small { position: absolute; right: 2px; bottom: 2px; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; padding: 0 4px; border-radius: 4px; }
+
+/* Admin > Reviews (ReviewsPanel.jsx) */
+.rvp-ask { display: grid; gap: 10px; }
+.rvp-msg { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f7f3f5; font-size: 13px; line-height: 1.5; word-break: break-word; }
+.rvp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rvp-body { margin: 8px 0 4px; white-space: pre-line; line-height: 1.5; }
+.rvp-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fff4e5; color: #7a4a00; white-space: nowrap; }
+.rvp-status.s-approved { background: #effaf3; color: #17643a; }
+.rvp-status.s-rejected { background: #f1f1f1; color: #666; }

@@ -6,6 +6,7 @@ import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
 import { Seo } from '../lib/seo';
 import { customLabel, readCustomAttributes } from '../lib/customiser';
+import WelcomeNudge from '../components/WelcomeNudge';
 
 // Lines added from Build Your Hamper carry a Hamper attribute naming their box.
 const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.value || '';
@@ -125,9 +126,10 @@ export default function Cart() {
             <div className="summary-row"><span>Delivery fee</span><b><span className="text-amber">FREE</span></b></div>
             <div className="summary-row total"><span>Total Amount</span><span>₹{Math.round(cart.total).toLocaleString('en-IN')}</span></div>
 
+            <WelcomeNudge />
             {couponCode ? (
               <div className="ck-coupon-on">
-                <span>✓ <b>{couponCode}</b> applied</span>
+                <span>✓ <b>{couponCode}</b> {cart.discountCodes?.some((d) => d.code?.toUpperCase() === couponCode && d.applicable === false) ? 'saved' : 'applied'}</span>
                 <button type="button" className="link" onClick={removeCoupon}>Remove</button>
               </div>
             ) : (

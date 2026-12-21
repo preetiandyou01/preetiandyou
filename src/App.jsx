@@ -21,6 +21,7 @@ import OrderSuccess from './pages/OrderSuccess';
 import Orders from './pages/Orders';
 import Invoice from './pages/Invoice';
 import Careers from './pages/Careers';
+import ReviewPage from './pages/Review';
 import GiftClaim from './pages/GiftClaim';
 import { DigitalGifts, MomentBuilder } from './pages/DigitalGifts';
 import MomentPage from './pages/Moment';
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
       { path: '/terms', element: <Terms /> },
       { path: '/privacy', element: <Privacy /> },
       { path: '/careers', element: <Careers /> },
+      { path: '/review', element: <ReviewPage /> },
       { path: '/gift', element: <GiftClaim /> },
       { path: '/gift/:code', element: <GiftClaim /> },
       { path: '/hiring', element: <Navigate to="/careers" replace /> },

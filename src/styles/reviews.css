@@ -1,0 +1,32 @@
+/* Customer reviews (src/components/Reviews.jsx) and the /review page. */
+.rv { margin: 26px 0 8px; padding-top: 18px; border-top: 1px solid var(--line, #eadde3); }
+.rv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.rv-head h2 { margin: 0 0 4px; font-size: 20px; color: var(--ink); }
+.rv-sum { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted, #6b6070); font-size: 14px; }
+.rv-stars { display: inline-flex; gap: 2px; color: #f5a524; vertical-align: middle; }
+.rv-list { display: grid; gap: 12px; margin-top: 14px; }
+.rv-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.rv-row::-webkit-scrollbar { display: none; }
+.rv-row .rv-card { flex: 0 0 290px; scroll-snap-align: start; }
+.rv-card { background: #fff; border: 1px solid var(--line, #eadde3); border-radius: 14px; padding: 14px 15px; }
+.rv-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rv-card h3 { margin: 8px 0 4px; font-size: 15px; color: var(--ink); }
+.rv-card p { margin: 6px 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink); white-space: pre-line; }
+.rv-card footer { font-size: 12.5px; color: var(--muted, #6b6070); }
+.rv-card footer a { color: var(--primary); }
+.rv-verified { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #1f8a4c; font-weight: 600; }
+.rv-form { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line, #eadde3); border-radius: 14px; background: #fffafc; }
+.rv-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.rv-form textarea { resize: vertical; }
+.rv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rv-rate { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; }
+.rv-rate legend { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; padding: 0; }
+.rv-rate button { border: 0; background: none; padding: 2px; color: #d8cdd2; cursor: pointer; }
+.rv-rate button.on { color: #f5a524; }
+.rv-note { margin: -4px 0 0; font-size: 12px; color: var(--muted, #6b6070); }
+.rv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rv-thanks { display: grid; gap: 4px; padding: 16px; border-radius: 14px; background: #effaf3; color: #17643a; }
+.rv-page { max-width: 640px; margin: 0 auto; padding: 28px 16px 60px; }
+.rv-page h1 { font-size: clamp(24px, 4vw, 32px); margin: 0 0 6px; color: var(--ink); }
+.rv-page > p { color: var(--muted, #6b6070); margin: 0 0 18px; }
+@media (max-width: 560px) { .rv-two { grid-template-columns: 1fr; } }
