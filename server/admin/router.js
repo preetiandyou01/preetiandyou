@@ -9,6 +9,7 @@ import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 import { createContentStore } from './content.js';
 import { createEnquiryStore } from './enquiries.js';
 import { createReviewStore } from './reviews.js';
+import { createCreatorStore } from './creators.js';
 import { createMomentStore } from './moments.js';
 
 const ACTIONS = {
@@ -50,6 +51,16 @@ const CONTENT_ACTIONS = {
 };
 
 // Corporate enquiries from the website form (enquiries.js)
+// Creator (influencer) program (creators.js)
+const CREATOR_ACTIONS = {
+  'creators.list': 'adminList',
+  'creators.approve': 'adminApprove',
+  'creators.status': 'adminSetStatus',
+  'creators.rate': 'adminSetRate',
+  'creators.payout': 'adminPayout',
+  'creators.delete': 'adminDelete',
+};
+
 // Customer reviews from the website (reviews.js)
 const REVIEW_ACTIONS = {
   'reviews.list': 'adminList',
@@ -113,6 +124,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
   const content = createContentStore({ env, fetchImpl, ...(now ? { now } : {}) });
   const leads = createEnquiryStore({ env, fetchImpl, ...(now ? { now } : {}) });
   const reviews = createReviewStore({ env, fetchImpl, ...(now ? { now } : {}) });
+  const creators = createCreatorStore({ env, fetchImpl, ...(now ? { now } : {}) });
   const moments = createMomentStore({ env, fetchImpl, ...(now ? { now } : {}) });
 
   return async function handler(req, res) {
@@ -165,6 +177,7 @@ export function createAdminHandler({ env = process.env, fetchImpl = fetch, now }
       if (CONTENT_ACTIONS[action]) return send(res, 200, await content[CONTENT_ACTIONS[action]](body));
       if (MOMENT_ACTIONS[action]) return send(res, 200, await moments[MOMENT_ACTIONS[action]](body));
       if (REVIEW_ACTIONS[action]) return send(res, 200, await reviews[REVIEW_ACTIONS[action]](body));
+      if (CREATOR_ACTIONS[action]) return send(res, 200, await creators[CREATOR_ACTIONS[action]](body));
       if (LEAD_ACTIONS[action]) return send(res, 200, await leads[LEAD_ACTIONS[action]](body));
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });

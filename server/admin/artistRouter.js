@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { readCookie, sessionSecret } from './auth.js';
 import { createActions } from './actions.js';
 import { createMarketplaceActions } from './marketplaceActions.js';
+import { createCreatorStore } from './creators.js';
 import { isShopifyAdminConfigured, ShopifyError, storeDomain } from './shopify.js';
 
 export const ARTIST_COOKIE = 'pay_artist';
@@ -103,6 +104,7 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.r
 export function createArtistHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
   const { artist: actions, directory } = createMarketplaceActions({ env, fetchImpl, now });
   const store = createActions({ env, fetchImpl, ...(now ? { now } : {}) });
+  const creators = createCreatorStore({ env, fetchImpl, ...(now ? { now } : {}) });
   const failed = new Map();
 
   return async function handler(req, res) {
@@ -143,6 +145,11 @@ export function createArtistHandler({ env = process.env, fetchImpl = fetch, now 
 
       // Any signed-in shopper (artist or not): their own Preeti & You coins.
       if (action === 'coins') return send(res, 200, await store.customerCoins({ customerId: session.customerId }));
+
+      // Creator (influencer) program: the shopper's own application, code and commission.
+      if (action === 'creator.me') return send(res, 200, await creators.me(session));
+      if (action === 'creator.apply') return send(res, 200, await creators.apply(body, session));
+      if (action === 'creator.upi') return send(res, 200, await creators.saveUpi(body, session));
 
       const method = ACTIONS[action];
       if (!method) return send(res, 404, { error: 'Unknown action.' });

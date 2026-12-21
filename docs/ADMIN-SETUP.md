@@ -29,7 +29,8 @@ Iske liye neeche ke steps ek baar karne hain.
    read_metaobjects, write_metaobjects,
    read_publications, write_publications,
    read_content, write_content,
-   read_files, write_files
+   read_files, write_files,
+   read_discounts, write_discounts
    ```
    `read_publications` / `write_publications` artist products ko approve karke Online Store + Headless par publish karne ke liye zaroori hain.
    `read_files` / `write_files` photos upload karne ke liye zaroori hain: blog cover photo, Site images, aur artist/vendor product photos.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, Briefcase, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
+  ArrowLeft, BadgePercent, Briefcase, FileText, Gift, Image as ImageIcon, Type, LayoutDashboard, Lock, LogOut, Megaphone, Menu, Package, PanelLeftClose, PanelLeftOpen, Palette,
   Plus, Search, Settings, ShoppingBag, Smartphone, Star, Store, Users, Wallet, X,
 } from 'lucide-react';
 import SocialStudio from '../components/admin/SocialStudio';
@@ -16,6 +16,7 @@ import ArtistsPanel from '../components/admin/ArtistsPanel';
 import BlogPanel from '../components/admin/BlogPanel';
 import LeadsPanel from '../components/admin/LeadsPanel';
 import ReviewsPanel from '../components/admin/ReviewsPanel';
+import CreatorsPanel from '../components/admin/CreatorsPanel';
 import DigitalGiftsPanel from '../components/admin/DigitalGiftsPanel';
 import SiteContentPanel from '../components/admin/SiteContentPanel';
 import { adminApi } from '../lib/adminApi';
@@ -34,6 +35,7 @@ const TABS = [
   { id: 'products', label: 'Products & Stock', icon: Package, live: true, group: 'General', badge: 'lowStock' },
   { id: 'leads', label: 'Leads', icon: Briefcase, live: true, group: 'General', badge: 'newLeads' },
   { id: 'reviews', label: 'Reviews', icon: Star, live: true, group: 'General', badge: 'newReviews' },
+  { id: 'creators', label: 'Creators', icon: BadgePercent, live: true, group: 'Grow', badge: 'newCreators' },
   { id: 'digital', label: 'Digital gifts', icon: Smartphone, live: true, group: 'General', badge: 'digitalWaiting' },
   { id: 'artists', label: 'Artists', icon: Palette, live: true, group: 'General' },
   { id: 'expenses', label: 'Kharcha & Profit', icon: Wallet, live: true, group: 'General' },
@@ -59,6 +61,7 @@ export default function Admin() {
   const [badges, setBadges] = useState({});
   // Keep the leads badge when the dashboard reports its own numbers.
   const onSummary = useCallback((summary) => setBadges((b) => ({ ...b, ...summary })), []);
+  const setCreatorCount = useCallback((n) => setBadges((b) => ({ ...b, newCreators: n })), []);
 
   // New corporate enquiries show as a badge on the Leads tab.
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function Admin() {
     let alive = true;
     adminApi('leads.list').then((r) => alive && setBadges((b) => ({ ...b, newLeads: r.newCount }))).catch(() => {});
     adminApi('reviews.list').then((r) => alive && setBadges((b) => ({ ...b, newReviews: r.pendingCount }))).catch(() => {});
+    adminApi('creators.list').then((r) => alive && setBadges((b) => ({ ...b, newCreators: r.pendingCount }))).catch(() => {});
     adminApi('moments.list').then((r) => alive && setBadges((b) => ({ ...b, digitalWaiting: r.waiting }))).catch(() => {});
     return () => { alive = false; };
   }, [mode]);
@@ -254,6 +258,8 @@ export default function Admin() {
             <ProductsPanel key={intent?.at || 'products'} intent={intent} />
           ) : current.id === 'leads' ? (
             <LeadsPanel onCount={(n) => setBadges((b) => ({ ...b, newLeads: n }))} />
+          ) : current.id === 'creators' ? (
+            <CreatorsPanel onCount={setCreatorCount} />
           ) : current.id === 'reviews' ? (
             <ReviewsPanel onCount={(n) => setBadges((b) => ({ ...b, newReviews: n }))} />
           ) : current.id === 'digital' ? (

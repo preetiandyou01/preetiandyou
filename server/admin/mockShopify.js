@@ -53,6 +53,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     ['token-riya', { id: 'gid://shopify/Customer/riya', email: 'riya@example.com' }],
   ]);
   const metaobjects = []; // { id, type, handle, updatedAt, fields }
+  const discounts = []; // creator codes made by CreatorDiscountCreate
   const definitions = new Set();
   const definitionFields = new Map();
   const publications = [
@@ -78,7 +79,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     return null;
   };
 
-  function addOrder({ name, customer, items, paid, createdAt, tags = [], cancelled = false, shipping = 0, discount = 0 }) {
+  function addOrder({ name, customer, items, paid, createdAt, tags = [], cancelled = false, shipping = 0, discount = 0, discountCodes = [] }) {
     const lineItems = items.map(({ v, title, quantity, price, attributes = [] }) => ({
       title: title || variantById(v)?.p.title,
       customAttributes: attributes,
@@ -114,6 +115,8 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
         : null,
       shippingAddress: { name: customer?.displayName, address1: 'Sector 12', city: 'Gurugram', zip: '122001', province: 'HR', phone: customer?.phone },
       lineItems: { nodes: lineItems },
+      discountCodes,
+      currentSubtotalPriceSet: { shopMoney: { amount: (total - shipping).toFixed(2) } },
     };
     orders.unshift(order);
     if (customer) {
@@ -563,6 +566,24 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     ContentFileCreate: handlers.MarketFileCreate,
     ContentFile: handlers.MarketFiles,
     // corporate enquiries (enquiries.js) use the same metaobject shapes
+    CreatorDefinition: handlers.MarketDefinition,
+    CreatorCreateDefinition: handlers.MarketCreateDefinition,
+    CreatorObjects: handlers.MarketObjects,
+    CreatorObjectCreate: handlers.MarketObjectCreate,
+    CreatorObjectUpdate: handlers.MarketObjectUpdate,
+    CreatorObjectDelete: handlers.MarketObjectDelete,
+    CreatorOrders: ({ query }) => {
+      const from = String(query || '').match(/created_at:>=(\S+)/)?.[1];
+      return { orders: page(orders.filter((o) => !from || o.createdAt.slice(0, 10) >= from)) };
+    },
+    CreatorDiscountCreate: ({ basicCodeDiscount }) => {
+      if (discounts.some((d) => d.code === basicCodeDiscount.code)) return { discountCodeBasicCreate: ok({ codeDiscountNode: null, userErrors: [{ field: ['code'], message: 'Code must be unique.' }] }) };
+      const d = { id: gid('DiscountCodeNode'), ...basicCodeDiscount, active: true };
+      discounts.push(d);
+      return { discountCodeBasicCreate: ok({ codeDiscountNode: { id: d.id } }) };
+    },
+    CreatorDiscountOn: ({ id }) => { const d = discounts.find((x) => x.id === id); if (d) d.active = true; return { discountCodeActivate: ok({ codeDiscountNode: d ? { id } : null }) }; },
+    CreatorDiscountOff: ({ id }) => { const d = discounts.find((x) => x.id === id); if (d) d.active = false; return { discountCodeDeactivate: ok({ codeDiscountNode: d ? { id } : null }) }; },
     ReviewDefinition: handlers.MarketDefinition,
     ReviewCreateDefinition: handlers.MarketCreateDefinition,
     ReviewObjects: handlers.MarketObjects,
@@ -627,5 +648,5 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
     return json(200, { data: handler(JSON.parse(JSON.stringify(variables || {}))) });
   }
 
-  return { fetch: mockFetch, calls, addOrder, settings, state: { products, orders, customers, expenses, metaobjects, published, blogs, articles } };
+  return { fetch: mockFetch, calls, addOrder, settings, state: { products, orders, customers, expenses, metaobjects, published, blogs, articles, discounts } };
 }
