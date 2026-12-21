@@ -144,8 +144,9 @@ test('reviews admin actions need a signed-in owner', async () => {
 
 test('welcome offer shortfall', () => {
   assert.equal(WELCOME.code, 'WELCOME100');
-  assert.equal(welcomeShortfall(299), 200);
-  assert.equal(welcomeShortfall(499), 0);
+  assert.equal(welcomeShortfall(299), 301);
+  assert.equal(welcomeShortfall(599), 1);
+  assert.equal(welcomeShortfall(600), 0);
   assert.equal(welcomeShortfall(898), 0);
   assert.equal(welcomeShortfall(0), WELCOME.min);
 });

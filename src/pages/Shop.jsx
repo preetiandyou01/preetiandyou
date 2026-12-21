@@ -182,8 +182,8 @@ export default function Shop() {
   return (
     <div className="container">
       <Seo
-        title={search ? `Search: ${search}` : `Buy ${seoName} Online – Free Delivery`}
-        description={`Shop ${seoName.toLowerCase()} online at Preeti & You. ${filtered.length ? `${filtered.length} gifts ` : 'Gifts '}including photo frames, polaroids, hampers and jewellery, with free delivery across India.`}
+        title={search ? `Search: ${search}` : `Buy ${seoName} Online – Free Delivery ₹500+`}
+        description={`Shop ${seoName.toLowerCase()} online at Preeti & You. ${filtered.length ? `${filtered.length} gifts ` : 'Gifts '}including photo frames, polaroids, hampers and jewellery, with free delivery across India on orders of ₹500+.`}
         path={seoPath}
         noindex={Boolean(search || section)}
         schema={[

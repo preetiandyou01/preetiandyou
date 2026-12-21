@@ -34,7 +34,7 @@ const PERKS = [
 const FAQS = [
   ['Who can join?', 'Anyone who makes content on Instagram, YouTube or Facebook, big or small. We look at your page and approve within 2–3 days.'],
   ['How much do I earn?', `${CREATOR_RATE}% of the order value (after your follower's discount, without delivery) on every order that uses your code.`],
-  ['What do my followers get?', `${FOLLOWER_OFF}% off their order with your code. Delivery is free across India.`],
+  ['What do my followers get?', `${FOLLOWER_OFF}% off their order with your code. Delivery is free across India on orders of ₹500+.`],
   ['When do I get paid?', 'Commission counts once the order is paid (for Cash on Delivery, after delivery). We pay it to your UPI ID; you can see every payment in your dashboard.'],
   ['What if an order is cancelled?', 'Cancelled orders do not earn commission. Your dashboard shows each order and its status.'],
   ['Do I need to buy anything or pay to join?', 'No. Joining is free.'],
@@ -130,7 +130,7 @@ export default function Creators() {
 
       <section className="cr-section" aria-labelledby="cr-share-title">
         <h2 id="cr-share-title">Gifts your followers will want</h2>
-        <p className="cr-lead">Real frames we made for real customers. Personalised with their photos, delivered free across India.</p>
+        <p className="cr-lead">Real frames we made for real customers. Personalised with their photos, delivered free across India on orders of ₹500+.</p>
         <div className="cr-gallery">
           {PHOTOS.map((p) => <img key={p} src={`/images/recent-work/${p}.jpg`} alt="A personalised photo frame made by Preeti & You" loading="lazy" width="300" height="300" />)}
         </div>

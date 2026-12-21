@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { orderCustomer } from './orderCustomer.js';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { validateAddress, tidyAddress, toCartAddress, cleanMobile } from '../../src/lib/checkoutAddress.js';
+import { deliveryFee } from '../../src/lib/delivery.js';
 
 export const GIFT_TYPE = 'gift_link';
 export const GIFT_STATUSES = ['waiting', 'claimed', 'cancelled'];
@@ -172,7 +173,11 @@ export function createGiftStore({ env = process.env, fetchImpl = fetch, now = ()
       message: g.message,
       surprise: g.surprise,
       lines,
-      total: lines.reduce((a, l) => a + l.price * l.quantity, 0),
+      ...(() => {
+        const items = lines.reduce((a, l) => a + l.price * l.quantity, 0);
+        const shipping = deliveryFee(items); // free from ₹500
+        return { shipping, total: items + shipping };
+      })(),
       createdAt: created.toISOString(),
       expiresAt: new Date(created.getTime() + GIFT_DAYS * 86_400_000).toISOString(),
     };
@@ -230,6 +235,7 @@ export function createGiftStore({ env = process.env, fetchImpl = fetch, now = ()
             customer: await orderCustomer(gql, { firstName: ship.firstName, lastName: ship.lastName, phone: ship.phone, tags: ['gift-receiver'] }),
             shippingAddress: ship,
             customAttributes: [{ key: 'Gift link', value: gift.code }, { key: 'Gift from', value: gift.sender.name }],
+            ...(gift.shipping > 0 ? { shippingLines: [{ title: 'Delivery', priceSet: inr(gift.shipping) }] } : {}),
             lineItems: gift.lines.map((l) => ({
               variantId: l.variantId,
               quantity: l.quantity,

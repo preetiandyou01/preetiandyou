@@ -3,6 +3,7 @@ import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteImage } from '../context/SiteImagesContext';
 import { discountPercent } from '../lib/format';
+import { DELIVERY } from '../lib/delivery';
 
 const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
@@ -74,7 +75,7 @@ export default function ProductCard({ product, showQuickAdd = true }) {
         </div>
         {lowStock && !soldOut
           ? <div className="pc-meta pc-meta-alert">Only {stockLeft} left</div>
-          : <div className="pc-meta">Free delivery</div>}
+          : <div className="pc-meta">{Number(product.price) >= DELIVERY.freeFrom ? 'Free delivery' : `Free delivery on ₹${DELIVERY.freeFrom}+`}</div>}
         {showQuickAdd && (
           <button type="button" className="pc-add" disabled={soldOut} onClick={quickAdd} aria-label={`${quickLabel}: ${product.title}`}>
             {hasChoices || soldOut ? quickLabel : <><ShoppingBag size={14} strokeWidth={2} aria-hidden="true" /> Add to Cart</>}

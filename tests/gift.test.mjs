@@ -83,3 +83,13 @@ test('the public endpoint answers JSON and rejects unknown actions', async () =>
   assert.equal((await call('view', { code: made.body.code })).body.gift.to, 'Riya');
   assert.equal((await call('nope', {})).status, 404);
 });
+
+test('a small gift (under ₹500) adds ₹100 delivery to the total and the order', async () => {
+  const { shop, store } = setup();
+  const cheap = shop.state.products.find((p) => Number(p.variants[0].price) < 500).variants[0];
+  const made = await store.create({ ...sender, lines: [{ variantId: cheap.id, quantity: 1, attributes: [] }] });
+  assert.equal(made.total, Number(cheap.price) + 100);
+  await store.claim({ code: made.code, address });
+  const call = shop.calls.filter((c) => c.name === 'GiftOrderCreate').pop();
+  assert.equal(call.variables.order.shippingLines[0].priceSet.shopMoney.amount, '100.00');
+});

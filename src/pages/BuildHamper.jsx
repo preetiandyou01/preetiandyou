@@ -246,7 +246,7 @@ export default function BuildHamper() {
     <div className="container bh-page">
       <Seo
         title="Build Your Own Gift Hamper"
-        description="Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with chocolates, perfumes, flowers, soft toys, jewellery, beauty and more. Free delivery across India."
+        description="Make your own gift hamper: pick a Birthday, Love, Sorry or Christmas box with fairy lights, then fill it with chocolates, perfumes, flowers, soft toys, jewellery, beauty and more. Free delivery across India on orders of ₹500+."
         path="/build-your-hamper"
         schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Build Your Hamper', path: '/build-your-hamper' }])}
       />
@@ -259,7 +259,7 @@ export default function BuildHamper() {
           <p>Choose a box for the occasion, fill it with the gifts they love, and we pack everything together with fairy lights, a ribbon and your message.</p>
           <ul className="bh-perks">
             {giftCount > 0 && <li><Gift size={15} /> {giftCount}+ gifts to pick from</li>}
-            <li><Truck size={15} /> Free delivery across India</li>
+            <li><Truck size={15} /> Free delivery on orders of ₹500+</li>
             <li><MessageCircle size={15} /> Photos &amp; details on WhatsApp</li>
           </ul>
         </div>
@@ -419,7 +419,7 @@ export default function BuildHamper() {
               {!occasion ? 'Step 1: choose a box.' : 'Step 2: add at least one gift.'}
             </p>
           )}
-          <p className="small text-muted bh-summary-note">Free delivery. Share your message for the card on WhatsApp after ordering.</p>
+          <p className="small text-muted bh-summary-note">Free delivery on orders of ₹500+. Share your message for the card on WhatsApp after ordering.</p>
         </aside>
       </div>
     </div>

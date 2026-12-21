@@ -6,7 +6,7 @@ import { WELCOME } from '../lib/offer';
 import '../styles/welcome-offer.css';
 
 /*
- * New-customer popup: ₹100 off a first order of ₹499+ (code WELCOME100 in Shopify).
+ * New-customer popup: ₹100 off a first order of ₹600+ (code WELCOME100 in Shopify).
  * Opens once after 12 seconds, at 45% scroll or when the mouse leaves the window,
  * whichever comes first; then not again for 3 days, and never after it is claimed
  * or for a signed-in customer who has ordered before. "Claim" puts the code on the bag.
@@ -92,7 +92,7 @@ export default function WelcomeOffer() {
         <span className="wo-icon" aria-hidden="true"><Gift size={30} /></span>
         <p className="wo-kicker">Welcome to Preeti &amp; You</p>
         <h2 id="wo-title"><span>₹{WELCOME.amount} OFF</span> your first order</h2>
-        <p className="wo-text">On orders of ₹{WELCOME.min} or more. Free delivery across India, always.</p>
+        <p className="wo-text">On orders of ₹{WELCOME.min} or more. Free delivery on orders of ₹500+.</p>
         <button type="button" className="wo-code" onClick={copy} aria-label={`Copy code ${WELCOME.code}`}>
           <b>{WELCOME.code}</b>
           {copied ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy</>}

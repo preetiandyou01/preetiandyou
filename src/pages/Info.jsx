@@ -15,7 +15,7 @@ function InfoPage({ title, eyebrow, children, hero = true, description, schema, 
   ].filter(Boolean);
   return (
     <div className="container">
-      <Seo title={title} description={description || `${title} — ${eyebrow || 'Preeti & You'}. Personalised gifts, photo frames, hampers and jewellery with free delivery across India.`} noindex={noindex} schema={schemas} path={pagePath} pageType={pageType} />
+      <Seo title={title} description={description || `${title} — ${eyebrow || 'Preeti & You'}. Personalised gifts, photo frames, hampers and jewellery with free delivery across India on orders of ₹500+.`} noindex={noindex} schema={schemas} path={pagePath} pageType={pageType} />
       <Breadcrumbs items={[{ label: title }]} />
       {hero && (
         <div className="info-hero">
@@ -49,7 +49,7 @@ export function About() {
     <div className="container about-page">
       <Seo
         title="Our Story – About Preeti & You"
-        description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India. Read our founder's story."
+        description="Preeti & You is a Delhi NCR gift brand making personalised photo frames, polaroids, gift hampers and jewellery, delivered free across India on orders of ₹500+. Read our founder's story."
         path="/about"
         pageType="AboutPage"
         schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
@@ -159,7 +159,7 @@ const faqs = [
 export function FAQ() {
   const [open, setOpen] = useState(0);
   return (
-    <InfoPage title="Frequently Asked Questions" crumb="FAQ" eyebrow="Quick Answers" description="Answers about Preeti & You gifts: prices, free delivery across India, delivery time, personalisation, returns and payment." schema={[faqSchema(faqs)]}>
+    <InfoPage title="Frequently Asked Questions" crumb="FAQ" eyebrow="Quick Answers" description="Answers about Preeti & You gifts: prices, free delivery on ₹500+, delivery time, personalisation, returns and payment." schema={[faqSchema(faqs)]}>
       <p>Everything you need to know about gifting with Preeti &amp; You. Can&apos;t find your answer? <Link className="link" to="/contact">Get in touch</Link>.</p>
       <div style={{ marginTop: 24 }}>
         {faqs.map(([question, answer], index) => (

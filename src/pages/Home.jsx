@@ -111,7 +111,7 @@ function CircleRail({ tiles, label }) {
 }
 
 const promises = [
-  { icon: Truck, title: 'Free delivery', text: 'all over India' },
+  { icon: Truck, title: 'Free delivery', text: 'on orders of ₹500+' },
   { icon: Camera, title: 'Made with', text: 'your photos' },
   { icon: Package, title: 'Build-your-own', text: 'gift hampers' },
   { icon: Gift, title: 'Gifts for', text: 'every occasion' },
@@ -176,7 +176,7 @@ function Hero({ fromPrice }) {
         <p className="fr-hero-text">
           {hero.text || <>
             Photo frames, polaroids, jewellery, crochet and hampers, made with your photos and words.
-            {fromPrice ? <> Starting at <b>{rupees(fromPrice)}</b>,</> : null} with free delivery across India.
+            {fromPrice ? <> Starting at <b>{rupees(fromPrice)}</b>,</> : null} with free delivery across India on orders of ₹500+.
           </>}
         </p>
         <div className="fr-hero-cta">
@@ -277,7 +277,7 @@ export default function Home() {
     <div className="fr-home">
       <Seo
         path="/"
-        description="Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery with free delivery on every order across India."
+        description="Shop personalised gifts online at Preeti & You: custom photo frames, polaroids, gift hampers and jewellery with free delivery across India on orders of ₹500+."
         schema={schema}
       />
 
@@ -500,7 +500,7 @@ export default function Home() {
               heart pendants, charm bracelets and necklace-and-earring sets.
             </p>
             <p>
-              Gifts are pocket-friendly, prices include taxes, and delivery is free on every order. They suit birthdays,
+              Gifts are pocket-friendly, prices include taxes, and delivery is free on orders of ₹500+. They suit birthdays,
               anniversaries, Raksha Bandhan, friendship days and surprises for her, him or couples. To personalise an
               order, message ‘GIFT’ on WhatsApp at {SITE.phone}.
             </p>
