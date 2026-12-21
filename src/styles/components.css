@@ -1498,3 +1498,28 @@
     gap: 12px;
   }
 }
+
+/* Floating WhatsApp chat: real logo, an online dot and a once-per-visit hello bubble. */
+.whatsapp-float { box-shadow: 0 10px 26px rgba(37, 211, 102, .42); animation: wa-pulse 2.6s ease-out 3; }
+.whatsapp-float svg { width: 30px; height: 30px; }
+.wa-online { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; border-radius: 50%; background: #FFD84D; border: 2px solid #fff; }
+@keyframes wa-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, .55), 0 10px 26px rgba(37, 211, 102, .42); }
+  70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0), 0 10px 26px rgba(37, 211, 102, .42); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0), 0 10px 26px rgba(37, 211, 102, .42); }
+}
+.wa-bubble {
+  position: fixed; right: 20px; bottom: 86px; z-index: 51;
+  display: grid; gap: 2px; max-width: 230px; padding: 11px 30px 11px 14px;
+  border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .16); font-size: 13.5px; line-height: 1.4;
+  animation: wa-in .35s var(--ease, ease-out);
+}
+.wa-bubble b { font-size: 12px; color: #128C4A; }
+.wa-bubble-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--cream, #f6f1ee); color: var(--muted); cursor: pointer; }
+@keyframes wa-in { from { transform: translateY(10px) scale(.96); } to { transform: none; } }
+@media (max-width: 900px) {
+  /* The button moves up above sticky buy bars (pages.css, revamp.css); the bubble follows. */
+  body:has(.ck-bar) .wa-bubble, body:has(.pdp-sticky) .wa-bubble { bottom: 152px; }
+}
+@media (prefers-reduced-motion: reduce) { .whatsapp-float, .wa-bubble { animation: none; } }
