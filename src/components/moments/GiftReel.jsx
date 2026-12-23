@@ -61,7 +61,7 @@ function beatsFor(def) {
       { id: 'haldi', img: w('rajasthani/haldi'), cap: 'A page for every function', body: <div className="gr-top"><small>Celebrations</small><b>Haldi</b><span>Fri, 12 Feb · 11:00 am</span></div> },
       { id: 'sangeet', img: w('rajasthani/sangeet'), light: true, cap: 'Each guest sees only their functions', body: <div className="gr-top gr-top-low"><small>Celebrations</small><b>Sangeet</b><span>Sat, 13 Feb · 6:00 pm</span></div> },
       { id: 'mandap', img: w('rajasthani/wedding'), cap: 'Map and calendar in one tap', body: <div className="gr-top"><small>Celebrations</small><b>Shubh Vivah</b><span>Sun, 14 Feb · 7:30 pm</span></div> },
-      { id: 'rsvp', img: w('six/makhmal-tex'), cap: 'Guests reply, you see the count', body: <div className="gr-mid"><b className="gr-serif">Will you join us?</b><span className="gr-reply on">Yes, we will be there</span><span className="gr-reply">Sorry, cannot come</span></div> },
+      { id: 'rsvp', img: w('rajasthani/dark'), light: true, cap: 'Guests reply, you see the count', body: <div className="gr-mid"><b className="gr-serif">Will you join us?</b><span className="gr-reply on">Yes, we will be there</span><span className="gr-reply">Sorry, cannot come</span></div> },
     ];
   }
   const [emoji, title, line] = PLAY[def.key] || ['🎁', def.inside[0], ''];
