@@ -1,6 +1,6 @@
 // Digital gifts ("moments"): the sender fills in names, photos and a letter, sees the whole
 // gift free, pays ₹199 on WhatsApp, and the owner switches it on from the admin. Then the
-// link works for the person it is for, for 90 days.
+// link works for the person it is for, for 90 days (wedding invitations: until a month after the wedding).
 // Each gift is one metaobject (type digital_gift, handle moment-<code>) holding the gift as
 // JSON plus a status (preview | live | off). Storefront access is off; only this server reads it.
 // The sender gets a private key with the link: with it they can preview and edit.
@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { cleanMobile } from '../../src/lib/checkoutAddress.js';
 import { orderCustomer } from './orderCustomer.js';
+import { FOODS, guestPhone, inviteExpiry, INVITE_LANGS, MAX_GUESTS, traditionOf, TRADITION_BY_ID } from '../../src/lib/wedding.js';
 import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_VIDEO_BY_ID, ROYAL_BY_ID, ROYAL_SHADES, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
 
 export const MOMENT_TYPE = 'digital_gift';
@@ -34,6 +35,7 @@ export function cleanMomentCode(value) {
 // Photos, voice notes and videos must be ones we uploaded to the store's own Shopify Files.
 export const MEDIA_URL = /^https:\/\/(cdn\.shopify\.com|[a-z0-9-]+\.myshopify\.com\/cdn|cdn\.mock)\/[^\s"'<>]+$/;
 const FILE_ID = /^gid:\/\/shopify\/(Video|GenericFile|MediaImage)\/\d+$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const list = (v) => (Array.isArray(v) ? v : String(v || '').split('\n'));
 
 /** One section the sender filled in, checked against its type. Empty sections come back empty. */
@@ -49,6 +51,29 @@ export function cleanSection(type, value) {
       .filter((x) => x.title || x.text)
       .map((x) => ({ ...x, title: x.title || x.when || 'A memory' }))
       .slice(0, L.max);
+  }
+  if (type === 'events') {
+    const L = SECTION_LIMITS.events;
+    const used = new Set();
+    return (Array.isArray(value) ? value : [])
+      .map((x) => ({
+        id: /^[a-z0-9]{1,8}$/.test(String(x?.id || '')) ? String(x.id) : '',
+        title: oneLine(x?.title, L.title),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(x?.date || '')) ? String(x.date) : '',
+        time: TIME.test(String(x?.time || '')) ? String(x.time) : '',
+        when: oneLine(x?.when, L.when), // free words, on invitations made before dates were split
+        text: text(x?.text, L.text),
+        map: MAP_URL.test(String(x?.map || '').trim()) ? String(x.map).trim() : '',
+      }))
+      .filter((x) => x.title && (x.date || x.when || x.text))
+      .slice(0, L.max)
+      // Guests and replies point at a function by its id, so each one needs its own.
+      .map((x) => {
+        let id = x.id;
+        for (let n = 1; !id || used.has(id); n += 1) id = `e${n}`;
+        used.add(id);
+        return { ...x, id };
+      });
   }
   if (type === 'quiz') {
     const L = SECTION_LIMITS.quiz;
@@ -130,12 +155,19 @@ export function cleanMomentInput(input = {}, now = new Date()) {
     finalLine: oneLine(input.finalLine, 160),
     song: MEDIA_URL.test(String(input.song?.url || '').trim()) ? { url: String(input.song.url).trim(), name: oneLine(input.song.name, 80) } : null,
     invite: def.invite ? {
-      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(input.invite?.time || '')) ? String(input.invite.time) : '',
+      time: TIME.test(String(input.invite?.time || '')) ? String(input.invite.time) : '',
       venue: oneLine(input.invite?.venue, 100),
       address: text(input.invite?.address, 200),
       map: MAP_URL.test(String(input.invite?.map || '').trim()) ? String(input.invite.map).trim() : '',
       hashtag: /^#?[\p{L}\p{N}_]{2,40}$/u.test(String(input.invite?.hashtag || '').trim()) ? `#${String(input.invite.hashtag).trim().replace(/^#/, '')}` : '',
-      ganesh: input.invite?.ganesh === true,
+      ganesh: input.invite?.ganesh === true, // show the blessing of their tradition
+      tradition: TRADITION_BY_ID[input.invite?.tradition] ? String(input.invite.tradition) : traditionOf(null).id,
+      lang: INVITE_LANGS.some((l) => l.id === input.invite?.lang) ? String(input.invite.lang) : 'en',
+      askFood: input.invite?.askFood === true,
+      contacts: (Array.isArray(input.invite?.contacts) ? input.invite.contacts : [])
+        .map((c) => ({ name: oneLine(c?.name, 40), phone: guestPhone(c?.phone) }))
+        .filter((c) => c.name && c.phone)
+        .slice(0, 2),
     } : null,
     sender: { name: oneLine(input.senderName || input.fromName, 60), phone: cleanMobile(input.senderPhone) },
   };
@@ -175,7 +207,7 @@ const safeEqual = (a, b) => {
 };
 
 /** The gift as the page shows it. Owners also get the state they need to pay or share. */
-export function momentView(m, { owner = false, now = new Date(), unlocked = false } = {}) {
+export function momentView(m, { owner = false, now = new Date(), unlocked = false, guestId = '' } = {}) {
   const expired = m.status === 'live' && m.expiresAt && new Date(m.expiresAt) < now;
   const state = expired ? 'expired' : m.status;
   const gift = {
@@ -202,7 +234,7 @@ export function momentView(m, { owner = false, now = new Date(), unlocked = fals
     return {
       state, owner: true, gift: { ...gift, video: m.video || null }, price: MOMENT_PRICE, expiresAt: m.expiresAt || '', createdAt: m.createdAt,
       senderPhone: m.sender?.phone || '', hasPassword: Boolean(m.pass), videoPending: Boolean(m.video && !m.video.url),
-      rsvps: m.rsvps || [],
+      rsvps: m.rsvps || [], guests: m.guests || [],
     };
   }
   if (state !== 'live') return { state, owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName } };
@@ -212,7 +244,26 @@ export function momentView(m, { owner = false, now = new Date(), unlocked = fals
   }
   // A password-locked gift shows only the names until the right password is given.
   if (m.pass && !unlocked) return { state: 'password', owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName, style: m.style || {} } };
-  return { state, owner: false, gift: { ...gift, answer: null }, expiresAt: m.expiresAt };
+  const guest = guestId ? (m.guests || []).find((g) => g.id === guestId) : null;
+  if (!guest) return { state, owner: false, gift: { ...gift, answer: null }, expiresAt: m.expiresAt };
+  // A guest's own link: their name, only the functions they are invited to, and the reply they gave.
+  // Their phone number and the rest of the list are never sent.
+  const reply = (m.rsvps || []).find((r) => r.guest === guest.id);
+  return {
+    state, owner: false, expiresAt: m.expiresAt,
+    gift: { ...gift, answer: null, sections: { ...gift.sections, ...(gift.sections.events ? { events: eventsFor(m, guest) } : {}) } },
+    guest: {
+      id: guest.id, name: guest.name,
+      reply: reply ? { attending: reply.attending, guests: reply.guests, events: reply.events || [], food: reply.food || '', message: reply.message } : null,
+    },
+  };
+}
+
+/** The functions a guest is invited to: the picked ones that still exist, or all of them. */
+function eventsFor(m, guest) {
+  const events = m.sections?.events || [];
+  const picked = events.filter((e) => guest?.events?.includes(e.id));
+  return picked.length ? picked : events;
 }
 
 /** One line for the admin list. */
@@ -246,6 +297,7 @@ export function adminMoment(m, now = new Date()) {
 export const MAX_VOICE_BYTES = 3_000_000; // also the most a song can be when it comes through our server
 const AUDIO_TYPES = { 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/ogg': 'ogg' };
 export const MAX_RSVPS = 400;
+const MAX_RECORD = 120_000; // characters of JSON in one record (Shopify allows 128 KB)
 export const MAX_VIDEO_BYTES = 60_000_000;
 const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'];
 // Shopify hands out staged upload targets on Google Cloud Storage.
@@ -296,6 +348,7 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
 
   async function save(m, status = m.status) {
     const { id, handle: _h, status: _s, updatedAt: _u, ...data } = m;
+    if (Buffer.byteLength(JSON.stringify(data)) > MAX_RECORD) throw bad('This invitation is full. Please message us on WhatsApp.', 409, 'full');
     const out = await gql(
       `mutation MomentSave($id: ID!, $metaobject: MetaobjectUpdateInput!) {
         metaobjectUpdate(id: $id, metaobject: $metaobject) { metaobject { id handle updatedAt fields { key value } } userErrors { field message } }
@@ -417,11 +470,17 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
       if (password) { pass = hashPassword(password); passText = password; } else if (input.removePassword) { pass = ''; passText = ''; }
       // Keep a video that is still processing if the form sent it back without its address.
       if (clean.video && !clean.video.url && m.video?.id === clean.video.id) clean.video.url = m.video.url || '';
-      await save({ ...m, ...clean, pass, passText, sender: { ...clean.sender } });
+      const next = { ...m, ...clean, pass, passText, sender: { ...clean.sender } };
+      // A wedding moved to a later day keeps its link working until after the new day.
+      if (m.invite && m.paidAt && m.expiresAt && new Date(m.expiresAt) > now()) {
+        const until = inviteExpiry(m.paidAt, next.date, MOMENT_LIVE_DAYS);
+        if (until > new Date(m.expiresAt)) next.expiresAt = until.toISOString();
+      }
+      await save(next);
       return { ok: true };
     },
 
-    async view({ code, key, password } = {}) {
+    async view({ code, key, password, guest } = {}) {
       let m = await find(code);
       if (m.video?.id && !m.video.url) {
         const url = await videoUrl(m.video.id);
@@ -431,7 +490,7 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
       if (password !== undefined && !owner && m.pass && !checkPassword(password, m.pass)) {
         throw bad('That password is not right. Ask the person who sent it.', 403, 'wrong_password');
       }
-      return momentView(m, { owner, now: now(), unlocked: password !== undefined && checkPassword(password, m.pass) });
+      return momentView(m, { owner, now: now(), guestId: String(guest || ''), unlocked: password !== undefined && checkPassword(password, m.pass) });
     },
 
     /** A voice note (WAV / WebM / MP4 audio as a data URL) -> Shopify Files -> its CDN address. */
@@ -497,24 +556,84 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
     },
 
     /** A guest's reply to a wedding invitation. */
-    async rsvp({ code, name, attending, guests, message } = {}) {
-      const m = await find(code);
+    async rsvp({ code, guest, name, attending, guests, events, food, message } = {}) {
+      let m = await find(code);
       const def = MOMENT_BY_KEY[m.occasion];
       if (!def.invite) throw bad('This gift has no RSVP.');
+      const invited = (m.guests || []).find((g) => g.id === String(guest || '')) || null;
+      const open = eventsFor(m, invited).map((e) => e.id);
       const entry = {
-        name: oneLine(name, 60),
+        ...(invited ? { guest: invited.id } : {}),
+        name: oneLine(name, 60) || invited?.name || '',
         attending: attending === 'yes' ? 'yes' : attending === 'no' ? 'no' : '',
         guests: attending === 'yes' ? Math.min(10, Math.max(1, Math.round(Number(guests) || 1))) : 0,
+        events: attending === 'yes' && Array.isArray(events) ? open.filter((id) => events.includes(id)) : [],
+        food: attending === 'yes' && FOODS.includes(food) ? food : '',
         message: text(message, 300),
         at: now().toISOString(),
       };
       if (!entry.name) throw bad('Please enter your name.');
       if (!entry.attending) throw bad('Please tell us if you will come.');
       if (momentView(m, { now: now(), unlocked: true }).state !== 'live') throw bad('This invitation is not open yet.', 409, 'not_live');
-      const list = (m.rsvps || []).filter((r) => r.name.toLowerCase() !== entry.name.toLowerCase());
-      if (list.length >= MAX_RSVPS) throw bad('This invitation has too many replies. Please message the family directly.', 409, 'full');
-      await save({ ...m, rsvps: [...list, entry] });
-      return { ok: true };
+      // Their own link replaces their own reply; the shared link goes by name.
+      const same = (r) => (invited ? r.guest === invited.id : !r.guest && r.name.toLowerCase() === entry.name.toLowerCase());
+      // Two guests can reply at the same moment and one save would undo the other: check, and add it again if it went missing.
+      for (let tries = 0; tries < 4; tries += 1) {
+        const list = (m.rsvps || []).filter((r) => !same(r));
+        if (list.length >= MAX_RSVPS) throw bad('This invitation has too many replies. Please message the family directly.', 409, 'full');
+        await save({ ...m, rsvps: [...list, entry] });
+        m = await find(code);
+        if ((m.rsvps || []).some((r) => same(r) && r.at === entry.at)) return { ok: true };
+        await sleep(150 + crypto.randomInt(400));
+      }
+      throw bad('Many guests are replying right now. Please try again in a moment.', 409, 'busy');
+    },
+
+    /** The couple's guest list: add, edit, remove, or mark invitations as sent. Needs the private key. */
+    async guestList({ code, key, op, guests, id, name, phone, events } = {}) {
+      const m = await find(code);
+      if (!owns(m, key)) throw bad('This link is not right. Please use the private link you got when you made the invitation.', 403, 'forbidden');
+      if (!MOMENT_BY_KEY[m.occasion]?.invite) throw bad('This gift has no guest list.');
+      const known = new Set((m.sections?.events || []).map((e) => e.id));
+      const pick = (ids) => {
+        const kept = [...new Set(Array.isArray(ids) ? ids.map(String) : [])].filter((x) => known.has(x));
+        return kept.length === known.size ? [] : kept; // [] means every function
+      };
+      let list = m.guests || [];
+      const at = list.findIndex((g) => g.id === String(id || ''));
+      if (op === 'add') {
+        const fresh = (Array.isArray(guests) ? guests : [])
+          .map((g) => ({ name: oneLine(g?.name, 60), phone: guestPhone(g?.phone), events: pick(g?.events) }))
+          .filter((g) => g.name);
+        if (!fresh.length) throw bad('Please enter at least one name.');
+        const ids = new Set(list.map((g) => g.id));
+        const has = (g) => list.some((x) => x.name.toLowerCase() === g.name.toLowerCase() && x.phone === g.phone);
+        for (const g of fresh) {
+          if (has(g)) continue;
+          let gid = '';
+          do gid = newMomentCode().slice(0, 6); while (ids.has(gid));
+          ids.add(gid);
+          list = [...list, { id: gid, ...g, sentAt: '' }];
+        }
+        if (list.length > MAX_GUESTS) throw bad(`The list can hold ${MAX_GUESTS} names. Use one line per family.`, 409, 'full');
+      } else if (at < 0) {
+        throw bad('That guest is not on the list any more. Please refresh.', 404, 'no_guest');
+      } else if (op === 'edit') {
+        const clean = oneLine(name, 60);
+        if (!clean) throw bad('Please enter a name.');
+        const number = String(phone || '').trim();
+        const tidy = number ? guestPhone(number) : '';
+        if (number && !tidy) throw bad('Please check the phone number. Add + and the country code for numbers outside India.');
+        list = list.map((g, i) => (i === at ? { ...g, name: clean, phone: tidy, events: pick(events) } : g));
+      } else if (op === 'remove') {
+        list = list.filter((_, i) => i !== at);
+      } else if (op === 'sent') {
+        list = list.map((g, i) => (i === at ? { ...g, sentAt: now().toISOString() } : g));
+      } else {
+        throw bad('Unknown change.');
+      }
+      const saved = await save({ ...m, guests: list });
+      return { guests: saved.guests || [], rsvps: saved.rsvps || [] };
     },
 
     // ---- admin ----
@@ -574,7 +693,8 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
         );
         orderName = assertNoUserErrors(data.orderCreate, 'Could not record the payment').order?.name || '';
       }
-      const saved = await save({ ...m, paidAt: paidAt.toISOString(), expiresAt: new Date(paidAt.getTime() + MOMENT_LIVE_DAYS * DAY).toISOString(), orderName }, 'live');
+      const expiresAt = m.invite ? inviteExpiry(paidAt, m.date, MOMENT_LIVE_DAYS) : new Date(paidAt.getTime() + MOMENT_LIVE_DAYS * DAY);
+      const saved = await save({ ...m, paidAt: paidAt.toISOString(), expiresAt: expiresAt.toISOString(), orderName }, 'live');
       return { moment: adminMoment(saved, now()) };
     },
 

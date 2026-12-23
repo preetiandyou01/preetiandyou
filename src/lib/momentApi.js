@@ -5,6 +5,10 @@ export const STORE_WHATSAPP = '917303757736';
 const MINE_KEY = 'preetiandyou.moments';
 
 export const momentUrl = (code) => `${window.location.origin}/m/${code}`;
+/** A wedding guest's own link. */
+export const guestUrl = (code, id) => `${momentUrl(code)}?g=${id}`;
+/** The couple's guest list (private). */
+export const deskPath = (code, key) => `/m/${code}/guests?k=${key}`;
 export const previewUrl = (code, key) => `${window.location.origin}/m/${code}?k=${key}`;
 
 export async function momentApi(action, body = {}) {

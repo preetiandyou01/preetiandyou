@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Film, ImagePlus, Loader2, Mic, Music, Pause, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react';
-import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MOMENT_VIDEOS, MUSIC, ROYAL_BY_ID, ROYAL_SHADES, ROYAL_THEMES, SECTION_LIMITS, SONG_MAX_BYTES } from '../../data/moments';
+import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MOMENT_VIDEOS, MUSIC, ROYAL_BY_ID, ROYAL_SHADES, ROYAL_THEMES, SECTION_LIMITS, SONG_MAX_BYTES, MAP_URL } from '../../data/moments';
+import { emptyEvent } from './sections';
 import { toWav, uploadMomentPhoto, uploadMomentSong, uploadMomentVideo, uploadMomentVoice } from '../../lib/momentApi';
 import { playMusic, setSong, stopMusic, unlockAudio } from './sound';
 import RoyalDecor from './RoyalDecor';
 import { ROYAL_ART, royalPalette, shadeColor } from './royalArt';
+import { CARD_COLOURS, cardColour } from '../../lib/wedding';
 
 // Pieces of the digital gift builder (src/pages/DigitalGifts.jsx).
 
@@ -78,6 +80,34 @@ function Timeline({ value, onChange }) {
   );
 }
 
+/** Wedding functions: each with its own day, time, place and map. */
+function Events({ value, onChange }) {
+  const L = SECTION_LIMITS.events;
+  const set = (i, patch) => onChange(value.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  return (
+    <div className="dg-rows">
+      {value.map((x, i) => {
+        const badMap = x.map?.trim() && !MAP_URL.test(x.map.trim());
+        return (
+          <div className="dg-tl" key={x.id || i}>
+            <input className="input" value={x.title} maxLength={L.title} placeholder="Function (e.g. Haldi)" aria-label={`Function ${i + 1} name`} onChange={(e) => set(i, { title: e.target.value })} />
+            <div className="dg-row">
+              <input className="input" type="date" value={x.date || ''} aria-label={`${x.title || 'Function'} date`} onChange={(e) => set(i, { date: e.target.value })} />
+              <input className="input" type="time" value={x.time || ''} aria-label={`${x.title || 'Function'} time`} onChange={(e) => set(i, { time: e.target.value })} />
+            </div>
+            {x.when && !x.date && <small className="dg-hint">Now shown as “{x.when}”. Pick a date to add a calendar button.</small>}
+            <input className="input" value={x.text} maxLength={L.text} placeholder="Place, dress code or a note" aria-label={`${x.title || 'Function'} place`} onChange={(e) => set(i, { text: e.target.value })} />
+            <input className="input" inputMode="url" value={x.map || ''} placeholder="Google Maps link (optional)" aria-label={`${x.title || 'Function'} map link`} onChange={(e) => set(i, { map: e.target.value })} />
+            {badMap && <span className="dg-err">Please paste a Google Maps link, or leave it empty.</span>}
+            {value.length > 1 && <button type="button" className="dg-mini" onClick={() => onChange(value.filter((_, k) => k !== i))}><Trash2 size={13} /> Remove</button>}
+          </div>
+        );
+      })}
+      {value.length < L.max && <button type="button" className="dg-mini" onClick={() => onChange([...value, emptyEvent()])}><Plus size={14} /> Add a function</button>}
+    </div>
+  );
+}
+
 function Quiz({ value, onChange }) {
   const L = SECTION_LIMITS.quiz;
   const set = (i, patch) => onChange(value.map((x, k) => (k === i ? { ...x, ...patch } : x)));
@@ -115,6 +145,7 @@ export function SectionInput({ sec, value, onChange }) {
       {sec.type === 'list' && <textarea className="input" rows={4} value={value} onChange={(e) => onChange(e.target.value)} placeholder={sec.placeholder} />}
       {sec.type === 'text' && <textarea className="input" rows={3} value={value} maxLength={SECTION_LIMITS.text.len} onChange={(e) => onChange(e.target.value)} placeholder={sec.placeholder} />}
       {sec.type === 'timeline' && <Timeline value={value} onChange={onChange} />}
+      {sec.type === 'events' && <Events value={value} onChange={onChange} />}
       {sec.type === 'quiz' && <Quiz value={value} onChange={onChange} />}
       {sec.type === 'list' && <small className="dg-hint">One per line · up to {SECTION_LIMITS.list.max}</small>}
     </div>
@@ -276,6 +307,31 @@ function SongPicker({ song, onChange }) {
 
 // ---------- theme: the gift's own colours, or one of the royal themes with its colour plate ----------
 export function ThemePicker({ def, style, onChange }) {
+  if (def.invite) return <CardPicker style={style} onChange={onChange} />;
+  return <GiftThemes def={def} style={style} onChange={onChange} />;
+}
+
+/** A wedding invitation is a painted card: they pick the colour of its doors and velvet pages. */
+function CardPicker({ style, onChange }) {
+  const now = cardColour(style);
+  return (
+    <div className="dg-field dg-style">
+      <div className="dg-cards" role="radiogroup" aria-label="Card colour">
+        {CARD_COLOURS.map((c) => (
+          <button type="button" key={c.id} role="radio" aria-checked={now === c.id} className={now === c.id ? 'on' : ''} onClick={() => onChange({ ...style, theme: c.theme, shade: null, accent: '' })}>
+            <img src={`/images/wedding/panel-${c.id}.webp`} alt="" width="768" height="1344" loading="lazy" />{c.name}
+          </button>
+        ))}
+      </div>
+      <label className="dg-check">
+        <input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} />
+        <span>Painted lake palace on the cover</span>
+      </label>
+    </div>
+  );
+}
+
+function GiftThemes({ def, style, onChange }) {
   const royal = ROYAL_BY_ID[style.theme] ? royalPalette(style.theme, style.shade) : null;
   const pickRoyal = (t) => onChange({ ...style, theme: t.id, shade: null, font: t.font, fx: t.fx, accent: '' });
   return (
@@ -285,7 +341,7 @@ export function ThemePicker({ def, style, onChange }) {
           <span className="dg-artthumb" style={{ backgroundImage: `url("${def.art}")` }} />
           <span>
             <b><input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} /> Painted cover picture</b>
-            <small>{def.layout === 'invite' ? 'A painted palace scene behind your names on the first screen.' : 'A painted scene behind the opening screen. The theme below colours the rest of the gift.'}</small>
+            <small>A painted scene behind the opening screen. The theme below colours the rest of the gift.</small>
           </span>
         </label>
       )}
@@ -347,27 +403,27 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
     <div className="dg-field dg-style">
       <span className="dg-label">Look and sound</span>
       <div className="dg-row dg-row3">
-        <label><small>Font</small>
+        {!def.invite && <label><small>Font</small>
           <select className="input" value={style.font} onChange={(e) => set('font', e.target.value)} style={{ fontFamily: FONTS.find((f) => f.id === style.font)?.css }}>
             {FONTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
-        </label>
+        </label>}
         <label><small>Effect</small>
           <select className="input" value={style.fx} onChange={(e) => set('fx', e.target.value)}>
             {EFFECTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
         </label>
-        <label><small>Background</small>
+        {!def.invite && <label><small>Background</small>
           <select className="input" value={style.bg} onChange={(e) => set('bg', e.target.value)}>
             {BACKGROUNDS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
-        </label>
+        </label>}
       </div>
-      <label className="dg-field"><small>Moving video background (plays on dark themes)</small>
+      {!def.invite && <label className="dg-field"><small>Moving video background (plays on dark themes)</small>
         <select className="input" value={style.video || 'auto'} onChange={(e) => set('video', e.target.value)}>
           {MOMENT_VIDEOS.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
         </select>
-      </label>
+      </label>}
       <div className="dg-row dg-row3">
         <label><small>Music</small>
           <span className="dg-music">
@@ -377,12 +433,12 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
             {style.music !== 'none' && (style.music !== 'custom' || song?.url) && <button type="button" className="dg-mini" onClick={listen} aria-label={playing ? 'Stop the music' : 'Listen'}>{playing ? <Pause size={14} /> : <Play size={14} />}</button>}
           </span>
         </label>
-        <label><small>Your colour</small>
+        {!def.invite && <label><small>Your colour</small>
           <span className="dg-colour">
             <input type="color" value={style.accent || palette.accent.slice(0, 7)} onChange={(e) => set('accent', e.target.value)} aria-label="Accent colour" />
             {style.accent && <button type="button" className="dg-mini" onClick={() => set('accent', '')}>Reset</button>}
           </span>
-        </label>
+        </label>}
         <label className="dg-check dg-sfx">
           <input type="checkbox" checked={style.sfx !== false} onChange={(e) => set('sfx', e.target.checked)} />
           <span><Music size={14} /> Sound effects</span>

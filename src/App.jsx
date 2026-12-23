@@ -27,6 +27,7 @@ import CreatorDashboard from './pages/CreatorDashboard';
 import GiftClaim from './pages/GiftClaim';
 import { DigitalGifts, MomentBuilder } from './pages/DigitalGifts';
 import MomentPage from './pages/Moment';
+import WeddingDesk from './pages/WeddingDesk';
 import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth';
 import { AccountLayout, Dashboard, Profile, Addresses, ReturnsPage } from './pages/Account';
 import {
@@ -37,6 +38,7 @@ import {
 const router = createBrowserRouter([
   { path: '/admin', element: <Admin /> },
   { path: '/m/:code', element: <MomentPage /> },
+  { path: '/m/:code/guests', element: <WeddingDesk /> },
   {
     element: <Layout />,
     children: [

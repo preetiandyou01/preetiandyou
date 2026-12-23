@@ -11,12 +11,12 @@ function customerMessage(m) {
   const wedding = m.occasion === 'wedding';
   const lines = [
     `Hi ${m.fromName || ''}! Your ${m.name} for ${m.toName} is live 🎉`,
-    wedding ? 'Share this link with your guests:' : `Send this link to ${m.toName}:`,
+    wedding ? 'Your invitation:' : `Send this link to ${m.toName}:`,
     giftLink(m.code),
   ];
   if (m.opensAt && new Date(m.opensAt) > new Date()) lines.push(`It opens on ${new Date(m.opensAt).toLocaleString('en-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}; before that they see a countdown.`);
   if (m.password) lines.push(m.passcode ? `It is locked with your password "${m.passcode}". Tell them the password separately.` : 'It is locked with your password, so tell them the password separately.');
-  lines.push('It stays live for 90 days. Thank you for choosing Preeti & You!');
+  lines.push(`${wedding ? 'Add your guests and send each one their own link from the private link you got when you made it. It works until a month after the wedding.' : 'It stays live for 90 days.'} Thank you for choosing Preeti & You!`);
   return lines.join('\n');
 }
 const sendToCustomer = (m) => `https://wa.me/91${m.sender.phone}?text=${encodeURIComponent(customerMessage(m))}`;
@@ -44,7 +44,7 @@ export default function DigitalGiftsPanel({ onCount }) {
   });
 
   const activate = async (m) => {
-    if (!window.confirm(`Payment of ${inr(data.price)} received for ${m.code} (${m.name} for ${m.toName})?\n\nThis switches the gift on for 90 days and adds a paid order.`)) return;
+    if (!window.confirm(`Payment of ${inr(data.price)} received for ${m.code} (${m.name} for ${m.toName})?\n\nThis switches ${m.occasion === 'wedding' ? 'the invitation on until a month after the wedding (at least 90 days)' : 'the gift on for 90 days'} and adds a paid order.`)) return;
     setBusy(m.code);
     try {
       const { moment } = await adminApi('moments.activate', { code: m.code });
