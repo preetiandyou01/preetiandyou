@@ -7,8 +7,10 @@
 // guestList: the couple's guest list (add | edit | remove | sent), with their private key
 // videoTarget: size + type -> where the browser uploads the video; videoDone: resourceUrl -> { id, url }
 // customPhoto: one cropped photo for a customised product (photo frames) -> its CDN address
+// payOrder + paid: pay for the gift online, then it is switched on (see momentPay.js)
 // Per-IP limits keep bots from filling the store or guessing codes.
 import { createMomentStore } from './moments.js';
+import { createMomentPay, giftPayState } from './momentPay.js';
 import { createContentStore } from './content.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 
@@ -16,7 +18,7 @@ const MAX_BODY = 60_000;
 const MAX_LIST_BODY = 200_000; // a pasted guest list
 const MAX_UPLOAD_BODY = 4_200_000; // one photo per request (Vercel allows 4.5 MB)
 const WINDOW_MS = 10 * 60_000;
-const LIMITS = { upload: 40, customPhoto: 90, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 30, guestList: 400, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
+const LIMITS = { upload: 40, customPhoto: 90, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 30, guestList: 400, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10, payOrder: 20, paid: 30 };
 const UNLOCK_LIMIT = 15; // password guesses per IP per 10 minutes
 
 function send(res, status, body) {
@@ -44,6 +46,7 @@ async function readJson(req, limit) {
 
 export function createMomentHandler({ env = process.env, fetchImpl = fetch, now } = {}) {
   const store = createMomentStore({ env, fetchImpl, ...(now ? { now } : {}) });
+  const pay = createMomentPay({ store, env, fetchImpl });
   const files = createContentStore({ env, fetchImpl });
   const hits = new Map(); // `${action}:${ip}` -> timestamps
 
@@ -87,7 +90,12 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
         return send(res, 200, { ok: true, ...(await store.create(body)) });
       }
       if (action === 'update') return send(res, 200, await store.update(body));
-      if (action === 'view') return send(res, 200, await store.view(body));
+      if (action === 'payOrder') return send(res, 200, await pay.order(body));
+      if (action === 'paid') return send(res, 200, await pay.paid(body));
+      if (action === 'view') {
+        const view = await store.view(body);
+        return send(res, 200, view.owner ? { ...view, pay: giftPayState(env) } : view);
+      }
       return send(res, 200, await store.answer(body));
     } catch (error) {
       const status = error instanceof ShopifyError && error.status < 500 ? error.status : 503;

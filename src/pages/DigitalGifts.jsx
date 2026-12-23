@@ -23,7 +23,7 @@ import { hasContent, withDefaults } from '../components/moments/run';
 
 const FAQ = [
   ['Can I see it before I pay?', `Yes. Fill it in and watch the whole gift free, exactly as they will see it. Pay ₹${MOMENT_PRICE} only if you love it.`],
-  ['How do I pay?', `Tap "Pay ₹${MOMENT_PRICE} on WhatsApp" on your preview. We send you our UPI details and switch your link on as soon as the payment comes in.`],
+  ['How do I pay?', `Tap "Pay ₹${MOMENT_PRICE}" on your preview and pay by UPI, card or netbanking. Your link starts working straight away.`],
   ['How do I send it?', 'Send the link on WhatsApp, Instagram or anywhere. They open it on their phone: no app, no login.'],
   ['How long does it stay live?', `${MOMENT_LIVE_DAYS} days from the day it is switched on. They can open it as many times as they like.`],
   ['Can it open at exactly midnight?', 'Yes. Pick any date and time (New Year opens at midnight on 1 January by itself). If they open the link early, they see a countdown.'],
@@ -332,7 +332,7 @@ export function DigitalGifts() {
         <p className="dl-sub">All on your phone, in about five minutes.</p>
         <ol className="dl-steps">
           <li><span>1</span><b>Fill it in</b><p>Their name, photos, your letter. Add voice, a song, a quiz: only what you like.</p></li>
-          <li><span>2</span><b>Watch it free</b><p>See the whole gift. Pay ₹{MOMENT_PRICE} on WhatsApp only if you love it.</p></li>
+          <li><span>2</span><b>Watch it free</b><p>See the whole gift. Pay ₹{MOMENT_PRICE} only if you love it.</p></li>
           <li><span>3</span><b>Send the link</b><p>On WhatsApp or anywhere. It stays live for {MOMENT_LIVE_DAYS} days.</p></li>
         </ol>
       </section>
@@ -647,7 +647,7 @@ function Builder({ def }) {
                     {field('finalLine', 'Your last line (optional)', <input className="input" value={form.finalLine} onChange={set('finalLine')} maxLength={160} placeholder="See you at 8, wear the red dress 😉" />, 'Shown on the final screen, after the fireworks.')}
       </>
     ) },
-    { id: 'finish', keys: ['lockDate', 'password', 'senderPhone'], title: 'Last step', hint: `Nothing to pay now. You pay ₹${MOMENT_PRICE} on WhatsApp only after you have seen it.`, body: () => (
+    { id: 'finish', keys: ['lockDate', 'password', 'senderPhone'], title: 'Last step', hint: `Nothing to pay now. You pay ₹${MOMENT_PRICE} only after you have seen it.`, body: () => (
       <>
                     {def.invite && field('finalLine', 'Your last line (optional)', <input className="input" value={form.finalLine} onChange={set('finalLine')} maxLength={160} placeholder="See you at 8, wear the red dress 😉" />, 'Shown on the final screen, after the fireworks.')}
                     {field('senderPhone', 'Your mobile number', <input className="input" inputMode="numeric" value={form.senderPhone} onChange={set('senderPhone')} placeholder="10-digit mobile" maxLength={14} />, 'Only for your payment. They never see it.')}

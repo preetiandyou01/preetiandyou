@@ -145,11 +145,6 @@ export function rememberMoment(entry) {
   } catch { /* private mode */ }
 }
 
-export function payOnWhatsApp({ code, name, toName }) {
-  const text = `Hi Preeti & You! I made a ${name} digital gift for ${toName}. Gift code: ${code}. I want to pay ₹199 to send it. Please share the UPI details.`;
-  return `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(text)}`;
-}
-
 export function shareOnWhatsApp({ code, toName, fromName, intro }) {
   const text = intro
     ? `${intro}\nOpen your invitation: ${momentUrl(code)}`

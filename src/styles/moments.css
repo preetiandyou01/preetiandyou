@@ -1459,6 +1459,8 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 }
 @media (prefers-reduced-motion: reduce) { .mi :is(.l, .r), .mi-front, .mi-seal { animation: none; } .ws-open .mi-front { clip-path: inset(46% 0 0 0); } .mi-seal { display: none; } }
 
+.mo-paynote { flex-basis: 100%; margin: 6px 0 0; font-size: 14px; line-height: 1.4; } .mo-paynote a { color: inherit; font-weight: 700; text-decoration: underline; }
+.mo-owner-actions .mo-owner-pay.online { background: #b3163f; border-color: #b3163f; font-size: 15px; padding: 12px 18px; }
 /* ---- two-slide designs: a closed picture that opens on a second one, then pages of the design's own texture ---- */
 .c-moti { --main: #6b4a1c; --deep: 92,64,28; --v1: #7a5a2c; --v2: #4a3216; --shade: #6f5024; --tex: url("/images/wedding/six/moti-tex.webp"); }
 .c-deep { --main: #7a3d0b; --deep: 44,20,6; --v1: #5a2c0b; --v2: #241005; --shade: #5b2d0c; --tex: url("/images/wedding/six/deep-tex.webp"); }

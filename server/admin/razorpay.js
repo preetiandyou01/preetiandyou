@@ -43,6 +43,7 @@ export function createRazorpay({ env = process.env, fetchImpl = fetch } = {}) {
     /** amount in paise (at least 100). */
     createOrder: ({ amount, receipt, notes }) => call('POST', '/orders', { amount, currency: 'INR', receipt, notes }),
     fetchOrder: (id) => call('GET', `/orders/${encodeURIComponent(id)}`),
+    orderPayments: (id) => call('GET', `/orders/${encodeURIComponent(id)}/payments`),
     fetchPayment: (id) => call('GET', `/payments/${encodeURIComponent(id)}`),
     capture: (id, amount) => call('POST', `/payments/${encodeURIComponent(id)}/capture`, { amount, currency: 'INR' }),
     signatureMatches: (orderId, paymentId, signature) => signatureMatches({ orderId, paymentId, signature, secret: env.RAZORPAY_KEY_SECRET }),
