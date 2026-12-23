@@ -1381,3 +1381,74 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 @media (prefers-reduced-motion: reduce) { .gr *, .gw, .gw-step { animation: none !important; } .gr-door { display: none; } }
 @media (max-width: 900px) { body:has(.gl-bar) :is(.whatsapp-float, .wa-bubble) { display: none; } }
 @media (max-width: 900px) { .dl-hero .breadcrumbs { display: none; } .dl-hero .dl-ctas { margin-block: 18px 12px; } }
+
+/* ================= wedding studio (the invitation's landing page) ================= */
+.ws { --gl-pink: #a8203a; --gl-soft: #6d463c; --gl-ink: #3b1218; background: #fffaf1; }
+.ws h1, .ws h2 { font-family: 'Rozha One', 'Cormorant Garamond', serif; font-weight: 400; letter-spacing: 0; }
+.ws h1 { font-size: clamp(38px, 5.4vw, 66px); line-height: 1.05; }
+.ws .gl-cta:not(.light):hover { background: #8a1a2b; }
+.ws-hero { background: linear-gradient(#fde8cb, #fffaf1); }
+.ws-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 56px; align-items: center; padding: 28px 0 40px; }
+.ws-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 26px 0 14px; }
+.ws-names label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 15px; min-width: 0; }
+.ws-names input { width: 100%; min-height: 52px; padding: 8px 14px; border: 1.5px solid #d9a878; border-radius: 12px; background: #fff; color: var(--gl-ink); font: 500 18px 'Outfit', 'Nirmala UI', sans-serif; }
+.ws-names input::placeholder { color: #8d6a5e; }
+.ws-names input:focus-visible { outline: 3px solid #a8203a; outline-offset: 1px; }
+.ws-names .gl-ghost { grid-column: 1 / -1; justify-content: center; border-color: #d9a878; }
+.ws-hero .gl-cta { width: 100%; max-width: 520px; }
+.ws-note { margin: 12px 0 0; color: var(--gl-soft); font-size: 15px; }
+.ws :is(.ws-stage, .ws-open) { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 26px; }
+.ws :is(.ws-stage, .ws-open, .ws-use):focus-visible { outline: 3px solid #7a1f47; outline-offset: 4px; }
+.ws-stage { max-width: 300px; justify-self: center; }
+.ws-designs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.ws-designs li > b { display: block; margin-top: 14px; font-size: 18px; }
+.ws-designs p { margin: 4px 0 6px; color: var(--gl-soft); font-size: 15px; line-height: 1.4; }
+.ws-use { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; color: #a8203a; font: 700 15px 'Outfit', sans-serif; cursor: pointer; text-align: left; }
+.ws-use:hover { text-decoration: underline; }
+.ws-band { margin-top: 64px; padding-bottom: 56px; background: #fdeccf; overflow: hidden; }
+.ws-pages { display: flex; gap: 16px; overflow-x: auto; padding: 4px max(20px, calc((100vw - 1100px) / 2)) 16px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ws-pages figure { container-type: inline-size; position: relative; flex: 0 0 236px; aspect-ratio: 9 / 17; margin: 0; border-radius: 18px; overflow: hidden; scroll-snap-align: center; }
+.ws-pages .wi-scene, .mi .wi-scene { --w: 100cqw; }
+.ws-pages figcaption { position: absolute; inset: 27cqw 6cqw auto; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: #54271a; font: 700 17px/1.3 'Cormorant Garamond', serif; }
+.ws-pages figcaption b { color: #8a1a2b; font: 400 38px/1.15 'Great Vibes', cursive; }
+.ws-pages .night { background: #0b1d45; } .ws-pages .night.night:last-child { background: #3d0a1c; }
+.ws-pages .night figcaption { color: #fff1d8; } .ws-pages .night b { color: #ffe0a0; }
+.ws-guests { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+.ws-guests ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; font-size: 17px; }
+.ws-guests li { display: flex; gap: 10px; align-items: flex-start; } .ws-guests li svg { flex: none; margin-top: 4px; color: #a8203a; }
+.ws-list { padding: 20px 24px; border-radius: 18px; background: #fdeccf; }
+.ws-list small { color: var(--gl-soft); font-size: 14px; }
+.ws-list p { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding: 13px 0; border-bottom: 1px solid #ecca9c; }
+.ws-list span { font-weight: 600; } .ws-list i { display: block; font-style: normal; font-weight: 400; font-size: 14px; color: var(--gl-soft); }
+.ws-list p > b { flex: none; font-size: 15px; font-weight: 600; } .ws-list .yes { color: #17603f; } .ws-list .sum { border: 0; padding-bottom: 0; } .ws-list .sum b { font-size: 20px; }
+.ws .gl-price.gl-price { background: #6b1224; } .ws .gl-faq details { border-color: #ecca9c; }
+
+/* a small invitation whose doors open and close by themselves */
+.mi { container-type: inline-size; position: relative; display: block; width: 100%; aspect-ratio: 863 / 1822; overflow: hidden; border-radius: 26px; background: #fbe0b8; box-shadow: 0 18px 40px rgba(96, 30, 20, .24); }
+.mi > * { position: absolute; inset: 0; }
+.mi-photo { background: url("/images/wedding/cover.webp") center top / cover; }
+.mi-names { z-index: 1; bottom: auto !important; top: 17cqw !important; display: flex; flex-direction: column; align-items: center; color: var(--main); }
+.mi:not(.c-rajasthani) .mi-names { top: 34cqw !important; color: #6d1025; }
+.mi-names img { width: 21cqw; height: auto; margin-bottom: 3cqw; }
+.mi-names b { font: 400 min(21cqw, calc(150cqw / var(--n))) / 1.15 'Great Vibes', 'Rozha One', cursive; white-space: nowrap; }
+.mi-names i { font: italic 600 7.5cqw/1.2 'Cormorant Garamond', serif; color: #9a5a12; }
+.mi-front { z-index: 2; perspective: 260cqw; animation: miFront 9s var(--delay, 0s) infinite; }
+.mi-doors, .mi-wall { position: absolute; inset: 0; }
+.mi-wall { background: url("/images/wedding/rajasthani/gate.webp") center / 100% 100%; }
+.mi-leaves { position: absolute; left: 19.81%; top: 19.21%; right: 19.47%; bottom: 10.81%; perspective: 240cqw; }
+.mi :is(.mi-leaves, .mi-doors) i { position: absolute; top: 0; bottom: 0; width: 50%; }
+.mi .l { left: 0; transform-origin: left center; animation: miL 9s var(--delay, 0s) infinite; } .mi .r { right: 0; transform-origin: right center; animation: miR 9s var(--delay, 0s) infinite; }
+.mi-leaves i { background: url("/images/wedding/rajasthani/leaves.webp") 0 0 / 200% 100%; } .mi-leaves .r { background-position: 100% 0; }
+.mi-doors i { background: url("/images/wedding/mandala.svg") 0 0 / 100% 50%, var(--panel) 0 0 / 100% 50%; border: solid #d9ac50; border-width: 0 1.5cqw 0 0; box-sizing: border-box; } .mi-doors .r { border-width: 0 0 0 1.5cqw; }
+.mi-seal { position: absolute; left: 50%; top: 60%; width: 34cqw; height: 34cqw; margin-left: -17cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 38% 30%, #fff3c9, #e6bf68 48%, #a87526 86%, #7d5318); color: var(--main); font: 400 14cqw/1 'Great Vibes', 'Rozha One', cursive; box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .45); animation: miSeal 9s var(--delay, 0s) infinite; }
+.mi-seal small { font: italic 600 6cqw 'Cormorant Garamond', serif; margin: 0 1cqw; }
+@keyframes miL { 0%, 22% { transform: none; } 42%, 88% { transform: rotateY(82deg); } 88.1%, 100% { transform: none; } }
+@keyframes miR { 0%, 22% { transform: none; } 42%, 88% { transform: rotateY(-82deg); } 88.1%, 100% { transform: none; } }
+@keyframes miSeal { 0%, 16% { opacity: 1; transform: none; } 20% { transform: scale(.92); opacity: 1; } 25%, 88% { opacity: 0; transform: scale(1.4); } 94%, 100% { opacity: 1; transform: none; } }
+@keyframes miFront { 0%, 34% { transform: none; opacity: 1; } 48% { opacity: 0; transform: scale(2.2); } 48.1%, 88% { opacity: 0; transform: none; } 95%, 100% { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .ws-hero-grid, .ws-guests { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ws-stage { max-width: 230px; }
+  .ws-designs { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .mi :is(.l, .r), .mi-front, .mi-seal { animation: none; } .ws-open .mi-front { clip-path: inset(46% 0 0 0); } .mi-seal { display: none; } }

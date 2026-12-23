@@ -16,6 +16,7 @@ import { stopMusic } from '../components/moments/sound';
 import GiftReel, { ReelFeed } from '../components/moments/GiftReel';
 import { reelArt } from '../components/moments/reelArt';
 import GiftLanding from '../components/moments/GiftLanding';
+import WeddingStudio from '../components/moments/WeddingStudio';
 import RoyalDecor from '../components/moments/RoyalDecor';
 import { ROYAL_ART, royalPalette, shadeColor } from '../components/moments/royalArt';
 import { hasContent, withDefaults } from '../components/moments/run';
@@ -130,17 +131,20 @@ function DemoThemes({ def, theme, shade, onPick, onUse }) {
   );
 }
 
-function Demo({ def, onClose, onUse, theme: startTheme = '' }) {
+function Demo({ def, onClose, onUse, theme: startTheme = '', names }) {
   const [theme, setTheme] = useState(startTheme || (def.invite ? 'royal-elegance' : ''));
   const [shade, setShade] = useState(null);
   const gift = useMemo(() => {
     const g = demoGift(def);
+    // On the wedding page the demo opens with the names they typed.
+    if (names?.[0]?.trim()) g.toName = names[0].trim();
+    if (names?.[1]?.trim()) g.fromName = names[1].trim();
     if (theme) {
       const t = ROYAL_BY_ID[theme];
       g.style = { ...g.style, theme, shade, ...(t && { font: t.font, fx: t.fx }) };
     } else g.style = {};
     return g;
-  }, [def, theme, shade]);
+  }, [def, theme, shade, names]);
   const pick = (t, s) => { setTheme(t); setShade(s); };
   return <Player gift={gift} onClose={onClose} label="Close demo" extra={<DemoThemes def={def} theme={theme} shade={shade} onPick={pick} onUse={onUse} />} />;
 }
@@ -544,6 +548,7 @@ function Builder({ def }) {
   const mapHint = form?.invite?.map && !MAP_URL.test(form.invite.map.trim()) ? 'Please paste a Google Maps link (open the place in Google Maps, tap Share, copy the link).' : 'Open the venue in Google Maps, tap Share, and paste the link.';
   const setSection = (key) => (value) => setForm((f) => ({ ...f, sections: { ...f.sections, [key]: value } }));
   const allErrors = formErrors(def, form);
+  const names = useMemo(() => [form.toName, form.fromName], [form.toName, form.fromName]);
 
   // ---- the form, one small step at a time ----
   const sectionInput = (sec) => <SectionInput key={sec.key} sec={sec} value={form.sections[sec.key]} onChange={setSection(sec.key)} />;
@@ -759,7 +764,10 @@ function Builder({ def }) {
     <>
       <Seo title={def.title} description={`${def.blurb} Preview free, ₹${MOMENT_PRICE}.`} path={`/digital-gifts/${def.slug}`}
         schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Digital Gifts', path: '/digital-gifts' }, { name: def.name, path: `/digital-gifts/${def.slug}` }])} />
-      {!editCode && <GiftLanding def={def} length={lengthLabel(def)} started={started} faq={FAQ} onMake={make} onDemo={(theme = '') => setDemo(theme)} />}
+      {!editCode && (def.invite
+        ? <WeddingStudio def={def} started={started} faq={FAQ} bride={form.toName} groom={form.fromName} onNames={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
+          onMake={make} onDemo={(theme) => setDemo(theme)} onUse={(theme) => wearTheme(theme, null)} />
+        : <GiftLanding def={def} length={lengthLabel(def)} started={started} faq={FAQ} onMake={make} onDemo={(theme = '') => setDemo(theme)} />)}
       {open && (
         <Wizard onClose={close} busy={preview || demo !== null}>
           <header className="gw-head">
@@ -796,7 +804,7 @@ function Builder({ def }) {
         </Wizard>
       )}
       {preview && <LivePreview def={def} form={form} onClose={() => setPreview(false)} />}
-      {demo !== null && <Demo key={demo} def={def} theme={demo} onUse={wearTheme} onClose={() => setDemo(null)} />}
+      {demo !== null && <Demo key={demo} def={def} theme={demo} names={def.invite ? names : undefined} onUse={wearTheme} onClose={() => setDemo(null)} />}
     </>
   );
 }
