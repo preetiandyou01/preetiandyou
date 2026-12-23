@@ -565,6 +565,10 @@ function Builder({ def }) {
   );
   const photosInput = () => <Photos photos={form.photos} onChange={set('photos')} hint={def.photoHint} error={errors.photos} />;
   const letterInput = () => field('letter', def.invite ? 'Your message to guests' : 'Your letter', <textarea className="input dg-letter" rows={8} value={form.letter} onChange={set('letter')} maxLength={2000} placeholder={def.letterHint} />, `${form.letter.length} / 2000`);
+  // Adding a song makes it the music; removing it brings back the gift's own tune. The upload can end
+  // after they moved on, so this works from the form as it is then.
+  const setOwnSong = (song) => setForm((f) => ({ ...f, song, style: { ...f.style, music: song ? 'custom' : def.music } }));
+  const styleInput = () => <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={setOwnSong} />;
   const steps = [
     { id: 'names', keys: def.invite ? ['toName', 'fromName'] : ['toName', 'fromName', 'date'], title: def.names ? 'Who is getting married?' : 'Who is it for?', body: () => (
       <>
@@ -607,6 +611,7 @@ function Builder({ def }) {
       </>
     ) },
     { id: 'theme', title: def.invite ? 'Choose your card' : 'Choose a theme', hint: def.invite ? 'The doors, the pictures and the colours of the whole invitation.' : "The gift's own colours, or one of 10 royal themes with its own shades.", body: () => <ThemePicker def={def} style={form.style} onChange={set('style')} /> },
+    def.invite && { id: 'song', optional: true, title: 'Your song', hint: 'Add the song that is yours. It plays when guests open the invitation.', body: styleInput },
     def.invite
       ? { id: 'letter', keys: ['photos', 'letter'], title: 'Your message and photos', body: () => <>{letterInput()}{photosInput()}</> }
       : { id: 'photos', keys: ['photos'], title: 'Add your photos', body: photosInput },
@@ -631,11 +636,11 @@ function Builder({ def }) {
       </>
     ) },
     ...pairs.map((group, i) => ({ id: `s${i}`, optional: true, title: i ? 'A little more fun' : 'Add the surprises', hint: 'Leave any empty and we add sweet ready-made lines, so every scene still plays.', body: () => group.map(sectionInput) })),
-    { id: 'media', optional: true, title: 'Voice, video and music', body: () => (
+    { id: 'media', optional: true, title: def.invite ? 'Voice and video' : 'Voice, video and music', body: () => (
       <>
         <VoiceRecorder voice={form.voice} onChange={set('voice')} />
         <VideoUpload video={form.video} onChange={set('video')} />
-        <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={set('song')} />
+        {!def.invite && styleInput()}
       </>
     ) },
     !def.invite && { id: 'ending', optional: true, title: 'How should it end?', body: () => (

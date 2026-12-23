@@ -270,7 +270,7 @@ export function VideoUpload({ video, onChange }) {
 }
 
 // ---------- your own song ----------
-function SongPicker({ song, onChange }) {
+function SongPicker({ song, onChange, playing, onListen }) {
   const input = useRef(null);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
@@ -289,16 +289,18 @@ function SongPicker({ song, onChange }) {
   };
   return (
     <div className="dg-song">
+      <b className="dg-song-head"><Music size={16} /> Your own song</b>
       {progress !== null && <span className="dg-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /> Uploading your song {Math.round(progress * 100)}%</span>}
       {progress === null && song?.url && (
         <>
-          <span className="dg-song-name"><Music size={14} /> {song.name || 'Your song'}</span>
+          <span className="dg-song-name">{song.name || 'Your song'}</span>
+          <button type="button" className="dg-mini" onClick={onListen}>{playing ? <Pause size={13} /> : <Play size={13} />} {playing ? 'Stop' : 'Listen'}</button>
           <button type="button" className="dg-mini" onClick={() => input.current?.click()}><Upload size={13} /> Change</button>
           <button type="button" className="dg-mini" onClick={() => onChange(null)}><Trash2 size={13} /> Remove</button>
         </>
       )}
-      {progress === null && !song?.url && <button type="button" className="btn btn-outline btn-sm" onClick={() => input.current?.click()}><Upload size={15} /> Upload a song</button>}
-      <small className="dg-hint">MP3, M4A, WAV or OGG, up to 15 MB. It plays softly in a loop and goes quiet during your voice or video. Please use a song you are allowed to share.</small>
+      {progress === null && !song?.url && <button type="button" className="btn btn-outline btn-sm" onClick={() => input.current?.click()}><Upload size={15} /> Add your song</button>}
+      <small className="dg-hint">MP3, M4A, WAV or OGG, up to 15 MB. It starts when they open your page, plays in a loop and goes quiet during your voice or video. Please use a song you are allowed to share.</small>
       <input ref={input} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
       {error && <span className="dg-err">{error}</span>}
     </div>
@@ -392,18 +394,23 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
   const [playing, setPlaying] = useState('');
   useEffect(() => () => stopMusic(), []);
   const set = (key, value) => onChange({ ...style, [key]: value });
+  const music = style.music === 'custom' && !song?.url ? def.music : style.music;
+  const pickSong = (v) => { stopMusic(); setPlaying(''); onSong(v); };
   const listen = () => {
     unlockAudio();
     if (playing) { stopMusic(); setPlaying(''); return; }
-    if (style.music === 'none') return;
-    if (style.music === 'custom') { if (!song?.url) return; setSong(song.url); }
-    playMusic(style.music);
-    setPlaying(style.music);
+    if (music === 'none') return;
+    if (music === 'custom') setSong(song.url);
+    playMusic(music);
+    setPlaying(music);
   };
   const palette = (ROYAL_BY_ID[style.theme] && royalPalette(style.theme, style.shade)) || def.palettes[style.palette] || def.palettes[0];
   return (
     <div className="dg-field dg-style">
       <span className="dg-label">Look and sound</span>
+      <SongPicker song={song} onChange={pickSong} playing={playing === 'custom'} onListen={() => {
+        if (music !== 'custom') { set('music', 'custom'); stopMusic(); unlockAudio(); setSong(song.url); playMusic('custom'); setPlaying('custom'); } else listen();
+      }} />
       <div className="dg-row dg-row3">
         {!def.invite && <label><small>Font</small>
           <select className="input" value={style.font} onChange={(e) => set('font', e.target.value)} style={{ fontFamily: FONTS.find((f) => f.id === style.font)?.css }}>
@@ -427,12 +434,12 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
         </select>
       </label>}
       <div className="dg-row dg-row3">
-        <label><small>Music</small>
+        <label className="dg-music-pick"><small>{song?.url ? 'Music' : 'Or pick our music'}</small>
           <span className="dg-music">
-            <select className="input" value={style.music} onChange={(e) => { stopMusic(); setPlaying(''); set('music', e.target.value); }}>
-              {MUSIC.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            <select className="input" value={music} onChange={(e) => { stopMusic(); setPlaying(''); set('music', e.target.value); }}>
+              {MUSIC.filter((m) => m.id !== 'custom' || song?.url).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
-            {style.music !== 'none' && (style.music !== 'custom' || song?.url) && <button type="button" className="dg-mini" onClick={listen} aria-label={playing ? 'Stop the music' : 'Listen'}>{playing ? <Pause size={14} /> : <Play size={14} />}</button>}
+            {music !== 'none' && <button type="button" className="dg-mini" onClick={listen} aria-label={playing ? 'Stop the music' : 'Listen'}>{playing ? <Pause size={14} /> : <Play size={14} />}</button>}
           </span>
         </label>
         {!def.invite && <label><small>Your colour</small>
@@ -446,7 +453,6 @@ export function StyleInput({ def, style, onChange, song, onSong }) {
           <span><Music size={14} /> Sound effects</span>
         </label>
       </div>
-      {style.music === 'custom' && <SongPicker song={song} onChange={(v) => { stopMusic(); setPlaying(''); onSong(v); }} />}
     </div>
   );
 }

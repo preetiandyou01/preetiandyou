@@ -621,7 +621,9 @@
 .mo-k-wedding .mo-slides { width: min(88vw, 440px); }
 /* song picker and RSVP list */
 .dg-song { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #fbf7f9; }
-.dg-song-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+@media (max-width: 640px) { .dg-music-pick { grid-column: 1 / -1; } }
+.dg-song-head { flex-basis: 100%; display: flex; align-items: center; gap: 6px; }
+.dg-song-name { flex-basis: 100%; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .dg-song .dg-hint { flex-basis: 100%; }
 .dg-c-wedding { background: linear-gradient(160deg, #f3efe2, #fff); border-color: #e3d6ad; }
 

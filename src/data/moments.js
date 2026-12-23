@@ -53,7 +53,7 @@ export const MUSIC = [
   { id: 'christmas', name: 'Jingle Bells' },
   { id: 'lullaby', name: 'Gentle lullaby' },
   { id: 'wedding', name: 'Wedding strings' },
-  { id: 'custom', name: 'Your own song (upload)' },
+  { id: 'custom', name: 'Your own song' },
   { id: 'none', name: 'No music' },
 ];
 
