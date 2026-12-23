@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, Tag, Sparkles, Smartphone, LogOut, Package, LogIn, Gift, Home as HomeIcon,
+  Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, ChevronRight, ChevronLeft, LogOut, Package, LogIn,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useSiteContent, useSiteImages } from '../context/SiteImagesContext';
 import { RECIPIENTS, occasionsByMonth, giftLink, shortDate } from '../data/giftFinder';
-import { MOMENTS, MOMENT_GROUPS, MOMENT_PRICE } from '../data/moments';
+import { MOMENTS, MOMENT_PRICE, trendingMoments } from '../data/moments';
+import { reelArt } from './moments/reelArt';
 import { WELCOME } from '../lib/offer';
 
 const WELCOME_LINE = `🎉 New here? ₹${WELCOME.amount} OFF on orders of ₹${WELCOME.min}+ · Code ${WELCOME.code}`;
@@ -35,20 +36,24 @@ const quickLinks = [
   { to: '/build-your-hamper', label: 'Build Your Hamper', hot: true },
 ];
 
+const TOP = 5; // how many each list shows before "See all"
+const TOP_RECIPIENTS = ['her', 'him', 'couple', 'mother', 'friends'];
+
 // Digital gifts: a dropdown of its own after the single links (desktop) and a row in the menu sheet (phones).
+const DIGITAL_TOP = trendingMoments(TOP);
 const DIGITAL = {
   id: 'digital-gifts',
   slug: 'digital-gifts',
   name: 'Digital Gifts',
   href: '/digital-gifts',
-  allLabel: 'See all digital gifts',
-  many: true,
-  // Grouped: a heading row, then that group's gifts.
-  children: MOMENT_GROUPS.flatMap(([group, label]) => [
-    { id: `h-${group}`, heading: label },
-    ...MOMENTS.filter((m) => m.group === group).map((m) => ({ id: m.key, name: `${m.emoji} ${m.name}`, link: `/digital-gifts/${m.slug}`, badge: m.badge })),
-  ]),
+  total: MOMENTS.length,
+  children: DIGITAL_TOP.map((m) => ({ id: m.key, name: m.name, link: `/digital-gifts/${m.slug}` })),
 };
+
+/** The best-known ones first, then the rest in their own order. */
+const lead = (list, slugs) => [...slugs.map((x) => list.find((g) => g.slug === x)).filter(Boolean), ...list.filter((g) => !slugs.includes(g.slug))];
+/** Birthday and anniversary, then the festivals coming up next. */
+const topOccasions = () => lead(occasionsByMonth(), ['birthday', 'anniversary']);
 
 function buildTree(categories) {
   const byId = new Map(categories.map((c) => [c.id, { ...c, children: [] }]));
@@ -75,6 +80,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState(null); // slug of the group open inside the drawer
+  const [full, setFull] = useState(''); // slug of the list showing everything
   const [scrolled, setScrolled] = useState(false);
   const searchRef = useRef(null);
 
@@ -83,15 +89,15 @@ export default function Header() {
   // the other groups keep their store categories.
   const tree = useMemo(() => buildTree(categories).map((root) => {
     const asLinks = (list) => list.map((g) => ({ id: g.slug, name: g.name, link: giftLink(g.slug), soon: g.soon ? shortDate(g.when) : null }));
-    if (root.slug === 'by-occasion') return { ...root, children: asLinks(occasionsByMonth()), many: true };
-    if (root.slug === 'by-recipient') return { ...root, children: asLinks(RECIPIENTS), many: true };
+    if (root.slug === 'by-occasion') return { ...root, children: asLinks(topOccasions()) };
+    if (root.slug === 'by-recipient') return { ...root, children: asLinks(lead(RECIPIENTS, TOP_RECIPIENTS)) };
     return { ...root, children: root.children.map((c) => ({ ...c, link: `/shop?category=${c.slug}` })) };
   }).concat(DIGITAL), [categories]);
   const navRoots = tree.filter((root) => root.children.length && root.slug !== 'budget' && root !== DIGITAL);
   const openGroup = tree.find((root) => root.slug === panel);
   const suggestions = useMemo(() => (query.trim() ? searchProducts(query).slice(0, 6) : []), [query, searchProducts]);
 
-  const closeAll = () => { setDrawer(false); setPanel(null); setSearchOpen(false); };
+  const closeAll = () => { setDrawer(false); setPanel(null); setFull(''); setSearchOpen(false); };
   const signOut = async () => { closeAll(); await logout(); navigate('/'); };
 
   // Close menus whenever the route changes (adjusting state during render, no effect needed).
@@ -134,35 +140,39 @@ export default function Header() {
   // The new-customer offer always leads the bar, whatever is set in Admin > Site content.
   const announcements = [WELCOME_LINE, ...(published?.length ? published : DEFAULT_ANNOUNCEMENTS)];
 
+  // The digital gift in season, shown beside every list.
+  const season = DIGITAL_TOP[2];
+  const promo = { to: `/digital-gifts/${season.slug}`, name: season.name, img: reelArt(season) };
+
   // One dropdown group in the desktop bar.
+  const hrefOf = (root) => root.href || `/shop?category=${root.slug}`;
+  const shown = (root) => (full === root.slug ? root.children : root.children.slice(0, TOP));
+  // "See all" opens the rest of a list in place; a list with its own page goes there.
+  const seeAll = (root, className) => {
+    const total = root.total || root.children.length;
+    if (!root.href && total > TOP && full !== root.slug) return <button type="button" className={className} onClick={() => setFull(root.slug)}>See all {total}</button>;
+    return <Link to={hrefOf(root)} className={className}>{root.href ? `See all ${total}` : 'Shop all'}</Link>;
+  };
   const renderGroup = (root) => {
-    const href = root.href || `/shop?category=${root.slug}`;
+    const href = hrefOf(root);
     return (
-      <div className={`nv-item ${root.many ? 'nv-item-wide' : ''} ${root === DIGITAL ? 'nv-item-digital' : ''}`} key={root.id}>
+      <div className={`nv-item ${root === DIGITAL ? 'nv-item-digital' : ''}`} key={root.id} onMouseLeave={() => setFull('')}>
         <NavLink to={href} className="nv-link">
           {shortName[root.slug] || root.name}{root === DIGITAL && <span className="nv-new">New</span>} <ChevronDown className="nv-caret" size={14} strokeWidth={1.8} />
         </NavLink>
         <div className="nv-menu">
-          <div className={`nv-menu-inner ${root.many ? 'nv-menu-wide' : ''}`}>
+          <div className="nv-menu-inner">
             <div className="nv-menu-list">
-              <span className="nv-menu-kicker">{root.name}</span>
-              {root.children.map((child) => child.heading ? <span key={child.id} className="nv-menu-kicker nv-menu-sub">{child.heading}</span> : (
-                <Link key={child.id} to={child.link}>{child.name}{child.badge ? <small className="nv-soon">{child.badge}</small> : child.soon ? <small className="nv-soon">{child.soon}</small> : <ChevronRight size={14} />}</Link>
-              ))}
-              <Link to={href} className="nv-menu-all">{root.allLabel || `Shop all ${root.name.replace(/^By /, 'by ')}`} →</Link>
+              <span className="nv-menu-kicker">{full === root.slug ? 'All' : 'Trending'}</span>
+              <div className="nv-menu-links">
+                {shown(root).map((child) => <Link key={child.id} to={child.link}>{child.name}{child.soon && <small className="nv-soon">{child.soon}</small>}</Link>)}
+              </div>
+              {seeAll(root, 'nv-menu-all')}
             </div>
-            <div className="nv-menu-promo">
-              <Link to="/build-your-hamper" className="nv-promo nv-promo-hamper">
-                <Gift size={22} />
-                <b>Build Your Hamper</b>
-                <small>Pick the items, we pack it with love</small>
-              </Link>
-              <Link to="/digital-gifts/new-year" className="nv-promo nv-promo-budget">
-                <Smartphone size={22} />
-                <b>New Year digital gift</b>
-                <small>Turn your feelings into beautiful surprises · ₹{MOMENT_PRICE}</small>
-              </Link>
-            </div>
+            <Link to={promo.to} className="nv-promo" style={{ backgroundImage: `url("${promo.img}")` }}>
+              <b>{promo.name}</b>
+              <small>Digital gift · ₹{MOMENT_PRICE}</small>
+            </Link>
           </div>
         </div>
       </div>
@@ -278,7 +288,7 @@ export default function Header() {
             <div className="nv-sheet-grip" aria-hidden="true" />
             <div className="nv-sheet-head">
               {openGroup ? (
-                <button type="button" className="nv-back" onClick={() => setPanel(null)}><ChevronLeft size={18} /> {shortName[openGroup.slug] || openGroup.name}</button>
+                <button type="button" className="nv-back" onClick={() => { setPanel(null); setFull(''); }}><ChevronLeft size={18} /> {shortName[openGroup.slug] || openGroup.name}</button>
               ) : (
                 <span className="nv-sheet-title">Menu</span>
               )}
@@ -288,17 +298,16 @@ export default function Header() {
             <div className="nv-sheet-body" key={panel || 'root'}>
               {openGroup ? (
                 <>
-                  {openGroup.children.map((child) => child.heading ? <span key={child.id} className="nv-row-head">{child.heading}</span> : (
-                    <Link key={child.id} to={child.link} className="nv-row">{child.name}{(child.badge || child.soon) && <small className="nv-soon">{child.badge || child.soon}</small>}</Link>
-                  ))}
-                  <Link to={openGroup.href || `/shop?category=${openGroup.slug}`} className="nv-row nv-row-all">{openGroup.href ? 'See all' : 'Shop all'} <ChevronRight size={16} /></Link>
+                  <span className="nv-row-head">{full === openGroup.slug ? 'All' : 'Trending'}</span>
+                  {shown(openGroup).map((child) => <Link key={child.id} to={child.link} className="nv-row">{child.name}{child.soon && <small className="nv-soon">{child.soon}</small>}</Link>)}
+                  {seeAll(openGroup, 'nv-row nv-row-all')}
                 </>
               ) : (
                 <>
                   <div className="nv-chips">
-                    <Link to="/build-your-hamper" className="nv-chip nv-chip-hot"><Gift size={15} /> Build Your Hamper</Link>
-                    <Link to="/digital-gifts" className="nv-chip"><Smartphone size={15} /> Digital Gifts</Link>
-                    <Link to="/shop" className="nv-chip"><Sparkles size={15} /> Shop All</Link>
+                    <Link to="/build-your-hamper" className="nv-chip nv-chip-hot">Build Your Hamper</Link>
+                    <Link to="/digital-gifts" className="nv-chip">Digital Gifts</Link>
+                    <Link to="/shop" className="nv-chip">Shop All</Link>
                   </div>
                   {tree.map((root) => (
                     root.children.length ? (
@@ -309,12 +318,12 @@ export default function Header() {
                       <Link key={root.id} to={`/shop?category=${root.slug}`} className="nv-row">{root.name}</Link>
                     )
                   ))}
-                  <Link to="/" className="nv-row nv-row-soft"><span><HomeIcon size={16} /> Home</span></Link>
-                  <Link to="/categories" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Browse Categories</span></Link>
-                  <Link to="/shop?sort=discount" className="nv-row nv-row-soft"><span><Tag size={16} /> Best Deals</span></Link>
-                  <Link to="/artists" className="nv-row nv-row-soft"><span><Sparkles size={16} /> Our Artists · Become a Vendor</span></Link>
-                  <Link to="/wishlist" className="nv-row nv-row-soft"><span><Heart size={16} /> Wishlist</span>{wishlist.length > 0 && <em>{wishlist.length}</em>}</Link>
-                  {user && <Link to="/account/orders" className="nv-row nv-row-soft"><span><Package size={16} /> My Orders</span></Link>}
+                  <Link to="/" className="nv-row nv-row-soft"><span>Home</span></Link>
+                  <Link to="/categories" className="nv-row nv-row-soft"><span>Browse Categories</span></Link>
+                  <Link to="/shop?sort=discount" className="nv-row nv-row-soft"><span>Best Deals</span></Link>
+                  <Link to="/artists" className="nv-row nv-row-soft"><span>Our Artists · Become a Vendor</span></Link>
+                  <Link to="/wishlist" className="nv-row nv-row-soft"><span>Wishlist</span>{wishlist.length > 0 && <em>{wishlist.length}</em>}</Link>
+                  {user && <Link to="/account/orders" className="nv-row nv-row-soft"><span>My Orders</span></Link>}
                 </>
               )}
             </div>

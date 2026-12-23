@@ -337,3 +337,20 @@ test('public endpoint', async () => {
   assert.deepEqual(seen.body.gift.photos, [{ url: up.body.url, caption: '' }]);
   assert.equal((await call(handler, 'create', form({ letter: '' }))).status, 400);
 });
+
+test('the menu shows five different gifts, with the one in season', async () => {
+  const { trendingMoments, MOMENTS: all } = await import('../src/data/moments.js');
+  for (let m = 0; m < 12; m += 1) {
+    const list = trendingMoments(5, new Date(2027, m, 15));
+    assert.equal(new Set(list.map((x) => x?.key)).size, 5);
+    assert.ok(list.every((x) => all.includes(x)));
+  }
+  assert.ok(trendingMoments(5, new Date(2026, 11, 23)).some((x) => x.key === 'newyear'));
+});
+
+test('every gift has a light picture for its reel', async () => {
+  const { existsSync } = await import('node:fs');
+  const { reelArt } = await import('../src/components/moments/reelArt.js');
+  const { MOMENTS: all } = await import('../src/data/moments.js');
+  all.forEach((m) => assert.ok(existsSync(new URL(`../public${reelArt(m)}`, import.meta.url)), m.key));
+});

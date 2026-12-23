@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Eye, KeyRound, Link2, Loader2, Lock, Play, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Clock, Eye, KeyRound, Loader2, Play, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Common';
 import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
@@ -13,6 +13,9 @@ import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
 import { emptySection, sectionForm, sectionValue } from '../components/moments/sections';
 import { stopMusic } from '../components/moments/sound';
+import GiftReel, { ReelFeed } from '../components/moments/GiftReel';
+import { reelArt } from '../components/moments/reelArt';
+import GiftLanding from '../components/moments/GiftLanding';
 import RoyalDecor from '../components/moments/RoyalDecor';
 import { ROYAL_ART, royalPalette, shadeColor } from '../components/moments/royalArt';
 import { hasContent, withDefaults } from '../components/moments/run';
@@ -76,7 +79,7 @@ function Player({ gift, onClose, label = 'Close', extra = null }) {
 }
 
 /** Try every theme while the demo plays: the gift's own colours or any royal theme and shade. */
-function DemoThemes({ def, theme, shade, onPick }) {
+function DemoThemes({ def, theme, shade, onPick, onUse }) {
   const [open, setOpen] = useState(false);
   if (def.invite) {
     const now = cardColour({ theme });
@@ -90,7 +93,7 @@ function DemoThemes({ def, theme, shade, onPick }) {
                 <button type="button" key={c.id} className={now === c.id ? 'on' : ''} onClick={() => onPick(c.theme, null)} style={{ background: `url("/images/wedding/panel-${c.id}.webp") center / cover` }}><span>{c.name}</span></button>
               ))}
             </div>
-            <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}`}>Make it in this colour →</Link>
+            {onUse ? <button type="button" className="dg-demo-use" onClick={() => onUse(theme, null)}>Make it in this colour →</button> : <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}&make=1`}>Make it in this colour →</Link>}
           </div>
         )}
       </div>
@@ -120,14 +123,14 @@ function DemoThemes({ def, theme, shade, onPick }) {
               ))}
             </div>
           )}
-          {theme && <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}${royal ? `&shade=${royal.shade}` : ''}`}>Make it with this theme →</Link>}
+          {theme && (onUse ? <button type="button" className="dg-demo-use" onClick={() => onUse(theme, royal?.shade ?? null)}>Make it with this theme →</button> : <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}${royal ? `&shade=${royal.shade}` : ''}&make=1`}>Make it with this theme →</Link>)}
         </div>
       )}
     </div>
   );
 }
 
-function Demo({ def, onClose, theme: startTheme = '' }) {
+function Demo({ def, onClose, onUse, theme: startTheme = '' }) {
   const [theme, setTheme] = useState(startTheme || (def.invite ? 'royal-elegance' : ''));
   const [shade, setShade] = useState(null);
   const gift = useMemo(() => {
@@ -139,7 +142,7 @@ function Demo({ def, onClose, theme: startTheme = '' }) {
     return g;
   }, [def, theme, shade]);
   const pick = (t, s) => { setTheme(t); setShade(s); };
-  return <Player gift={gift} onClose={onClose} label="Close demo" extra={<DemoThemes def={def} theme={theme} shade={shade} onPick={pick} />} />;
+  return <Player gift={gift} onClose={onClose} label="Close demo" extra={<DemoThemes def={def} theme={theme} shade={shade} onPick={pick} onUse={onUse} />} />;
 }
 
 function Mine() {
@@ -180,26 +183,12 @@ function Marquee({ label, items, reverse }) {
   );
 }
 
-function HeroPhone({ index }) {
-  const [, key, kicker, name] = ROTATE[index];
-  const def = MOMENT_BY_KEY[key];
-  const p = def.palettes[0];
-  return (
-    <div className="dl-phone" aria-hidden="true">
-      <div className="dl-phone-screen" key={key} style={{ background: p.bg, color: p.fg }}>
-        <span className="dl-phone-emoji">{def.emoji}</span>
-        <small style={{ color: p.soft }}>{kicker}</small>
-        <b style={{ color: p.accent }}>{name}</b>
-        <span className="dl-phone-btn" style={{ background: p.accent, color: p.btn }}>Tap to open</span>
-        <i style={{ color: p.soft }}>turn your sound on 🔊</i>
-      </div>
-    </div>
-  );
-}
 
 export function DigitalGifts() {
   const [word, setWord] = useState(0);
   const [demo, setDemoState] = useState(null); // { def, theme }
+  const [reel, setReel] = useState(''); // the gift the full-screen reels open at
+  const [lead] = useState(() => new Date().getDate() % ROTATE.length); // the hero reel, a new one each day
   const setDemo = (def, theme = '') => setDemoState(def ? { def, theme } : null);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -230,11 +219,11 @@ export function DigitalGifts() {
           <p className="dl-lead">Photos, your letter, voice, music and little games they play, all in one link they open on their phone. Watch it free first. Pay only if you love it.</p>
           <div className="dl-ctas">
             <a href="#all" className="dl-btn dl-btn-accent">Make a gift</a>
-            <button type="button" className="dl-btn dl-btn-ghost" onClick={() => setDemo(MOMENT_BY_KEY[ROTATE[word][1]])}><Play size={16} /> Watch a demo</button>
+            <button type="button" className="dl-btn dl-btn-ghost" onClick={() => setReel(ROTATE[lead][1])}><Play size={16} /> Watch the reels</button>
           </div>
           <p className="dl-small">New Year is close: <Link to="/digital-gifts/new-year">make one that opens at midnight on 1 January {year} →</Link></p>
         </div>
-        <HeroPhone index={word} />
+        <GiftReel key={ROTATE[lead][1]} def={MOMENT_BY_KEY[ROTATE[lead][1]]} frame onDemo={setDemo} active={!demo && !reel} />
       </section>
 
       <section className="dl-band">
@@ -286,8 +275,8 @@ export function DigitalGifts() {
             <div className="dl-grid">
               {MOMENTS.filter((m) => m.group === group).map((m) => (
                 <div key={m.key} className="dl-card">
-                  <button type="button" className="dl-card-swatch" style={{ background: `${m.palettes[0].accent} url("${m.art}") center 20% / cover` }} onClick={() => setDemo(m)} aria-label={`Watch the ${m.name} demo`}>
-                    <span>{m.emoji}</span><i><Play size={13} /> Watch demo</i>
+                  <button type="button" className="dl-card-swatch" style={{ background: `${m.palettes[0].accent} url("${reelArt(m)}") center / cover` }} onClick={() => setReel(m.key)} aria-label={`Watch the ${m.name} reel`}>
+                    <i><Play size={13} /> Watch</i>
                   </button>
                   {m.badge && <span className="dl-badge">{m.badge}</span>}
                   <Link to={`/digital-gifts/${m.slug}`} className="dl-card-title">{m.name}</Link>
@@ -363,6 +352,7 @@ export function DigitalGifts() {
         </div>
       </section>
 
+      {reel && <ReelFeed list={MOMENTS} start={reel} paused={Boolean(demo)} onClose={() => setReel('')} onDemo={(d) => setDemo(d)} />}
       {demo && <Demo key={demo.def.key + demo.theme} def={demo.def} theme={demo.theme} onClose={() => setDemo(null)} />}
 
       <section className="dl-wrap">
@@ -451,20 +441,26 @@ function ThemeCard({ def, form }) {
       <small style={{ color: p.soft }}>{kicker}</small>
       <b style={{ fontFamily: font }}>{def.names ? `${form.toName || def.names.toPh} & ${form.fromName || def.names.fromPh}` : form.toName || 'Their name'}</b>
       <span className="dg-tc-btn" style={{ background: accent, color: p.btn }}>Tap to open</span>
-      <small style={{ color: p.soft }}>from {form.fromName || 'you'}</small>
+      {!def.names && <small style={{ color: p.soft }}>from {form.fromName || 'you'}</small>}
     </div>
   );
 }
 
 export function MomentBuilder() {
   const { occasion = '' } = useParams();
-  const def = MOMENT_BY_SLUG[occasion];
   const [params] = useSearchParams();
+  const def = MOMENT_BY_SLUG[occasion];
+  if (!def) return <Navigate to="/digital-gifts" replace />;
+  // A fresh start for every gift, so one gift's words never show in another.
+  return <Builder key={`${def.key}-${params.get('edit') || ''}`} def={def} />;
+}
+
+function Builder({ def }) {
+  const [params, setParams] = useSearchParams();
   const editCode = params.get('edit') || '';
   const editKey = params.get('k') || '';
   const navigate = useNavigate();
   const [form, setForm] = useState(() => {
-    if (!def) return null;
     // A theme picked in a demo or on the theme cards comes in the address (?theme=…&shade=…).
     const t = ROYAL_BY_ID[params.get('theme')];
     const shadeParam = Number(params.get('shade'));
@@ -483,16 +479,19 @@ export function MomentBuilder() {
     return withTheme(emptyForm(def));
   });
   const [loading, setLoading] = useState(Boolean(editCode));
-  const [tried, setTried] = useState(false);
+  const [tried, setTried] = useState(() => new Set()); // steps they tried to leave
+  const [step, setStep] = useState(0);
+  const [started] = useState(() => !editCode && Boolean(form.toName.trim()));
+  const stepHead = useRef(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(false);
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(null); // the theme the demo opens in ('' for its own)
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
 
   // Editing: load the saved gift with the private key.
   useEffect(() => {
-    if (!def || !editCode) return;
+    if (!editCode) return;
     let alive = true;
     momentApi('view', { code: editCode, key: editKey })
       .then((out) => {
@@ -519,11 +518,9 @@ export function MomentBuilder() {
 
   // Keep a draft while they type, so a refresh does not lose the letter. The password is never saved.
   useEffect(() => {
-    if (!def || editCode || !form) return;
+    if (editCode) return;
     try { localStorage.setItem(draftKey(def.slug), JSON.stringify({ ...form, password: '', website: '' })); } catch { /* private mode */ }
   }, [def, editCode, form]);
-
-  if (!def) return <Navigate to="/digital-gifts" replace />;
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e && e.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }));
   const setInvite = (key, value) => setForm((f) => ({ ...f, invite: { ...f.invite, [key]: value } }));
@@ -545,39 +542,12 @@ export function MomentBuilder() {
   }));
   const mapHint = form?.invite?.map && !MAP_URL.test(form.invite.map.trim()) ? 'Please paste a Google Maps link (open the place in Google Maps, tap Share, copy the link).' : 'Open the venue in Google Maps, tap Share, and paste the link.';
   const setSection = (key) => (value) => setForm((f) => ({ ...f, sections: { ...f.sections, [key]: value } }));
-  const errors = tried ? formErrors(def, form) : {};
+  const allErrors = formErrors(def, form);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setTried(true);
-    setError('');
-    if (Object.keys(formErrors(def, form)).length) {
-      setTimeout(() => document.querySelector('.dg-err')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
-      return;
-    }
-    const body = {
-      ...toGift(def, form), toName: form.toName, fromName: form.fromName,
-      password: form.usePassword ? form.password : '', removePassword: !form.usePassword,
-      senderPhone: form.senderPhone, senderName: form.fromName, website: form.website,
-    };
-    setSaving(true);
-    try {
-      if (editCode) {
-        await momentApi('update', { ...body, code: editCode, key: editKey });
-        navigate(`/m/${editCode}?k=${editKey}`);
-      } else {
-        const { code, key } = await momentApi('create', body);
-        if (!code) return;
-        rememberMoment({ code, key, occasion: def.key, name: def.name, toName: form.toName, at: new Date().toISOString() });
-        try { localStorage.removeItem(draftKey(def.slug)); } catch { /* ignore */ }
-        navigate(`/m/${code}?k=${key}`);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
+  // ---- the form, one small step at a time ----
+  const sectionInput = (sec) => <SectionInput key={sec.key} sec={sec} value={form.sections[sec.key]} onChange={setSection(sec.key)} />;
+  const pick = (...keys) => def.sections.filter((x) => keys.includes(x.key));
+  const pairs = def.invite ? [] : def.sections.reduce((all, sec, i) => { if (i % 2) all[all.length - 1].push(sec); else all.push([sec]); return all; }, []);
 
   const field = (key, label, input, hint) => (
     <label className="dg-field">
@@ -587,33 +557,20 @@ export function MomentBuilder() {
       {errors[key] && <span className="dg-err">{errors[key]}</span>}
     </label>
   );
-  const step = (n, title, children) => (
-    <fieldset className="dg-step">
-      <legend><span>{n}</span> {title}</legend>
-      {children}
-    </fieldset>
-  );
-
-  return (
-    <div className="dg-page dg-build">
-      <Seo title={def.title} description={`${def.blurb} Preview free, ₹${MOMENT_PRICE}.`} path={`/digital-gifts/${def.slug}`}
-        schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Digital Gifts', path: '/digital-gifts' }, { name: def.name, path: `/digital-gifts/${def.slug}` }])} />
-      <div className="container">
-        <Breadcrumbs items={[{ label: 'Digital Gifts', to: '/digital-gifts' }, { label: def.name }]} />
-        <div className="dg-build-grid">
-          <form className="dg-form" onSubmit={submit} noValidate>
-            <h1>{def.emoji} {editCode ? `Edit your ${def.name} gift` : def.title}</h1>
-            <p className="dg-lead">{def.blurb}</p>
-            {loading ? <p><Loader2 className="spin" size={18} /> Loading your gift…</p> : (
-              <>
-                {step(1, 'Who is it for?', (
-                  <>
+  const photosInput = () => <Photos photos={form.photos} onChange={set('photos')} hint={def.photoHint} error={errors.photos} />;
+  const letterInput = () => field('letter', def.invite ? 'Your message to guests' : 'Your letter', <textarea className="input dg-letter" rows={8} value={form.letter} onChange={set('letter')} maxLength={2000} placeholder={def.letterHint} />, `${form.letter.length} / 2000`);
+  const steps = [
+    { id: 'names', keys: def.invite ? ['toName', 'fromName'] : ['toName', 'fromName', 'date'], title: def.names ? 'Who is getting married?' : 'Who is it for?', body: () => (
+      <>
                     <div className="dg-row">
                       {field('toName', def.names?.to || 'Their name', <input className="input" value={form.toName} onChange={set('toName')} placeholder={def.names?.toPh || 'Riya'} maxLength={40} />)}
                       {field('fromName', def.names?.from || 'Your name, as they know you', <input className="input" value={form.fromName} onChange={set('fromName')} placeholder={def.names?.fromPh || 'Aman'} maxLength={40} />)}
                     </div>
-                    {def.invite && (
-                      <>
+                    {!def.invite && datesInput()}
+      </>
+    ) },
+    def.invite && { id: 'kind', title: 'What kind of wedding is it?', body: () => (
+      <>
                         <div className="dg-field">
                           <span className="dg-label">Kind of wedding</span>
                           <div className="dg-pills" role="radiogroup" aria-label="Kind of wedding">
@@ -630,42 +587,29 @@ export function MomentBuilder() {
                           </div>
                           <small className="dg-hint">Headings, dates, usual function names and the reply form change. Your own names and message stay as you type them.</small>
                         </div>
+      </>
+    ) },
+    def.invite && { id: 'place', keys: ['date', 'venue', 'map'], title: 'When and where?', body: () => (
+      <>
+                        {datesInput()}
                         {field('venue', 'Venue', <input className="input" value={form.invite.venue} onChange={(e) => setInvite('venue', e.target.value)} maxLength={100} placeholder="The Grand Lotus Banquet" />)}
                         {field('address', 'Address (optional)', <textarea className="input" rows={2} value={form.invite.address} onChange={(e) => setInvite('address', e.target.value)} maxLength={200} placeholder="Sector 18, Noida, Uttar Pradesh" />)}
                         <div className="dg-row">
                           {field('hashtag', 'Wedding hashtag (optional)', <input className="input" value={form.invite.hashtag} onChange={(e) => setInvite('hashtag', e.target.value.replace(/\s+/g, ''))} maxLength={41} placeholder={`#${(form.toName || def.names.toPh).split(' ')[0]}Weds${(form.fromName || def.names.fromPh).split(' ')[0]}`} />, 'Leave empty and we make one from your names.')}
                         </div>
                         {field('map', 'Google Maps link (optional)', <input className="input" inputMode="url" value={form.invite.map} onChange={(e) => setInvite('map', e.target.value)} placeholder="https://maps.app.goo.gl/…" />, mapHint)}
-                      </>
-                    )}
-                    {(def.date || def.age) && (
-                      <div className="dg-row">
-                        {def.date && field('date', def.date.label, <input className="input" type="date" value={form.date} {...(def.date.future ? { min: today } : { max: today })} onChange={set('date')} />, def.date.required ? '' : 'Optional. Shows how long it has been.')}
-                        {def.invite && field('time', 'Time (India time)', <input className="input" type="time" value={form.invite.time} onChange={(e) => setInvite('time', e.target.value)} />)}
-                        {def.age && field('age', 'Which birthday? (optional)', <input className="input" type="number" min="1" max="120" value={form.age} onChange={set('age')} placeholder="25" />, 'Shown on the cake.')}
-                      </div>
-                    )}
-                  </>
-                ))}
-                {step(2, def.invite ? 'Choose your card' : 'Choose your theme 👑', (
-                  <>
-                    <p className="dg-hint">{def.invite ? 'The colour of the palace doors and the velvet pages. Open the live preview to see it.' : `Pick the gift's own colours or one of 10 royal themes, then a shade from its colour plate. The preview card and the live preview change with it.`}</p>
-                    <ThemePicker def={def} style={form.style} onChange={set('style')} />
-                  </>
-                ))}
-                {step(3, 'Photos and your letter', (
-                  <>
-                    <Photos photos={form.photos} onChange={set('photos')} hint={def.photoHint} error={errors.photos} />
-                    {field('letter', 'Your letter', <textarea className="input dg-letter" rows={8} value={form.letter} onChange={set('letter')} maxLength={2000} placeholder={def.letterHint} />, `${form.letter.length} / 2000`)}
-                  </>
-                ))}
-                {def.sections.length > 0 && step(4, def.sectionsTitle || 'The surprises inside', (
-                  <>
-                    <p className="dg-hint">{def.layout === 'invite' ? 'Fill the ones you like. Empty ones are left out.' : 'Fill the ones you like. Leave any empty and we add sweet ready-made lines, so every scene still plays.'}</p>
-                    {def.sections.map((sec) => <SectionInput key={sec.key} sec={sec} value={form.sections[sec.key]} onChange={setSection(sec.key)} />)}
-                    {errors.events && <span className="dg-err">{errors.events}</span>}
-                    {def.invite && (
-                      <>
+      </>
+    ) },
+    { id: 'theme', title: def.invite ? 'Choose your card' : 'Choose a theme', hint: def.invite ? 'The colour of the palace doors and the velvet pages.' : "The gift's own colours, or one of 10 royal themes with its own shades.", body: () => <ThemePicker def={def} style={form.style} onChange={set('style')} /> },
+    def.invite
+      ? { id: 'letter', keys: ['photos', 'letter'], title: 'Your message and photos', body: () => <>{letterInput()}{photosInput()}</> }
+      : { id: 'photos', keys: ['photos'], title: 'Add your photos', body: photosInput },
+    !def.invite && { id: 'letter', keys: ['letter'], title: 'Write your letter', hint: 'A few honest lines are enough.', body: letterInput },
+    def.invite && { id: 'events', keys: ['events'], title: 'Your functions', hint: 'Leave any you do not have empty.', body: () => <>{pick('events').map(sectionInput)}{errors.events && <span className="dg-err">{errors.events}</span>}</> },
+    def.invite && { id: 'family', optional: true, title: 'Your families', body: () => pick('family1', 'family2').map(sectionInput) },
+    def.invite && { id: 'guests', optional: true, keys: ['contacts'], title: 'Good to know for guests', body: () => (
+      <>
+                        {def.sections.filter((x) => !['events', 'family1', 'family2'].includes(x.key)).map(sectionInput)}
                         <label className="dg-check"><input type="checkbox" checked={form.invite.askFood} onChange={(e) => setInvite('askFood', e.target.checked)} /><span>Ask guests what they eat (veg, non-veg, Jain)</span></label>
                         <div className="dg-field">
                           <span className="dg-label">Family contacts <small>(optional)</small></span>
@@ -678,26 +622,26 @@ export function MomentBuilder() {
                           ))}
                           {errors.contacts && <span className="dg-err">{errors.contacts}</span>}
                         </div>
-                      </>
-                    )}
+      </>
+    ) },
+    ...pairs.map((group, i) => ({ id: `s${i}`, optional: true, title: i ? 'A little more fun' : 'Add the surprises', hint: 'Leave any empty and we add sweet ready-made lines, so every scene still plays.', body: () => group.map(sectionInput) })),
+    { id: 'media', optional: true, title: 'Voice, video and music', body: () => (
+      <>
+        <VoiceRecorder voice={form.voice} onChange={set('voice')} />
+        <VideoUpload video={form.video} onChange={set('video')} />
+        <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={set('song')} />
+      </>
+    ) },
+    !def.invite && { id: 'ending', optional: true, title: 'How should it end?', body: () => (
+      <>
                     {def.question && field('question', def.question.label, <input className="input" value={form.question} onChange={set('question')} maxLength={80} />, 'Shown near the end with the answer buttons. We show you their answer.')}
-                  </>
-                ))}
-                {step(def.sections.length ? 5 : 4, 'Your voice and video', (
-                  <>
-                    <VoiceRecorder voice={form.voice} onChange={set('voice')} />
-                    <VideoUpload video={form.video} onChange={set('video')} />
-                  </>
-                ))}
-                {step(def.sections.length ? 6 : 5, 'Font, music and the ending', (
-                  <>
-                    <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={set('song')} />
                     {field('finalLine', 'Your last line (optional)', <input className="input" value={form.finalLine} onChange={set('finalLine')} maxLength={160} placeholder="See you at 8, wear the red dress 😉" />, 'Shown on the final screen, after the fireworks.')}
-                    <button type="button" className="btn btn-outline dg-live" onClick={() => setPreview(true)}><Play size={16} /> Live preview</button>
-                  </>
-                ))}
-                {step(def.sections.length ? 7 : 6, 'When and how it opens', (
-                  <>
+      </>
+    ) },
+    { id: 'finish', keys: ['lockDate', 'password', 'senderPhone'], title: 'Last step', hint: `Nothing to pay now. You pay ₹${MOMENT_PRICE} on WhatsApp only after you have seen it.`, body: () => (
+      <>
+                    {def.invite && field('finalLine', 'Your last line (optional)', <input className="input" value={form.finalLine} onChange={set('finalLine')} maxLength={160} placeholder="See you at 8, wear the red dress 😉" />, 'Shown on the final screen, after the fireworks.')}
+                    {field('senderPhone', 'Your mobile number', <input className="input" inputMode="numeric" value={form.senderPhone} onChange={set('senderPhone')} placeholder="10-digit mobile" maxLength={14} />, 'Only for your payment. They never see it.')}
                     <div className="dg-field dg-lock">
                       <label className="dg-check">
                         <input type="checkbox" checked={form.lock} onChange={set('lock')} />
@@ -726,40 +670,148 @@ export function MomentBuilder() {
                       )}
                       {errors.password && <span className="dg-err">{errors.password}</span>}
                     </div>
-                    {field('senderPhone', 'Your mobile number', <input className="input" inputMode="numeric" value={form.senderPhone} onChange={set('senderPhone')} placeholder="10-digit mobile" maxLength={14} />, 'Only for your payment. They never see it.')}
+      </>
+    ) },
+  ].filter(Boolean);
+  const now = steps[Math.min(step, steps.length - 1)];
+  const last = step >= steps.length - 1;
+  const errors = Object.fromEntries(Object.entries(allErrors).filter(([k]) => steps.some((x) => tried.has(x.id) && x.keys?.includes(k))));
+
+  function datesInput() {
+    return (
+      <>
+                    {(def.date || def.age) && (
+                      <div className="dg-row">
+                        {def.date && field('date', def.date.label, <input className="input" type="date" value={form.date} {...(def.date.future ? { min: today } : { max: today })} onChange={set('date')} />, def.date.required ? '' : 'Optional. Shows how long it has been.')}
+                        {def.invite && field('time', 'Time (India time)', <input className="input" type="time" value={form.invite.time} onChange={(e) => setInvite('time', e.target.value)} />)}
+                        {def.age && field('age', 'Which birthday? (optional)', <input className="input" type="number" min="1" max="120" value={form.age} onChange={set('age')} placeholder="25" />, 'Shown on the cake.')}
+                      </div>
+                    )}
+      </>
+    );
+  }
+
+  function show(i) {
+    setStep(i);
+    setTimeout(() => { stepHead.current?.focus({ preventScroll: true }); document.querySelector('.gw-body')?.scrollTo(0, 0); }, 0);
+  }
+  const forward = () => {
+    if (now.keys?.some((k) => allErrors[k])) {
+      setTried((t) => new Set([...t, now.id]));
+      setTimeout(() => document.querySelector('.gw-body .dg-err')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+      return;
+    }
+    if (last) submit(); else show(step + 1);
+  };
+  // The form has its own address (?make=1), so the phone's back button closes it and an ad can open it directly.
+  const open = Boolean(editCode) || params.has('make');
+  const opened = useRef(false);
+  const make = () => {
+    opened.current = true;
+    setParams((p) => { p.set('make', '1'); return p; }, { preventScrollReset: true });
+  };
+  const close = () => {
+    if (editCode) navigate(`/m/${editCode}?k=${editKey}`);
+    else if (opened.current) { opened.current = false; navigate(-1); }
+    else setParams((p) => { p.delete('make'); return p; }, { replace: true, preventScrollReset: true });
+  };
+  const wearTheme = (id, shade) => {
+    const t = ROYAL_BY_ID[id];
+    setForm((f) => ({ ...f, style: { ...f.style, theme: id, shade, ...(t && !def.invite ? { font: t.font, fx: t.fx } : {}) } }));
+    setDemo(null);
+    make();
+  };
+
+  const submit = async () => {
+    setTried(new Set(steps.map((x) => x.id)));
+    setError('');
+    const wrong = formErrors(def, form);
+    const at = steps.findIndex((x) => x.keys?.some((k) => wrong[k]));
+    if (at >= 0) { show(at); return; }
+    const body = {
+      ...toGift(def, form), toName: form.toName, fromName: form.fromName,
+      password: form.usePassword ? form.password : '', removePassword: !form.usePassword,
+      senderPhone: form.senderPhone, senderName: form.fromName, website: form.website,
+    };
+    setSaving(true);
+    try {
+      if (editCode) {
+        await momentApi('update', { ...body, code: editCode, key: editKey });
+        navigate(`/m/${editCode}?k=${editKey}`);
+      } else {
+        const { code, key } = await momentApi('create', body);
+        if (!code) return;
+        rememberMoment({ code, key, occasion: def.key, name: def.name, toName: form.toName, at: new Date().toISOString() });
+        try { localStorage.removeItem(draftKey(def.slug)); } catch { /* ignore */ }
+        navigate(`/m/${code}?k=${key}`);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+
+  const blocked = Boolean(editCode && !form.toName && error);
+  return (
+    <>
+      <Seo title={def.title} description={`${def.blurb} Preview free, ₹${MOMENT_PRICE}.`} path={`/digital-gifts/${def.slug}`}
+        schema={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Digital Gifts', path: '/digital-gifts' }, { name: def.name, path: `/digital-gifts/${def.slug}` }])} />
+      {!editCode && <GiftLanding def={def} length={lengthLabel(def)} started={started} faq={FAQ} onMake={make} onDemo={(theme = '') => setDemo(theme)} />}
+      {open && (
+        <Wizard onClose={close} busy={preview || demo !== null}>
+          <header className="gw-head">
+            <button type="button" className="gw-x" onClick={close} aria-label="Close the form"><X size={20} /></button>
+            <span>{editCode ? `Edit your ${def.name}` : def.name}<small>Step {step + 1} of {steps.length}</small></span>
+            <button type="button" className="gw-see" onClick={() => setPreview(true)} disabled={loading || blocked}><Eye size={16} /> Preview</button>
+          </header>
+          <div className="gw-progress" role="progressbar" aria-label="Form progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}><i style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
+          <div className="gw-main">
+            <form className="gw-form" noValidate onSubmit={(e) => { e.preventDefault(); if (!saving && !loading && !blocked) forward(); }}>
+              <div className="gw-body">
+                {loading ? <p><Loader2 className="spin" size={18} /> Loading your gift…</p> : !blocked && (
+                  <>
+                    <h2 ref={stepHead} tabIndex={-1}>{now.title}{now.optional && <small>Optional</small>}</h2>
+                    {now.hint && <p className="gw-hint">{now.hint}</p>}
+                    {/* Every step stays in place, so an upload or a recording keeps going when they move on. */}
+                    {steps.map((x) => <div key={x.id} className="gw-step" hidden={x.id !== now.id}>{x.body()}</div>)}
                   </>
-                ))}
+                )}
                 <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" className="dg-hp" aria-hidden="true" />
                 {error && <p className="dg-err dg-err-box" role="alert">{error}</p>}
-                <button type="submit" className="btn btn-primary dg-submit" disabled={saving || Boolean(editCode && !form.toName && error)}>
-                  {saving ? <Loader2 className="spin" size={18} /> : <Eye size={18} />} {editCode ? 'Save and see it' : 'Save and get my preview link'}
+              </div>
+              <footer className="gw-foot">
+                {step > 0 && <button type="button" className="gw-back" onClick={() => show(step - 1)} aria-label="Back"><ArrowLeft size={18} /></button>}
+                {now.optional && <button type="button" className="gw-skip" onClick={() => show(steps.length - 1)}>Skip to the end</button>}
+                <button type="submit" className="gw-next" disabled={saving || loading || blocked}>
+                  {saving ? <Loader2 className="spin" size={18} /> : null}
+                  {last ? (editCode ? 'Save and see it' : 'Get my free preview') : 'Next'} {!saving && <ArrowRight size={18} />}
                 </button>
-                <p className="dg-small">Nothing to pay now. You pay ₹{MOMENT_PRICE} on WhatsApp only after you have seen it.</p>
-              </>
-            )}
-          </form>
-          <aside className="dg-side">
-            {form && <ThemeCard def={def} form={form} />}
-            {form && <button type="button" className="btn btn-primary dg-side-live" onClick={() => setPreview(true)}><Sparkles size={16} /> Watch the live preview</button>}
-            <button type="button" className="btn btn-outline dg-side-live" onClick={() => setDemo(true)}><Play size={16} /> Watch a finished demo</button>
-            <div className={`dg-side-card dg-c-${def.key}`}>
-              <b>{def.name} gift · ₹{MOMENT_PRICE}</b>
-              <small className="dg-side-len">{lengthLabel(def)}</small>
-              <p>What's inside</p>
-              <ul>{def.inside.map((x) => <li key={x}><Check size={14} /> {x}</li>)}</ul>
-              <ul className="dg-side-facts">
-                <li><Eye size={14} /> Free preview before you pay</li>
-                <li><Link2 size={14} /> One link, opens on any phone</li>
-                <li><Lock size={14} /> Optional password and opening time</li>
-                <li><Clock size={14} /> {def.invite ? 'Works until a month after the wedding' : `Live for ${MOMENT_LIVE_DAYS} days`}</li>
-              </ul>
-            </div>
-            <Link to="/digital-gifts" className="dg-other">← Other occasions</Link>
-          </aside>
-        </div>
-      </div>
-      {preview && form && <LivePreview def={def} form={form} onClose={() => setPreview(false)} />}
-      {demo && <Demo def={def} onClose={() => setDemo(false)} />}
-    </div>
+              </footer>
+            </form>
+            <aside className="gw-side"><ThemeCard def={def} form={form} /><small>Changes as you type. Tap Preview to watch all of it.</small></aside>
+          </div>
+        </Wizard>
+      )}
+      {preview && <LivePreview def={def} form={form} onClose={() => setPreview(false)} />}
+      {demo !== null && <Demo key={demo} def={def} theme={demo} onUse={wearTheme} onClose={() => setDemo(null)} />}
+    </>
   );
+}
+
+/** The form's own full screen, over the page. */
+function Wizard({ onClose, busy, children }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [busy]);
+  useEffect(() => {
+    if (busy) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+  return createPortal(<div className="gw" role="dialog" aria-modal="true" aria-label="Make your gift">{children}</div>, document.body);
 }

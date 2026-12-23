@@ -136,7 +136,6 @@ body:has(.site-header)::before {
 .nv-link.active:not(:hover) { color: var(--ink); }
 .nv-link.nv-hot.active:not(:hover) { color: var(--primary); }
 .nv-hot { color: var(--primary); font-weight: 600; }
-.nv-hot::before { content: '✦'; margin-right: 4px; font-size: 11px; }
 .nv-icon:hover { background: var(--fr-glass-strong); color: var(--primary); }
 .count-badge { background: var(--primary); color: #fff; }
 .nv-menu-inner { border-color: var(--fr-edge); border-radius: 20px; box-shadow: var(--fr-shadow-lg); }
