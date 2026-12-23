@@ -285,9 +285,24 @@ export default function Invitation({ cover: art }) {
     io.observe(coverRef.current);
     return () => io.disconnect();
   }, [revealed]);
-  const coverSrc = art?.src || ''; // without the painted cover, the names go on velvet
-  // The cover is first seen as the doors open: have it ready.
-  useEffect(() => { if (coverSrc) new Image().src = coverSrc; }, [coverSrc]);
+  const coverSrc = art ? '/images/wedding/cover.webp' : ''; // without the painted cover, the names go on velvet
+  // Fetch the pictures while the doors are closed, in the order they are seen: doors, cover, then the pages.
+  const colour = cardColour(gift.style);
+  const artKey = [...new Set((gift.sections?.events || []).map((e) => eventArt(e.title, gift.invite?.tradition)))].join();
+  useEffect(() => {
+    let off = false;
+    const pages = artKey.split(',').filter(Boolean).map((a) => (a === 'church' || a === 'gurdwara' ? `frame-${a}` : a));
+    const load = (src) => new Promise((done) => { const i = new Image(); i.onload = done; i.onerror = done; i.src = src; });
+    (async () => {
+      await load(`/images/wedding/panel-${colour}.webp`);
+      if (coverSrc && !off) await load(coverSrc);
+      for (const name of new Set(['frame-ivory', `frame-${colour}`, ...pages, 'palace'])) {
+        if (off) return;
+        await load(`/images/wedding/${name}.webp`);
+      }
+    })();
+    return () => { off = true; };
+  }, [colour, coverSrc, artKey]);
   const photos = photoList(gift);
   const when = weddingTime(gift);
   const sec = gift.sections || {};
