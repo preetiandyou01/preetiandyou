@@ -46,7 +46,7 @@ export function demoGift(def) {
     code: '', occasion: def.key, toName, fromName,
     letter: LETTERS[LETTER_FOR[def.key] || 'love'],
     photos: def.invite ? [COUPLE, ...PHOTOS.slice(1).map(samplePhoto)] : PHOTOS.map(samplePhoto),
-    sections: {}, style: def.invite ? { theme: 'royal-elegance', font: 'serif' } : {}, question: def.question?.default || '',
+    sections: {}, style: def.invite ? { theme: 'rajasthani', font: 'serif' } : {}, question: def.question?.default || '',
     date: def.date ? (def.date.future ? '2027-02-14' : '2021-02-14') : '', age: def.age ? 25 : null,
     voice: null, video: null, finalLine: '',
   };

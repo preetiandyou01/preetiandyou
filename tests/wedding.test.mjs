@@ -122,7 +122,7 @@ test('each function gets a picture that exists', async () => {
 
 test('the Rajasthani card: every function has its picture, and the server keeps the design', async () => {
   const { existsSync } = await import('node:fs');
-  const { CARD_COLOURS, cardColour, cardThumb, rajasthaniArt, slideArt, TRADITIONS } = await import('../src/lib/wedding.js');
+  const { CARD_COLOURS, cardColour, cardThumb, rajasthaniArt, slideArt, TRADITIONS, isCardTheme, offeredCard } = await import('../src/lib/wedding.js');
   const file = (p) => existsSync(new URL(`../public${p}`, import.meta.url));
   for (const t of TRADITIONS) for (const e of t.events) assert.ok(file(`/images/wedding/rajasthani/${rajasthaniArt(e, t.id)}.webp`), `${t.id} ${e}`);
   assert.equal(rajasthaniArt('Mata ki chowki', 'hindu'), '');
@@ -136,5 +136,12 @@ test('the Rajasthani card: every function has its picture, and the server keeps 
   const style = { theme: 'rajasthani' };
   assert.equal(cleanMomentInput({ ...WEDDING, style }, NOW).style.theme, 'rajasthani');
   assert.equal(cardColour(style), 'rajasthani');
+  // The four old designs are not offered, but invitations sent in them stay as they are.
+  assert.equal(CARD_COLOURS.length, 7);
+  for (const [theme, id] of [['royal-elegance', 'maroon'], ['the-royal-affair', 'emerald'], ['crown-and-grace', 'blue'], ['imperial-dreams', 'plum']]) {
+    assert.ok(isCardTheme(theme) && !CARD_COLOURS.some((c) => c.id === id), id);
+    assert.equal(cardColour({ theme }), id);
+    assert.equal(offeredCard(theme), 'rajasthani');
+  }
   assert.equal(cardColour({}), 'maroon'); // invitations made before this design keep theirs
 });

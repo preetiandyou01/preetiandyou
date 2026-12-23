@@ -7,7 +7,7 @@ import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
 import { demoGift } from '../data/momentDemo';
 import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
-import { CARD_COLOURS, cardColour, cardThumb, isCardTheme, eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
+import { CARD_COLOURS, cardColour, cardThumb, eventTitle, NEW_CARD, offeredCard, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
@@ -132,7 +132,7 @@ function DemoThemes({ def, theme, shade, onPick, onUse }) {
 }
 
 function Demo({ def, onClose, onUse, theme: startTheme = '', names }) {
-  const [theme, setTheme] = useState(startTheme || (def.invite ? 'royal-elegance' : ''));
+  const [theme, setTheme] = useState(def.invite ? offeredCard(startTheme) : startTheme);
   const [shade, setShade] = useState(null);
   const gift = useMemo(() => {
     const g = demoGift(def);
@@ -391,8 +391,7 @@ const emptyForm = (def) => {
     usePassword: false, password: '', hadPassword: false,
     voice: null, video: null, finalLine: '', song: null,
     invite: { time: '', venue: '', address: '', map: '', hashtag: '', ganesh: Boolean(def.invite), tradition: 'hindu', lang: 'en', askFood: true, contacts: [{ name: '', phone: '' }, { name: '', phone: '' }] },
-    // Wedding invitations start dressed in a royal theme, like a printed card.
-    style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? 'royal-elegance' : '' },
+    style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? NEW_CARD : '' },
     senderPhone: '', website: '',
   };
 };
@@ -468,8 +467,7 @@ function Builder({ def }) {
     // A theme picked in a demo or on the theme cards comes in the address (?theme=…&shade=…).
     const t = ROYAL_BY_ID[params.get('theme')];
     const shadeParam = Number(params.get('shade'));
-    const card = def.invite && isCardTheme(params.get('theme')) && !t;
-    const withTheme = (f) => (card && !editCode ? { ...f, style: { ...f.style, theme: params.get('theme'), shade: null } } : t && !editCode
+    const withTheme = (f) => (def.invite ? { ...f, style: { ...f.style, theme: offeredCard(params.get('theme') || f.style.theme), shade: null } } : t && !editCode
       ? { ...f, style: { ...f.style, theme: t.id, shade: Number.isInteger(shadeParam) && params.get('shade') !== null ? shadeParam : null, font: t.font, fx: t.fx } }
       : f);
     if (!editCode) {
