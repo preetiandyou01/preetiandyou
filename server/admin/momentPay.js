@@ -10,10 +10,12 @@ import { ShopifyError } from './shopify.js';
 
 const bad = (message, status = 400, code = 'bad_request') => new ShopifyError(message, { status, code });
 
-/** 'on', or 'off' when there are no keys. Test keys never switch a gift on for free on the real website. */
+/**
+ * 'on', or 'off' when there are no keys. Test keys work on the real website too (the owner's choice, until the
+ * live keys are in): no money is taken then, so those orders are marked as test payments.
+ */
 export function giftPayState(env = process.env) {
-  if (!isRazorpayConfigured(env)) return 'off';
-  return String(env.RAZORPAY_KEY_ID).startsWith('rzp_test_') && (env.VERCEL || env.VERCEL_ENV || env.NODE_ENV === 'production') ? 'off' : 'on';
+  return isRazorpayConfigured(env) ? 'on' : 'off';
 }
 
 export function createMomentPay({ store, env = process.env, fetchImpl = fetch }) {
