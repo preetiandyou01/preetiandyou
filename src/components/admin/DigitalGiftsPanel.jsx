@@ -85,7 +85,7 @@ export default function DigitalGiftsPanel({ onCount }) {
 
   return (
     <div className="biz-panel">
-      <PanelHead title="Digital gifts" hint={`Gifts made on /digital-gifts. When someone pays ${inr(data?.price || 199)} on WhatsApp, find their gift code here and press "Payment received". The link then works for 90 days.`}>
+      <PanelHead title="Digital gifts" hint={`Gifts made on /digital-gifts. When someone pays ${inr(data?.price || 199)} on the website, their gift is switched on by itself. If someone pays you another way, find their gift code here and press "Payment received".`}>
         <button type="button" className="btn btn-outline" onClick={reload} disabled={loading}><RefreshCw size={15} /> Refresh</button>
       </PanelHead>
       <Notice notice={notice} onClose={() => setNotice(null)} />

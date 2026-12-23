@@ -194,7 +194,9 @@ function momentApiDev() {
           let fetchImpl = fetch
           if (env.ADMIN_MOCK_SHOPIFY === '1') {
             const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
-            fetchImpl = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            const mock = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            // Paying for a gift uses the real (test-mode) Razorpay.
+            fetchImpl = (url, init) => (String(url).startsWith('https://api.razorpay.com/') ? fetch(url, init) : mock(url, init))
             env.SHOPIFY_CLIENT_ID ||= 'mock'
             env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
             env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'

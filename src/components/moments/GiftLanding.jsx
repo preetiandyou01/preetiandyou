@@ -38,8 +38,8 @@ export default function GiftLanding({ def, length, started, faq, onMake, onDemo 
   const cta = started ? (invite ? 'Continue my invitation' : 'Continue my gift') : invite ? 'Create my invitation' : 'Create my gift';
   const live = invite ? 'Live until a month after the wedding' : `Live for ${MOMENT_LIVE_DAYS} days`;
   const steps = invite
-    ? [['Answer a few easy questions', 'Names, date, venue and functions. One small step at a time.'], ['Watch it free', `See the full invitation first. Pay ₹${MOMENT_PRICE} on WhatsApp only if you love it.`], ['Send it to everyone', 'Each guest gets a link with their own name, and you see who is coming.']]
-    : [['Answer a few easy questions', 'Their name, some photos and your words. One small step at a time.'], ['Watch it free', `See the whole gift first. Pay ₹${MOMENT_PRICE} on WhatsApp only if you love it.`], ['Send the link', 'On WhatsApp or anywhere. It opens on any phone, no app needed.']];
+    ? [['Answer a few easy questions', 'Names, date, venue and functions. One small step at a time.'], ['Watch it free', `See the full invitation first. Pay ₹${MOMENT_PRICE} only if you love it.`], ['Send it to everyone', 'Each guest gets a link with their own name, and you see who is coming.']]
+    : [['Answer a few easy questions', 'Their name, some photos and your words. One small step at a time.'], ['Watch it free', `See the whole gift first. Pay ₹${MOMENT_PRICE} only if you love it.`], ['Send the link', 'On WhatsApp or anywhere. It opens on any phone, no app needed.']];
   const others = trendingMoments(6).filter((m) => m.key !== def.key).slice(0, 4);
   const questions = (invite ? FAQ_INVITE : FAQ_GIFT).map((q) => faq.find((x) => x[0] === q)).filter(Boolean);
   const Cta = ({ light }) => <button type="button" className={`gl-cta ${light ? 'light' : ''}`} onClick={onMake}>{cta} <ArrowRight size={18} /></button>; // eslint-disable-line react-hooks/static-components

@@ -1,6 +1,6 @@
 // Digital gifts ("moments"): the sender fills in names, photos and a letter, sees the whole
-// gift free, pays ₹199 on WhatsApp, and the owner switches it on from the admin. Then the
-// link works for the person it is for, for 90 days (wedding invitations: until a month after the wedding).
+// gift free, pays online (momentPay.js) and it is switched on by itself; the owner can also do it
+// from the admin. Then the link works for the person it is for, for 90 days (wedding invitations: until a month after the wedding).
 // Each gift is one metaobject (type digital_gift, handle moment-<code>) holding the gift as
 // JSON plus a status (preview | live | off). Storefront access is off; only this server reads it.
 // The sender gets a private key with the link: with it they can preview and edit.
@@ -235,6 +235,7 @@ export function momentView(m, { owner = false, now = new Date(), unlocked = fals
       state, owner: true, gift: { ...gift, video: m.video || null }, price: MOMENT_PRICE, expiresAt: m.expiresAt || '', createdAt: m.createdAt,
       senderPhone: m.sender?.phone || '', hasPassword: Boolean(m.pass), videoPending: Boolean(m.video && !m.video.url),
       rsvps: m.rsvps || [], guests: m.guests || [],
+      payStarted: m.status === 'preview' && Boolean(m.payOrders?.length),
     };
   }
   if (state !== 'live') return { state, owner: false, gift: { occasion: m.occasion, toName: m.toName, fromName: m.fromName } };
@@ -430,7 +431,72 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
     return best?.url && MEDIA_URL.test(best.url) ? best.url : '';
   }
 
+  /** Records the sale as a paid order. Asking twice for one online payment gives the same order. */
+  async function saleOrder(m, { paymentId = '', amount = MOMENT_PRICE, test = false } = {}) {
+    const def = MOMENT_BY_KEY[m.occasion];
+    if (paymentId) {
+      const found = await gql(`query PayOrderFind($query: String) { orders(first: 1, query: $query) { nodes { id name } } }`, { query: `tag:'rzp-${paymentId}'` });
+      if (found.orders?.nodes?.[0]) return found.orders.nodes[0].name;
+    }
+    const inr = (value) => ({ shopMoney: { amount: Number(value).toFixed(2), currencyCode: 'INR' } });
+    const [firstName, ...rest] = String(m.sender?.name || m.fromName || 'Customer').split(/\s+/);
+    const phone = m.sender?.phone ? `+91${m.sender.phone}` : undefined;
+    const customer = await orderCustomer(gql, { firstName, lastName: rest.join(' '), phone, tags: ['digital-gift'] });
+    const data = await gql(
+      `mutation MomentOrderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
+        orderCreate(order: $order, options: $options) { order { id name } userErrors { field message } }
+      }`,
+      {
+        order: {
+          currency: 'INR',
+          sourceName: 'digital-gift',
+          tags: ['digital-gift', 'status:delivered', ...(paymentId ? ['razorpay', 'paid-online', `rzp-${paymentId}`] : [])],
+          ...(test ? { test: true } : {}),
+          note: `Digital gift ${m.code} (${def.name}) for ${m.toName}, from ${m.fromName}.${paymentId ? ` Paid online with Razorpay (${paymentId}).` : ''}`,
+          phone,
+          financialStatus: 'PAID',
+          customer,
+          lineItems: [{ title: `Digital gift: ${def.name}`, quantity: 1, priceSet: inr(amount), requiresShipping: false, taxable: false }],
+          customAttributes: [{ key: 'Digital gift', value: m.code }],
+          transactions: [{ kind: 'SALE', status: 'SUCCESS', gateway: paymentId ? 'Razorpay' : 'manual', ...(paymentId ? { authorizationCode: paymentId } : {}), ...(test ? { test: true } : {}), amountSet: inr(amount) }],
+        },
+        options: { sendReceipt: false, sendFulfillmentReceipt: false },
+      }
+    );
+    return assertNoUserErrors(data.orderCreate, 'Could not record the payment').order?.name || '';
+  }
+
+  async function switchOn(m, extra, orderName) {
+    const paidAt = now();
+    const expiresAt = m.invite ? inviteExpiry(paidAt, m.date, MOMENT_LIVE_DAYS) : new Date(paidAt.getTime() + MOMENT_LIVE_DAYS * DAY);
+    return save({ ...m, ...extra, paidAt: paidAt.toISOString(), expiresAt: expiresAt.toISOString(), orderName }, 'live');
+  }
+
   return {
+    /** The gift, only for the person who made it. */
+    async owned({ code, key } = {}) {
+      const m = await find(code);
+      if (!owns(m, key)) throw bad('This link is not right. Please use the private link you got when you made the gift.', 403, 'forbidden');
+      return m;
+    },
+
+    /** A payment was started: remember it, so it can be found again if the page closes. */
+    async rememberOrder({ code, orderId }) {
+      const m = await find(code);
+      await save({ ...m, payOrders: [...(m.payOrders || []), orderId].slice(-5) });
+    },
+
+    /** An online payment was checked with Razorpay: switch the gift on. Each payment works once. */
+    async activatePaid({ code, paymentId, amount, test = false }) {
+      const m = await find(code);
+      if (m.payments?.includes(paymentId)) return;
+      const orderName = await saleOrder(m, { paymentId, amount, test });
+      const payments = [...(m.payments || []), paymentId];
+      // Switched off by us, or already on (two payments): keep it as it is; the order shows the money.
+      if (m.status !== 'preview') await save({ ...m, payments });
+      else await switchOn(m, { payments }, orderName);
+    },
+
     async create(input = {}) {
       const { password, ...clean } = cleanMomentInput(input, now());
       await ensureDefinition();
@@ -663,38 +729,7 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
     async adminActivate({ code } = {}) {
       const m = await find(code);
       if (m.status === 'live' && m.expiresAt && new Date(m.expiresAt) > now()) return { moment: adminMoment(m, now()) };
-      const def = MOMENT_BY_KEY[m.occasion];
-      const paidAt = now();
-      let orderName = m.orderName || '';
-      if (!orderName) {
-        const inr = (amount) => ({ shopMoney: { amount: Number(amount).toFixed(2), currencyCode: 'INR' } });
-        const [firstName, ...rest] = String(m.sender?.name || m.fromName || 'Customer').split(/\s+/);
-        const phone = m.sender?.phone ? `+91${m.sender.phone}` : undefined;
-        const customer = await orderCustomer(gql, { firstName, lastName: rest.join(' '), phone, tags: ['digital-gift'] });
-        const data = await gql(
-          `mutation MomentOrderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
-            orderCreate(order: $order, options: $options) { order { id name } userErrors { field message } }
-          }`,
-          {
-            order: {
-              currency: 'INR',
-              sourceName: 'digital-gift',
-              tags: ['digital-gift', 'status:delivered'],
-              note: `Digital gift ${m.code} (${def.name}) for ${m.toName}, from ${m.fromName}.`,
-              phone,
-              financialStatus: 'PAID',
-              customer,
-              lineItems: [{ title: `Digital gift: ${def.name}`, quantity: 1, priceSet: inr(MOMENT_PRICE), requiresShipping: false, taxable: false }],
-              customAttributes: [{ key: 'Digital gift', value: m.code }],
-              transactions: [{ kind: 'SALE', status: 'SUCCESS', gateway: 'manual', amountSet: inr(MOMENT_PRICE) }],
-            },
-            options: { sendReceipt: false, sendFulfillmentReceipt: false },
-          }
-        );
-        orderName = assertNoUserErrors(data.orderCreate, 'Could not record the payment').order?.name || '';
-      }
-      const expiresAt = m.invite ? inviteExpiry(paidAt, m.date, MOMENT_LIVE_DAYS) : new Date(paidAt.getTime() + MOMENT_LIVE_DAYS * DAY);
-      const saved = await save({ ...m, paidAt: paidAt.toISOString(), expiresAt: expiresAt.toISOString(), orderName }, 'live');
+      const saved = await switchOn(m, {}, m.orderName || await saleOrder(m));
       return { moment: adminMoment(saved, now()) };
     },
 

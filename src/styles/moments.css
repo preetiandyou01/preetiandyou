@@ -1452,3 +1452,6 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
   .ws-designs { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .mi :is(.l, .r), .mi-front, .mi-seal { animation: none; } .ws-open .mi-front { clip-path: inset(46% 0 0 0); } .mi-seal { display: none; } }
+
+.mo-paynote { flex-basis: 100%; margin: 6px 0 0; font-size: 14px; line-height: 1.4; } .mo-paynote a { color: inherit; font-weight: 700; text-decoration: underline; }
+.mo-owner-actions .mo-owner-pay.online { background: #b3163f; border-color: #b3163f; font-size: 15px; padding: 12px 18px; }

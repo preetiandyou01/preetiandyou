@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, Download, Loader2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { Seo } from '../lib/seo';
-import { MOMENT_BY_KEY, MOMENT_PRICE } from '../data/moments';
-import { guestUrl, momentApi, momentUrl, payOnWhatsApp } from '../lib/momentApi';
+import { MOMENT_BY_KEY } from '../data/moments';
+import { guestUrl, momentApi, momentUrl } from '../lib/momentApi';
+import PayForGift from '../components/moments/PayForGift';
 import { eventWhen, guestCsv, guestMessage, INVITE_TEXT, istDate, longDay, MAX_GUESTS, parseGuestLines, rsvpStats } from '../lib/wedding';
 
 // The couple's side of a wedding invitation: /m/<code>/guests?k=<private key>.
@@ -189,7 +190,7 @@ export default function WeddingDesk() {
       {state === 'preview' && (
         <div className="wd-card wd-pay">
           <b>You can make your list now. Sending starts once the invitation is switched on.</b>
-          <a className="wd-wa" href={payOnWhatsApp({ code, name: 'wedding invitation', toName: `${gift.toName} & ${gift.fromName}` })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Pay ₹{MOMENT_PRICE} on WhatsApp</a>
+          <PayForGift data={data} code={code} k={k} name="Wedding invitation" className="btn btn-primary" onPaid={reload} />
         </div>
       )}
       {(state === 'off' || state === 'expired') && <div className="wd-card wd-pay"><b>This invitation is {state === 'off' ? 'switched off' : 'no longer live'}, so guests cannot open it. Your replies are still here.</b></div>}

@@ -6,7 +6,8 @@ import { themeFor } from '../components/moments/run';
 import { Seo } from '../lib/seo';
 import { MOMENT_BY_KEY, MOMENT_PRICE } from '../data/moments';
 import { rsvpStats } from '../lib/wedding';
-import { deskPath, momentApi, momentUrl, payOnWhatsApp, rememberMoment, shareOnWhatsApp } from '../lib/momentApi';
+import PayForGift from '../components/moments/PayForGift';
+import { deskPath, momentApi, momentUrl, rememberMoment, shareOnWhatsApp } from '../lib/momentApi';
 
 const PLAIN = { bg: 'radial-gradient(circle at 50% 0%,#3a1530 0%,#14070f 75%)', fg: '#fff', soft: 'rgba(255,255,255,.75)', accent: '#ff8fb3', btn: '#3a1530', card: 'rgba(255,255,255,.1)', font: "'Caveat', cursive" };
 const giftTheme = (gift) => (MOMENT_BY_KEY[gift?.occasion] ? themeFor(MOMENT_BY_KEY[gift.occasion], gift.style) : PLAIN);
@@ -94,7 +95,7 @@ function GuestDesk({ data, code, k }) {
 }
 
 /** The sender's bar on their own preview link: pay, then share. */
-function OwnerBar({ data, code, k }) {
+function OwnerBar({ data, code, k, onPaid }) {
   const [open, setOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const [openedAt] = useState(() => Date.now());
@@ -111,9 +112,9 @@ function OwnerBar({ data, code, k }) {
       {state === 'preview' && (
         <>
           <b>Preview · only you can see this</b>
-          <p>Like it? Pay ₹{MOMENT_PRICE} on WhatsApp. We switch your link on as soon as the payment comes in, then you send it to {def.invite ? 'your guests' : gift.toName}.</p>
+          <p>Like it? Pay ₹{MOMENT_PRICE} by UPI or card. Your link works straight away, and you send it to {def.invite ? 'your guests' : gift.toName}.</p>
           <div className="mo-owner-actions">
-            <a className="mo-owner-pay" href={payOnWhatsApp({ code, name: def.name, toName: gift.toName })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Pay ₹{MOMENT_PRICE} on WhatsApp</a>
+            <PayForGift data={data} code={code} k={k} name={def.name} className="mo-owner-pay online" onPaid={onPaid} />
             <Link to={`/digital-gifts/${def.slug}?edit=${code}&k=${k}`}><Pencil size={14} /> Edit</Link>
           </div>
           {def.invite && <GuestDesk data={data} code={code} k={k} />}
@@ -197,7 +198,7 @@ export default function MomentPage() {
     <>
       <Seo title={title} description="A personalised digital gift from Preeti & You." path={`/m/${code}`} noindex />
       {body}
-      {data?.owner && <OwnerBar data={data} code={code} k={k} />}
+      {data?.owner && <OwnerBar data={data} code={code} k={k} onPaid={load} />}
     </>
   );
 }
