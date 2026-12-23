@@ -2,7 +2,7 @@ import { ArrowRight, Check, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Breadcrumbs } from '../Common';
 import { MOMENT_PRICE } from '../../data/moments';
-import { CARD_COLOURS, initialOf } from '../../lib/wedding';
+import { CARD_COLOURS, initialOf, slideArt } from '../../lib/wedding';
 
 // The wedding invitation's own page: they type two names, and every design on it wears them.
 
@@ -21,6 +21,15 @@ const FAQ_ORDER = ['How does the wedding invitation work?', 'Can I see it before
 /** A small copy of a design whose doors open and close by themselves, with their names inside. */
 function MiniInvite({ card, a, b, delay = 0 }) {
   const haveli = card.id === 'rajasthani';
+  if (card.slides) {
+    return (
+      <span className={`mi two s-${card.slides} c-${card.id}`} style={{ '--delay': `${delay}s`, '--closed': `url("${slideArt(card.id, 'closed')}")` }} aria-hidden="true">
+        <span className="mi-photo" style={{ backgroundImage: `url("${slideArt(card.id, 'open')}")` }} />
+        <span className="mi-names" style={{ '--n': Math.max(a.length, b.length, 4) }}><b>{a}</b><i>weds</i><b>{b}</b></span>
+        <span className="mi-slide"><i className="a" /><i className="b" /></span>
+      </span>
+    );
+  }
   const size = { '--n': Math.max(a.length, b.length, 4) };
   return (
     <span className={`mi c-${card.id}`} style={{ '--delay': `${delay}s` }} aria-hidden="true">
@@ -75,7 +84,7 @@ export default function WeddingStudio({ def, started, faq, bride, groom, onNames
         <ul className="ws-designs">
           {CARD_COLOURS.map((c, i) => (
             <li key={c.id}>
-              <button type="button" className="ws-open" onClick={() => onDemo(c.theme)} aria-label={`Open ${c.name} like a guest`}><MiniInvite card={c} a={a} b={b} delay={-i * 1.7} /></button>
+              <button type="button" className="ws-open" onClick={() => onDemo(c.theme)} aria-label={`Open ${c.name} like a guest`}><MiniInvite card={c} a={a} b={b} delay={-((i * 1.7) % 9)} /></button>
               <b>{c.name}</b>
               <p>{c.opens}</p>
               <button type="button" className="ws-use" onClick={() => onUse(c.theme)}>Use this design <ArrowRight size={15} /></button>

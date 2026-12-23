@@ -7,7 +7,7 @@ import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
 import { demoGift } from '../data/momentDemo';
 import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
-import { CARD_COLOURS, cardColour, cardThumb, isCardTheme, eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
+import { CARD_COLOURS, cardColour, cardThumb, eventTitle, NEW_CARD, offeredCard, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
@@ -132,7 +132,7 @@ function DemoThemes({ def, theme, shade, onPick, onUse }) {
 }
 
 function Demo({ def, onClose, onUse, theme: startTheme = '', names }) {
-  const [theme, setTheme] = useState(startTheme || (def.invite ? 'royal-elegance' : ''));
+  const [theme, setTheme] = useState(def.invite ? offeredCard(startTheme) : startTheme);
   const [shade, setShade] = useState(null);
   const gift = useMemo(() => {
     const g = demoGift(def);
@@ -391,8 +391,7 @@ const emptyForm = (def) => {
     usePassword: false, password: '', hadPassword: false,
     voice: null, video: null, finalLine: '', song: null,
     invite: { time: '', venue: '', address: '', map: '', hashtag: '', ganesh: Boolean(def.invite), tradition: 'hindu', lang: 'en', askFood: true, contacts: [{ name: '', phone: '' }, { name: '', phone: '' }] },
-    // Wedding invitations start dressed in a royal theme, like a printed card.
-    style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? 'royal-elegance' : '' },
+    style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? NEW_CARD : '' },
     senderPhone: '', website: '',
   };
 };
@@ -468,8 +467,7 @@ function Builder({ def }) {
     // A theme picked in a demo or on the theme cards comes in the address (?theme=…&shade=…).
     const t = ROYAL_BY_ID[params.get('theme')];
     const shadeParam = Number(params.get('shade'));
-    const card = def.invite && isCardTheme(params.get('theme')) && !t;
-    const withTheme = (f) => (card && !editCode ? { ...f, style: { ...f.style, theme: params.get('theme'), shade: null } } : t && !editCode
+    const withTheme = (f) => (def.invite ? { ...f, style: { ...f.style, theme: offeredCard(params.get('theme') || f.style.theme), shade: null } } : t && !editCode
       ? { ...f, style: { ...f.style, theme: t.id, shade: Number.isInteger(shadeParam) && params.get('shade') !== null ? shadeParam : null, font: t.font, fx: t.fx } }
       : f);
     if (!editCode) {
@@ -565,6 +563,10 @@ function Builder({ def }) {
   );
   const photosInput = () => <Photos photos={form.photos} onChange={set('photos')} hint={def.photoHint} error={errors.photos} />;
   const letterInput = () => field('letter', def.invite ? 'Your message to guests' : 'Your letter', <textarea className="input dg-letter" rows={8} value={form.letter} onChange={set('letter')} maxLength={2000} placeholder={def.letterHint} />, `${form.letter.length} / 2000`);
+  // Adding a song makes it the music; removing it brings back the gift's own tune. The upload can end
+  // after they moved on, so this works from the form as it is then.
+  const setOwnSong = (song) => setForm((f) => ({ ...f, song, style: { ...f.style, music: song ? 'custom' : def.music } }));
+  const styleInput = () => <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={setOwnSong} />;
   const steps = [
     { id: 'names', keys: def.invite ? ['toName', 'fromName'] : ['toName', 'fromName', 'date'], title: def.names ? 'Who is getting married?' : 'Who is it for?', body: () => (
       <>
@@ -607,6 +609,7 @@ function Builder({ def }) {
       </>
     ) },
     { id: 'theme', title: def.invite ? 'Choose your card' : 'Choose a theme', hint: def.invite ? 'The doors, the pictures and the colours of the whole invitation.' : "The gift's own colours, or one of 10 royal themes with its own shades.", body: () => <ThemePicker def={def} style={form.style} onChange={set('style')} /> },
+    def.invite && { id: 'song', optional: true, title: 'Your song', hint: 'Add the song that is yours. It plays when guests open the invitation.', body: styleInput },
     def.invite
       ? { id: 'letter', keys: ['photos', 'letter'], title: 'Your message and photos', body: () => <>{letterInput()}{photosInput()}</> }
       : { id: 'photos', keys: ['photos'], title: 'Add your photos', body: photosInput },
@@ -631,11 +634,11 @@ function Builder({ def }) {
       </>
     ) },
     ...pairs.map((group, i) => ({ id: `s${i}`, optional: true, title: i ? 'A little more fun' : 'Add the surprises', hint: 'Leave any empty and we add sweet ready-made lines, so every scene still plays.', body: () => group.map(sectionInput) })),
-    { id: 'media', optional: true, title: 'Voice, video and music', body: () => (
+    { id: 'media', optional: true, title: def.invite ? 'Voice and video' : 'Voice, video and music', body: () => (
       <>
         <VoiceRecorder voice={form.voice} onChange={set('voice')} />
         <VideoUpload video={form.video} onChange={set('video')} />
-        <StyleInput def={def} style={form.style} onChange={set('style')} song={form.song} onSong={set('song')} />
+        {!def.invite && styleInput()}
       </>
     ) },
     !def.invite && { id: 'ending', optional: true, title: 'How should it end?', body: () => (

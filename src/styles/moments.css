@@ -621,7 +621,9 @@
 .mo-k-wedding .mo-slides { width: min(88vw, 440px); }
 /* song picker and RSVP list */
 .dg-song { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #fbf7f9; }
-.dg-song-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+@media (max-width: 640px) { .dg-music-pick { grid-column: 1 / -1; } }
+.dg-song-head { flex-basis: 100%; display: flex; align-items: center; gap: 6px; }
+.dg-song-name { flex-basis: 100%; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .dg-song .dg-hint { flex-basis: 100%; }
 .dg-c-wedding { background: linear-gradient(160deg, #f3efe2, #fff); border-color: #e3d6ad; }
 
@@ -1255,7 +1257,7 @@ body:has(.wd) { background: #fbf5ef; }
 }
 
 /* builder: the design of the card */
-.dg-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+.dg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
 .dg-cards button { padding: 6px 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 600 13px 'Outfit', sans-serif; cursor: pointer; }
 .dg-cards button.on { border-color: var(--primary); }
 .dg-cards img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 7; object-fit: cover; border-radius: 7px; margin-bottom: 8px; }
@@ -1400,7 +1402,8 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 .ws :is(.ws-stage, .ws-open) { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 26px; }
 .ws :is(.ws-stage, .ws-open, .ws-use):focus-visible { outline: 3px solid #7a1f47; outline-offset: 4px; }
 .ws-stage { max-width: 300px; justify-self: center; }
-.ws-designs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.ws-designs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 24px; }
+.ws-designs li { width: calc((100% - 72px) / 4); }
 .ws-designs li > b { display: block; margin-top: 14px; font-size: 18px; }
 .ws-designs p { margin: 4px 0 6px; color: var(--gl-soft); font-size: 15px; line-height: 1.4; }
 .ws-use { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; color: #a8203a; font: 700 15px 'Outfit', sans-serif; cursor: pointer; text-align: left; }
@@ -1449,9 +1452,75 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 @media (max-width: 900px) {
   .ws-hero-grid, .ws-guests { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .ws-stage { max-width: 230px; }
-  .ws-designs { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .ws-designs { gap: 28px 16px; } .ws-designs li { width: calc((100% - 16px) / 2); }
 }
 @media (prefers-reduced-motion: reduce) { .mi :is(.l, .r), .mi-front, .mi-seal { animation: none; } .ws-open .mi-front { clip-path: inset(46% 0 0 0); } .mi-seal { display: none; } }
 
 .mo-paynote { flex-basis: 100%; margin: 6px 0 0; font-size: 14px; line-height: 1.4; } .mo-paynote a { color: inherit; font-weight: 700; text-decoration: underline; }
 .mo-owner-actions .mo-owner-pay.online { background: #b3163f; border-color: #b3163f; font-size: 15px; padding: 12px 18px; }
+/* ---- two-slide designs: a closed picture that opens on a second one, then pages of the design's own texture ---- */
+.c-moti { --main: #6b4a1c; --deep: 92,64,28; --v1: #7a5a2c; --v2: #4a3216; --shade: #6f5024; --tex: url("/images/wedding/six/moti-tex.webp"); }
+.c-deep { --main: #7a3d0b; --deep: 44,20,6; --v1: #5a2c0b; --v2: #241005; --shade: #5b2d0c; --tex: url("/images/wedding/six/deep-tex.webp"); }
+.c-neel { --main: #1f3a74; --deep: 12,24,58; --v1: #203b78; --v2: #0c1838; --shade: #223f80; --tex: url("/images/wedding/six/neel-tex.webp"); }
+.c-chandni { --main: #0f4d51; --deep: 6,44,48; --v1: #14555a; --v2: #06282c; --shade: #15595d; --tex: url("/images/wedding/six/chandni-tex.webp"); }
+.c-makhmal { --main: #8c1530; --deep: 88,8,24; --v1: #8f1a30; --v2: #4c0615; --shade: #961a34; --tex: url("/images/wedding/six/makhmal-tex.webp"); }
+.c-mandap { --main: #8a154c; --deep: 84,10,48; --v1: #861a50; --v2: #43082a; --shade: #8c1c52; --tex: url("/images/wedding/six/mandap-tex.webp"); }
+.wi-page.two { --gold: #80560f; --body: #46301f; }
+.wi-page.c-neel { --body: #26304a; --gold: #6f5212; } .wi-page.c-chandni { --body: #1f3a3b; --gold: #5f5520; }
+.two .wi-pg:is(.paper, .velvet) { padding: 78px calc(var(--w) * .13); background: var(--tex) center top / calc(var(--w) * .72) auto; }
+.two .wi-pg.paper::before, .two .wi-pg.velvet::before { inset: 16px; border: 1.5px solid var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); outline-offset: -7px; border-image: none; border-radius: 3px; background: radial-gradient(75% 60% at 50% 50%, rgba(255,252,244,.72), rgba(255,252,244,.2)); }
+.two .wi-pg.velvet { background-color: var(--shade); background-blend-mode: multiply; }
+.two .wi-pg.velvet::before { background: radial-gradient(80% 60% at 50% 50%, color-mix(in srgb, var(--v2) 72%, transparent), transparent); }
+.two .wi-pg.velvet::after { content: none; }
+.two .wi-cover { background-position: center; padding-top: clamp(64px, 11vh, 104px); gap: clamp(2px, .9vh, 9px); }
+.two .wi-cover h1 { font-size: min(var(--max), clamp(46px, min(17vw, 8.6vh), 80px)); }
+.two.wi-hi .wi-cover h1 { font-size: min(var(--max), clamp(40px, min(14vw, 7vh), 62px)); }
+.two .wi-cover.dark h1 { text-shadow: 0 2px 14px rgba(0,0,0,.6); } .two .wi-cover.dark .wi-bless { text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.two.c-chandni .wi-cover { padding-top: 20vh; } .two.c-chandni .wi-cover .wi-lotus { display: none; }
+.two.c-deep .wi-cover { padding: 21vh calc(var(--w) * .2) 30px; } .two.c-deep .wi-cover h1 { --max: calc(var(--w) * .56 / var(--n, 1) / .5); font-size: min(var(--max), 62px); } .two.c-deep .wi-cover .wi-lotus { width: 130px; }
+.two.c-deep.wi-hi .wi-cover h1 { --max: calc(var(--w) * .56 / var(--n, 1) / .66); }
+.two.c-deep .wi-cover .wi-day { font-size: 17px; }
+
+.re.two::before { content: ''; position: absolute; inset: -40px; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), var(--tex) center / 340px var(--shade); background-blend-mode: normal, multiply; transition: opacity .8s; }
+.re.two.re-open::before { opacity: 0; }
+.re.two :is(.re-shade, .re-glow) { display: none; }
+.rt { position: absolute; left: 50%; top: 50%; width: max(47.37vh, min(100vw, 480px)); aspect-ratio: 863 / 1822; transform: translate(-50%, -50%); perspective: 1400px; }
+.rt i, .mi-slide i { position: absolute; inset: 0; background: var(--closed) center / 100% 100%; }
+:is(.s-doors, .s-parda) :is(.rt, .mi-slide) i { width: 50.1%; background-size: 200% 100%; background-position: 0 0; transform-origin: left center; }
+:is(.s-doors, .s-parda) :is(.rt, .mi-slide) .b { left: auto; right: 0; background-position: 100% 0; transform-origin: right center; }
+.s-flap :is(.rt, .mi-slide) .a { clip-path: polygon(0 40.8%, 50% 62%, 100% 40.8%, 100% 100%, 0 100%); }
+.s-flap :is(.rt, .mi-slide) .b { clip-path: polygon(0 0, 100% 0, 100% 41.2%, 50% 62.4%, 0 41.2%); transform-origin: 50% 0; }
+:is(.s-lamp, .s-cloth) :is(.rt, .mi-slide) .b { display: none; }
+.rt i { transition: transform 2.1s cubic-bezier(.6,.02,.25,1), opacity 1.2s ease; }
+.re-open.s-doors .a { transform: rotateY(98deg); } .re-open.s-doors .b { transform: rotateY(-98deg); }
+.re-open.s-parda .a { transform: translateX(-104%) scaleX(.6); } .re-open.s-parda .b { transform: translateX(104%) scaleX(.6); }
+.re-open.s-flap .b { transform: rotateX(100deg); transition-duration: 1.4s; } .re-open.s-flap .a { transform: translateY(104%); transition-delay: .7s; }
+.re-open.s-lamp .a { opacity: 0; transition: opacity 2.4s ease; }
+.re-open.s-cloth .a { transform: translateY(106%) skewY(1.5deg); }
+.two .re-top { top: clamp(70px, 14vh, 126px); }
+.two .re-top b { font-size: min(calc(300px / var(--n, 1) / .5), clamp(34px, 9.6vw, 50px)); }
+.two .re-seal { width: 128px; height: 128px; margin: -64px 0 0 -64px; } .two .re-seal span { font-size: 36px; } .two .re-seal span i { font-size: 19px; }
+.two .re-foot { top: calc(50% + 78px); gap: 12px; }
+.re.s-flap .re-seal { top: 60%; } .re.s-flap .re-foot { top: calc(60% + 78px); }
+.re.s-cloth .re-seal { top: 47.7%; }
+.re.s-lamp .re-top { top: 27%; width: fit-content; max-width: 230px; padding: 8px 14px 10px; background: none; border: 0; outline: 0; box-shadow: none; color: #f0cf8a; }
+.re.s-lamp .re-top b { display: flex; flex-direction: column; align-items: center; font-size: min(calc(200px / var(--n, 1) / .5), 46px); }
+.re.s-lamp .re-seal { top: 73.5%; background: radial-gradient(circle, rgba(255,190,90,.5), rgba(255,160,50,.16) 45%, transparent 68%); box-shadow: none; } .re.s-lamp .re-seal span { visibility: hidden; }
+.re.s-lamp .re-foot { top: 56%; }
+
+.mi.two .mi-photo { background-position: center; } .mi.two .mi-names { top: 36cqw !important; color: var(--main); }
+.mi.two:is(.c-deep, .c-neel, .c-chandni, .c-mandap) .mi-names { color: #ffe3a6; } .mi.two:is(.c-deep, .c-neel, .c-chandni, .c-mandap) .mi-names i { color: #f3c878; }
+.mi.two.c-chandni .mi-names { top: 45cqw !important; } .mi.two.c-deep .mi-names { top: 56cqw !important; } .mi.two.c-deep .mi-names b { font-size: min(16cqw, calc(104cqw / var(--n))); }
+.mi-slide { z-index: 2; perspective: 260cqw; }
+.mi-slide i { animation: 9s var(--delay, 0s) infinite cubic-bezier(.6,.02,.25,1); }
+.s-doors .mi-slide .a { animation-name: miL; } .s-doors .mi-slide .b { animation-name: miR; }
+.s-parda .mi-slide .a { animation-name: miPl; } .s-parda .mi-slide .b { animation-name: miPr; }
+.s-flap .mi-slide .a { animation-name: miDrop; } .s-flap .mi-slide .b { animation-name: miFlap; }
+.s-lamp .mi-slide .a { animation-name: miFade; } .s-cloth .mi-slide .a { animation-name: miDrop; }
+.mi.s-doors .mi-slide i { backface-visibility: hidden; }
+@keyframes miPl { 0%, 22% { transform: none; } 42%, 88% { transform: translateX(-104%); } 96%, 100% { transform: none; } }
+@keyframes miPr { 0%, 22% { transform: none; } 42%, 88% { transform: translateX(104%); } 96%, 100% { transform: none; } }
+@keyframes miFlap { 0%, 18% { transform: none; } 32%, 90% { transform: rotateX(100deg); } 97%, 100% { transform: none; } }
+@keyframes miDrop { 0%, 26% { transform: none; } 44%, 86% { transform: translateY(104%); } 95%, 100% { transform: none; } }
+@keyframes miFade { 0%, 22% { opacity: 1; } 42%, 88% { opacity: 0; } 97%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rt i { transition: opacity .5s; } .re-open.two .rt i { transform: none; opacity: 0; } .mi-slide i { animation: none; clip-path: inset(50% 0 0 0) !important; } }

@@ -52,25 +52,41 @@ export function rajasthaniArt(title, tradition) {
   return ['palace', 'gurdwara', 'church'].includes(art) ? 'venue' : art;
 }
 
-/** The design of the card. Kept as the gift's theme, so any other theme gives the maroon card. */
+/** The designs to choose from. The one they pick is kept as the gift's theme. */
 export const CARD_COLOURS = [
   { id: 'rajasthani', name: 'Rajasthani haveli', theme: 'rajasthani', thumb: '/images/wedding/rajasthani/cover.webp', opens: 'Carved haveli doors swing in, and they walk through to a pink palace.' },
-  { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance', opens: 'Red velvet doors part on a lake palace at sunset.' },
-  { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair', opens: 'Green velvet and gold flowers, made for a garden wedding.' },
-  { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace', opens: 'Deep blue doors for an evening under the lights.' },
-  { id: 'plum', name: 'Plum', theme: 'imperial-dreams', opens: 'Rich plum velvet with a border of gold.' },
+  // Two painted slides (closed, then open); every page after them is the design's own texture.
+  { id: 'moti', slides: 'flap', name: 'Moti envelope', theme: 'moti-lifafa', opens: 'The pearl-edged flap lifts on a misty lotus garden.' },
+  { id: 'deep', slides: 'lamp', name: 'Deep Mahal', theme: 'deep-mahal', opens: 'They light the lamp, and a thousand mirrors glow.' },
+  { id: 'neel', slides: 'doors', name: 'Neel Mahal', theme: 'neel-mahal', opens: 'Indigo and brass doors swing open on a lake at dusk.' },
+  { id: 'chandni', slides: 'doors', name: 'Chandni courtyard', theme: 'chandni-courtyard', opens: 'Silver doors open on a marble courtyard under the full moon.' },
+  { id: 'makhmal', slides: 'parda', name: 'Velvet garden', theme: 'velvet-garden', opens: 'Red velvet parts on a flower swing at golden hour.' },
+  { id: 'mandap', slides: 'cloth', name: 'Antarpat mandap', theme: 'antarpat-mandap', opens: 'The silk antarpat drops, and the mandap is waiting.' },
 ];
-export const cardThumb = (c) => c.thumb || `/images/wedding/panel-${c.id}.webp`;
-export const isCardTheme = (theme) => CARD_COLOURS.some((c) => c.theme === theme);
-const MAROON = 'royal-elegance';
-export const cardColour = (style) => (CARD_COLOURS.find((c) => c.theme === style?.theme) || CARD_COLOURS.find((c) => c.theme === MAROON)).id;
+/** No longer offered, but invitations already sent in them must keep opening as they were. */
+const OLD_CARDS = [
+  { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance' },
+  { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair' },
+  { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace' },
+  { id: 'plum', name: 'Plum', theme: 'imperial-dreams' },
+];
+export const NEW_CARD = CARD_COLOURS[0].theme; // what a new invitation starts in
+/** An offered design, or the starting one for old links and drafts. */
+export const offeredCard = (theme) => (CARD_COLOURS.some((c) => c.theme === theme) ? theme : NEW_CARD);
+/** A picture of a two-slide design: closed, open or tex. */
+export const slideArt = (id, name) => `/images/wedding/six/${id}-${name}.webp`;
+export const cardSlides = (id) => CARD_COLOURS.find((c) => c.id === id)?.slides || '';
+export const cardThumb = (c) => c.thumb || (c.slides && slideArt(c.id, 'open')) || `/images/wedding/panel-${c.id}.webp`;
+export const isCardTheme = (theme) => [...CARD_COLOURS, ...OLD_CARDS].some((c) => c.theme === theme);
+/** The design an invitation is shown in. Any other theme gives the maroon card, as it always has. */
+export const cardColour = (style) => ([...CARD_COLOURS, ...OLD_CARDS].find((c) => c.theme === style?.theme) || OLD_CARDS[0]).id;
 
 export const INVITE_LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'हिन्दी' }];
 export const FOODS = ['veg', 'nonveg', 'jain'];
 
 export const INVITE_TEXT = {
   en: {
-    weds: 'weds', tag: 'Weds', dear: 'Dear {name}', tap: 'Tap to open', title: ['Wedding', 'Invitation'], scroll: 'Scroll to open ↓', kicker: "We're getting married",
+    weds: 'weds', tag: 'Weds', dear: 'Dear {name}', tap: 'Tap to open', tapLamp: 'Tap to light the lamp', title: ['Wedding', 'Invitation'], scroll: 'Scroll to open ↓', kicker: "We're getting married",
     save: 'Save the date', scratch: 'Scratch me', scratchHint: 'Scratch the gold to see the date', invited: "You're invited!",
     counting: 'Counting down to forever', today: 'Today is the day! 🎉', units: ['Days', 'Hours', 'Minutes', 'Seconds'],
     moments: 'Our moments', events: 'Celebrations', venue: 'Venue', maps: 'Open in Maps', calendar: 'Add to calendar',
@@ -84,7 +100,7 @@ export const INVITE_TEXT = {
     end: 'We cannot wait to celebrate with you!', card: 'Save the invitation card', making: 'Making it…',
   },
   hi: {
-    weds: 'संग', tag: 'संग', dear: 'आदरणीय {name} जी', tap: 'खोलने के लिए छुएँ', title: ['शुभ विवाह', 'निमंत्रण'], scroll: 'नीचे देखें ↓', kicker: 'आप सादर आमंत्रित हैं',
+    weds: 'संग', tag: 'संग', dear: 'आदरणीय {name} जी', tap: 'खोलने के लिए छुएँ', tapLamp: 'दीया जलाने के लिए छुएँ', title: ['शुभ विवाह', 'निमंत्रण'], scroll: 'नीचे देखें ↓', kicker: 'आप सादर आमंत्रित हैं',
     save: 'शुभ तिथि', scratch: 'यहाँ खुरचें', scratchHint: 'तारीख देखने के लिए सुनहरी परत खुरचें', invited: 'आप आमंत्रित हैं!',
     counting: 'शुभ घड़ी में अब बस', today: 'आज वह शुभ दिन है! 🎉', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'],
     moments: 'हमारे कुछ पल', events: 'मांगलिक कार्यक्रम', venue: 'विवाह स्थल', maps: 'मैप में देखें', calendar: 'कैलेंडर में जोड़ें',

@@ -86,7 +86,7 @@ export default function GiftLanding({ def, length, started, faq, onMake, onDemo 
       </section>
 
       <section className="gl-wrap gl-sec">
-        <h2>{invite ? 'Five card designs' : 'Ten royal themes to dress it in'}</h2>
+        <h2>{invite ? 'Our card designs' : 'Ten royal themes to dress it in'}</h2>
         <p className="gl-sub">Tap one to watch the demo in it.</p>
         <div className="gl-looks">
           {invite

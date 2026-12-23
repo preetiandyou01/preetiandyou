@@ -4,7 +4,7 @@ import { useRun, photoList } from '../run';
 import { Slides, Voice, Video } from './Heart';
 import { downloadMemoryCard } from '../memoryCard';
 import { momentApi } from '../../../lib/momentApi';
-import { cardColour, clockText, eventArt, eventTitle, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, rajasthaniArt, traditionOf } from '../../../lib/wedding';
+import { cardColour, cardSlides, clockText, eventArt, eventTitle, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, rajasthaniArt, slideArt, traditionOf } from '../../../lib/wedding';
 
 // The wedding invitation: palace doors that open on a painted card. Every part is one full-screen
 // page of that card, with our own artwork (public/images/wedding). Empty parts are left out.
@@ -58,6 +58,8 @@ function Entrance({ onReveal, onDone }) {
   const [a, b] = [firstName(gift.toName), firstName(gift.fromName)];
   const card = cardColour(gift.style);
   const haveli = card === 'rajasthani';
+  const slides = cardSlides(card);
+  const tapText = slides === 'lamp' ? t.tapLamp : t.tap;
   const tap = () => {
     if (open) return;
     run.start();
@@ -65,20 +67,20 @@ function Entrance({ onReveal, onDone }) {
     run.sfx('chime', 0.5);
     setOpen(true);
     onReveal();
-    timer.current = setTimeout(onDone, haveli ? 3200 : 2400);
+    timer.current = setTimeout(onDone, haveli ? 3200 : slides ? 2800 : 2400);
   };
   return (
-    <div className={`re c-${card} ${open ? 're-open' : ''} ${gift.invite?.lang === 'hi' ? 're-hi' : ''}`}>
-      {haveli
+    <div className={`re c-${card} ${slides ? `two s-${slides}` : ''} ${open ? 're-open' : ''} ${gift.invite?.lang === 'hi' ? 're-hi' : ''}`}>
+      {slides ? <div className="rt" style={{ '--closed': `url("${slideArt(card, 'closed')}")` }}><i className="a" /><i className="b" /></div> : haveli
         ? <div className="rg"><div className="rg-leaves"><i className="l" /><i className="r" /></div><div className="rg-wall" /></div>
         : <><div className="re-door l" /><div className="re-door r" /></>}
       <div className="re-shade" /><div className="re-glow" />
       <div className="re-top"><small>{traditionOf(gift.invite).plaque}</small><b className="wi-script" style={fit(a.length > b.length ? a : b)}>{a} <i>{t.weds}</i> {b}</b></div>
-      <button type="button" className="re-seal" onClick={tap} aria-label={t.tap}>
+      <button type="button" className="re-seal" onClick={tap} aria-label={tapText}>
         <span className="wi-script">{initialOf(a)}<i>&amp;</i>{initialOf(b)}</span>
       </button>
       <div className="re-foot">
-        <b>{t.tap}</b>
+        <b>{tapText}</b>
         {gift.guest?.name && <p className="wi-dear">{t.dear.replace('{name}', gift.guest.name)}</p>}
       </div>
     </div>
@@ -296,7 +298,8 @@ export default function Invitation({ cover: art }) {
     return () => io.disconnect();
   }, [revealed]);
   const haveli = cardColour(gift.style) === 'rajasthani';
-  const coverSrc = art && !haveli ? '/images/wedding/cover.webp' : ''; // without the painted cover, the names go on velvet
+  const slides = cardSlides(cardColour(gift.style)); // two painted slides, then texture
+  const coverSrc = slides ? slideArt(cardColour(gift.style), 'open') : art && !haveli ? '/images/wedding/cover.webp' : ''; // without the painted cover, the names go on velvet
   // Fetch the pictures while the doors are closed, in the order they are seen: doors, cover, then the pages.
   const colour = cardColour(gift.style);
   const artOf = haveli ? rajasthaniArt : eventArt;
@@ -312,6 +315,10 @@ export default function Invitation({ cover: art }) {
           if (off) return;
           await load(raj(name));
         }
+        return;
+      }
+      if (cardSlides(colour)) {
+        for (const name of ['closed', 'open', 'tex']) if (!off) await load(slideArt(colour, name));
         return;
       }
       await load(`/images/wedding/panel-${colour}.webp`);
@@ -342,8 +349,8 @@ export default function Invitation({ cover: art }) {
   return (
     <>
     {entrance}
-    <div className={`wi-page c-${cardColour(gift.style)} ${inv.lang === 'hi' ? 'wi-hi' : ''} ${past ? 'past' : ''}`} lang={inv.lang === 'hi' ? 'hi' : 'en'}>
-      <section ref={coverRef} className={`wi-pg wi-cover ${art || haveli ? '' : 'velvet'} ${art?.dark && !haveli ? 'dark' : ''}`} style={coverSrc ? { backgroundImage: `url("${coverSrc}")` } : undefined}>
+    <div className={`wi-page c-${cardColour(gift.style)} ${slides ? 'two' : ''} ${inv.lang === 'hi' ? 'wi-hi' : ''} ${past ? 'past' : ''}`} lang={inv.lang === 'hi' ? 'hi' : 'en'}>
+      <section ref={coverRef} className={`wi-pg wi-cover ${art || haveli || slides ? '' : 'velvet'} ${(slides ? ['deep', 'neel', 'chandni', 'mandap'].includes(colour) : art?.dark && !haveli) ? 'dark' : ''}`} style={coverSrc ? { backgroundImage: `url("${coverSrc}")` } : undefined}>
         {haveli && <div className="wi-scene" style={{ borderImageSource: `url("${raj('cover')}")` }} aria-hidden="true" />}
         {ganesh && <img className="wi-ganesh" src={raj('ganesh')} alt="" width="360" height="380" />}
         {blessing && <p className="wi-bless" dir={tradition.rtl ? 'rtl' : undefined}>{blessing}</p>}
@@ -382,7 +389,7 @@ export default function Invitation({ cover: art }) {
       {events.length > 0 && (
         <ol className="wi-events" aria-label={t.events}>
           {events.map((e, i) => {
-            const pic = artOf(e.title, inv.tradition);
+            const pic = slides ? '' : artOf(e.title, inv.tradition);
             const framed = !pic || pic === 'church' || pic === 'gurdwara'; // words in the middle of a frame
             const look = !pic ? (i % 2 ? 'velvet' : 'paper') : framed ? `paper ${pic}` : `a-${pic} ${pic === 'sangeet' || pic === 'reception' ? 'night' : ''}`;
             return (
@@ -411,7 +418,7 @@ export default function Invitation({ cover: art }) {
         </Page>
       )}
 
-      <Page look={haveli ? 'a-venue wi-venue' : 'a-palace wi-venue'} art={haveli ? '' : 'palace'} scene={haveli ? 'venue' : ''}>
+      <Page look={slides ? 'paper framed' : haveli ? 'a-venue wi-venue' : 'a-palace wi-venue'} art={haveli || slides ? '' : 'palace'} scene={haveli ? 'venue' : ''}>
         <p className="wi-caps">{t.venue}</p>
         <h2 className="wi-script wi-ev">{inv.venue}</h2>
         <Lotus />
