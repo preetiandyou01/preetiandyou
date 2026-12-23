@@ -54,11 +54,11 @@ export function rajasthaniArt(title, tradition) {
 
 /** The design of the card. Kept as the gift's theme, so any other theme gives the maroon card. */
 export const CARD_COLOURS = [
-  { id: 'rajasthani', name: 'Rajasthani haveli', theme: 'rajasthani', thumb: '/images/wedding/rajasthani/cover.webp' },
-  { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance' },
-  { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair' },
-  { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace' },
-  { id: 'plum', name: 'Plum', theme: 'imperial-dreams' },
+  { id: 'rajasthani', name: 'Rajasthani haveli', theme: 'rajasthani', thumb: '/images/wedding/rajasthani/cover.webp', opens: 'Carved haveli doors swing in, and they walk through to a pink palace.' },
+  { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance', opens: 'Red velvet doors part on a lake palace at sunset.' },
+  { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair', opens: 'Green velvet and gold flowers, made for a garden wedding.' },
+  { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace', opens: 'Deep blue doors for an evening under the lights.' },
+  { id: 'plum', name: 'Plum', theme: 'imperial-dreams', opens: 'Rich plum velvet with a border of gold.' },
 ];
 export const cardThumb = (c) => c.thumb || `/images/wedding/panel-${c.id}.webp`;
 export const isCardTheme = (theme) => CARD_COLOURS.some((c) => c.theme === theme);
