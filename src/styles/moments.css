@@ -1168,8 +1168,8 @@
 .dg-pills button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .dg-pills + .dg-check { margin-top: 10px; font-weight: 600; font-size: 14px; }
 
-.re-guest { position: absolute; left: 0; right: 0; bottom: 4%; z-index: 3; margin: 0 auto; padding: 8px 18px; width: fit-content; max-width: 88vw; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', 'Nirmala UI', serif; font-size: 21px; font-weight: 600; text-align: center; }
-.wi-dear { margin: 14px 0 0; font-family: 'Cormorant Garamond', 'Nirmala UI', serif; font-size: 22px; font-weight: 700; padding: 6px 18px; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; overflow-wrap: anywhere; }
+.re-guest { position: absolute; left: 0; right: 0; bottom: 4%; z-index: 3; margin: 0 auto; padding: 8px 18px; width: fit-content; max-width: 88vw; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; font-family: 'Cormorant Garamond', 'Rozha One', 'Nirmala UI', serif; font-size: 21px; font-weight: 600; text-align: center; }
+.wi-dear { margin: 14px 0 0; font-family: 'Cormorant Garamond', 'Rozha One', 'Nirmala UI', serif; font-size: 22px; font-weight: 700; padding: 6px 18px; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; overflow-wrap: anywhere; }
 .wi-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 .wi-links a, .wi-links button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: transparent; color: var(--fg); font: 600 13.5px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
 .wi-contact-title { margin: 0; font-size: 20px; font-weight: 600; }
@@ -1179,9 +1179,9 @@
 .wi-rsvp .wi-ticks label { flex-direction: row; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; }
 .wi-rsvp .wi-ticks input { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
 /* Script fonts have no Devanagari letters: use a serif that has them, a little smaller. */
-.wi-hi .wi-h2, .wi-hi .wi-title span, .wi-hi .wi-title em, .wi-hi .mo-kicker { font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-style: normal; letter-spacing: 0; line-height: 1.35; }
+.wi-hi .wi-h2, .wi-hi .wi-title span, .wi-hi .wi-title em, .wi-hi .mo-kicker { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-style: normal; letter-spacing: 0; line-height: 1.35; }
 .re-hi .re-seal b, .re-hi .re-plaque small { letter-spacing: 0; }
-.wi-hi .wi-monogram span, .re-hi .re-seal small { font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; letter-spacing: 0; }
+.wi-hi .wi-monogram span, .re-hi .re-seal small { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; letter-spacing: 0; }
 .wi-hi .wi-monogram span { font-size: 46px; }
 .wi-hi .wi-title span { font-size: clamp(46px, 14vw, 76px); font-weight: 700; }
 .wi-hi .wi-title em { font-size: clamp(28px, 8vw, 42px); }
@@ -1245,3 +1245,16 @@ body:has(.wd) { background: #fbf5ef; }
   .wd-stats div { justify-content: center; }
   .wd-split { grid-template-columns: 1fr 1fr; }
 }
+
+/* Our own palace pictures: the door leaves, the hall behind them, and one for each function. */
+.re-light { background: url("/images/wedding/hall.webp") center / cover #2a1208; }
+.re-light::before { opacity: .35; mix-blend-mode: screen; }
+.re-door.l { background: url("/images/wedding/door-l.webp") center / 100% 100% #4a0f1c; }
+.re-door.r { background: url("/images/wedding/door-r.webp") center / 100% 100% #4a0f1c; }
+.re-door::before, .re-door::after { display: none; }
+.re-hi .re-plaque b, .re-hi .re-plaque small { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-weight: 400; }
+.wi-hi .wi-name, .wi-hi .wi-names, .wi-hi .wi-events b { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-weight: 400; line-height: 1.25; }
+.wi-hi .wi-name { font-size: clamp(36px, 10vw, 54px); }
+.wi-events li.has-pic { padding-top: 0; overflow: hidden; }
+.wi-events li.has-pic img { width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 2 / 1; object-fit: cover; margin-bottom: 0; }
+.wi-events li.has-pic .wi-dot { margin-top: -20px; margin-bottom: 2px; position: relative; }

@@ -108,3 +108,14 @@ test('the sheet cannot run formulas', () => {
   const csv = guestCsv({ guests: [{ id: 'A', name: '=HYPERLINK("x")', phone: '91', events: [] }], rsvps: [], events: EVENTS });
   assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
 });
+
+test('each function gets a picture that exists', async () => {
+  const { existsSync } = await import('node:fs');
+  const { eventArt, eventTitle, TRADITIONS } = await import('../src/lib/wedding.js');
+  for (const t of TRADITIONS) for (const e of t.events) for (const lang of ['en', 'hi']) {
+    const art = eventArt(eventTitle(e, lang), t.id);
+    assert.ok(art && existsSync(new URL(`../public/images/wedding/${art}.webp`, import.meta.url)), `${t.id} ${e} ${lang}`);
+  }
+  assert.equal(eventArt('Wedding ceremony', 'christian'), 'church');
+  assert.equal(eventArt('Mata ki chowki', 'hindu'), '');
+});

@@ -4,7 +4,7 @@ import { useRun, photoList, isLightColor } from '../run';
 import { Slides, Voice, Video } from './Heart';
 import { downloadMemoryCard } from '../memoryCard';
 import { momentApi } from '../../../lib/momentApi';
-import { clockText, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, traditionOf } from '../../../lib/wedding';
+import { clockText, eventArt, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, traditionOf } from '../../../lib/wedding';
 
 // The wedding invitation: doors that open, then one page guests scroll through.
 // Sections fade in as they come into view. Empty sections are left out.
@@ -39,7 +39,8 @@ const Flourish = () => <div className="wi-flourish" aria-hidden="true"><span /><
 
 // The royal entrance: a palace gate at dusk with carved doors, a marigold toran and diyas.
 // Tap the seal: the doors swing open on a flood of light, we walk through, and red velvet
-// curtains part on the invitation. All drawn in code (CSS), no photos.
+// curtains part on the invitation. The door leaves and the hall behind them are our own pictures
+// (public/images/wedding); the rest is drawn in CSS.
 const ENTRANCE_STEPS = [
   ['doors', 0], // doors swing open, light pours out
   ['inside', 1700], // walk through the doorway
@@ -52,6 +53,8 @@ function Entrance({ onReveal, onDone }) {
   const [step, setStep] = useState('gate');
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // The hall is only seen once the doors open: have it ready.
+  useEffect(() => { new Image().src = '/images/wedding/hall.webp'; }, []);
   const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
   const [a, b] = [first(run.gift.toName), first(run.gift.fromName)];
   const tradition = traditionOf(run.gift.invite);
@@ -83,7 +86,7 @@ function Entrance({ onReveal, onDone }) {
           <p className="re-plaque"><small>{tradition.plaque}</small><b>{a} <i>{t.weds}</i> {b}</b></p>
           <div className="re-toran">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--h': `${[46, 62, 52, 70, 58, 70, 52, 62, 46][i]}px` }} />)}</div>
           <div className="re-arch">
-            <div className="re-light"><span className="re-chandelier" /></div>
+            <div className="re-light" />
             <div className="re-door l"><span className="re-ring" /></div>
             <div className="re-door r"><span className="re-ring" /></div>
           </div>
@@ -384,7 +387,8 @@ export default function Invitation({ cover: art }) {
           <h2 className="wi-h2">{t.events}</h2>
           <ol className="wi-events">
             {events.map((e, i) => (
-              <li key={e.id || i}>
+              <li key={e.id || i} className={eventArt(e.title, inv.tradition) ? 'has-pic' : ''}>
+                {eventArt(e.title, inv.tradition) && <img src={`/images/wedding/${eventArt(e.title, inv.tradition)}.webp`} alt="" width="800" height="400" loading="lazy" />}
                 <span className="wi-dot">{['🌼', '🌿', '💍', '🥂', '✨', '🎶', '🪔', '🌸'][i % 8]}</span>
                 <b>{e.title}</b>
                 {eventWhen(e, inv.lang) && <small>{eventWhen(e, inv.lang)}</small>}

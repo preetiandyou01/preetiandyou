@@ -18,6 +18,23 @@ const EVENT_EN = Object.fromEntries(Object.entries(EVENT_HI).map(([en, hi]) => [
 /** A usual function name in the invitation's language. Names they typed themselves stay as they are. */
 export const eventTitle = (title, lang) => (lang === 'hi' ? EVENT_HI[title] : EVENT_EN[title]) || title;
 
+/** Our picture for a function (public/images/wedding), from its name; the wedding picture of their tradition otherwise. */
+const EVENT_ART = [
+  ['haldi', /haldi|हल्दी|pithi|maiyan|मायरा/i],
+  ['mehendi', /mehe?ndi|henna|roce|मेहंदी|मेहँदी|मेंहदी/i],
+  ['sangeet', /sangeet|jaago|cocktail|dj|dance|संगीत|जागो|कॉकटेल/i],
+  ['reception', /reception|walima|valima|dinner|party|स्वागत|रिसेप्शन|वलीमा/i],
+  ['nikah', /nikk?ah|निकाह/i],
+  ['gurdwara', /anand|gurdwara|आनंद कारज/i],
+  ['church', /church|matrimony|mass|चर्च/i],
+];
+const TRADITION_ART = { muslim: 'nikah', sikh: 'gurdwara', christian: 'church', modern: 'reception' };
+export function eventArt(title, tradition) {
+  const hit = EVENT_ART.find(([, re]) => re.test(String(title || '')))?.[0];
+  if (hit) return hit;
+  return /wedding|vivah|shaadi|phera|ceremony|विवाह|शादी|फेरे/i.test(String(title || '')) ? TRADITION_ART[tradition] || 'wedding' : '';
+}
+
 /** The first letter of a name, with its vowel signs ("प्रि" for प्रिया). */
 export function initialOf(name) {
   const s = String(name || '').trim();
