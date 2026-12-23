@@ -21,6 +21,9 @@ function samplePhoto([c1, c2, emoji, caption]) {
   return { url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, caption };
 }
 
+/** The painted (made-up) couple in the wedding invitation demo. */
+const COUPLE = { url: '/images/wedding/rajasthani/couple.webp', caption: 'The day we said yes' };
+
 const LETTERS = {
   love: 'I do not say it enough, so here it is in writing.\nYou make my ordinary days feel like festivals. Your laugh is my favourite sound, and every plan in my head has you in it.\nThank you for choosing me, every single day.',
   friend: 'I was going to send a meme, but you deserve more than that (just this once).\nThank you for every late-night call, every terrible joke and every time you showed up without being asked.\nLife is way better with you in it.',
@@ -42,7 +45,7 @@ export function demoGift(def) {
   const gift = {
     code: '', occasion: def.key, toName, fromName,
     letter: LETTERS[LETTER_FOR[def.key] || 'love'],
-    photos: PHOTOS.map(samplePhoto),
+    photos: def.invite ? [COUPLE, ...PHOTOS.slice(1).map(samplePhoto)] : PHOTOS.map(samplePhoto),
     sections: {}, style: def.invite ? { theme: 'royal-elegance', font: 'serif' } : {}, question: def.question?.default || '',
     date: def.date ? (def.date.future ? '2027-02-14' : '2021-02-14') : '', age: def.age ? 25 : null,
     voice: null, video: null, finalLine: '',

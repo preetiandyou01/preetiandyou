@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { adminGraphql, assertNoUserErrors, ShopifyError } from './shopify.js';
 import { cleanMobile } from '../../src/lib/checkoutAddress.js';
 import { orderCustomer } from './orderCustomer.js';
-import { FOODS, guestPhone, inviteExpiry, INVITE_LANGS, MAX_GUESTS, traditionOf, TRADITION_BY_ID } from '../../src/lib/wedding.js';
+import { FOODS, guestPhone, inviteExpiry, INVITE_LANGS, isCardTheme, MAX_GUESTS, traditionOf, TRADITION_BY_ID } from '../../src/lib/wedding.js';
 import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_VIDEO_BY_ID, ROYAL_BY_ID, ROYAL_SHADES, MAP_URL, SONG_MAX_BYTES, MOMENT_BY_KEY, MOMENT_LIVE_DAYS, MOMENT_MAX_PHOTOS, MOMENT_PRICE, MUSIC, SECTION_LIMITS } from '../../src/data/moments.js';
 
 export const MOMENT_TYPE = 'digital_gift';
@@ -102,7 +102,7 @@ function cleanStyle(style = {}, def) {
     fx: pick(style.fx, EFFECTS, def.fx),
     bg: pick(style.bg, BACKGROUNDS, 'theme'),
     sfx: style.sfx !== false,
-    theme: ROYAL_BY_ID[style.theme] ? String(style.theme) : '',
+    theme: ROYAL_BY_ID[style.theme] || (def.invite && isCardTheme(style.theme)) ? String(style.theme) : '',
     video: MOMENT_VIDEO_BY_ID[style.video] ? String(style.video) : 'auto',
     art: style.art !== false,
     shade: ROYAL_BY_ID[style.theme] && Number.isInteger(Number(style.shade)) && Number(style.shade) >= 0 && Number(style.shade) < ROYAL_SHADES ? Number(style.shade) : null,

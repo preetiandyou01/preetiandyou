@@ -46,14 +46,24 @@ export const TRADITION_BY_ID = Object.fromEntries(TRADITIONS.map((t) => [t.id, t
 /** Invitations made before traditions were added are Hindu ones. */
 export const traditionOf = (invite) => TRADITION_BY_ID[invite?.tradition] || TRADITIONS[0];
 
-/** The colour of the card: its doors and velvet pages. Kept as the gift's theme, so any other theme gives the maroon card. */
+/** Our picture for a function on the Rajasthani card. It has no church, gurdwara or nikah picture, so those get the fort. */
+export function rajasthaniArt(title, tradition) {
+  const art = eventArt(title, tradition);
+  return ['palace', 'gurdwara', 'church'].includes(art) ? 'venue' : art;
+}
+
+/** The design of the card. Kept as the gift's theme, so any other theme gives the maroon card. */
 export const CARD_COLOURS = [
+  { id: 'rajasthani', name: 'Rajasthani haveli', theme: 'rajasthani', thumb: '/images/wedding/rajasthani/cover.webp' },
   { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance' },
   { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair' },
   { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace' },
   { id: 'plum', name: 'Plum', theme: 'imperial-dreams' },
 ];
-export const cardColour = (style) => (CARD_COLOURS.find((c) => c.theme === style?.theme) || CARD_COLOURS[0]).id;
+export const cardThumb = (c) => c.thumb || `/images/wedding/panel-${c.id}.webp`;
+export const isCardTheme = (theme) => CARD_COLOURS.some((c) => c.theme === theme);
+const MAROON = 'royal-elegance';
+export const cardColour = (style) => (CARD_COLOURS.find((c) => c.theme === style?.theme) || CARD_COLOURS.find((c) => c.theme === MAROON)).id;
 
 export const INVITE_LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'हिन्दी' }];
 export const FOODS = ['veg', 'nonveg', 'jain'];
