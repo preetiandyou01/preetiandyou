@@ -450,9 +450,9 @@ export function createMomentStore({ env = process.env, fetchImpl = fetch, now = 
         order: {
           currency: 'INR',
           sourceName: 'digital-gift',
-          tags: ['digital-gift', 'status:delivered', ...(paymentId ? ['razorpay', 'paid-online', `rzp-${paymentId}`] : [])],
+          tags: ['digital-gift', 'status:delivered', ...(paymentId ? ['razorpay', 'paid-online', `rzp-${paymentId}`] : []), ...(test ? ['test-payment'] : [])],
           ...(test ? { test: true } : {}),
-          note: `Digital gift ${m.code} (${def.name}) for ${m.toName}, from ${m.fromName}.${paymentId ? ` Paid online with Razorpay (${paymentId}).` : ''}`,
+          note: `Digital gift ${m.code} (${def.name}) for ${m.toName}, from ${m.fromName}.${paymentId ? ` Paid online with Razorpay (${paymentId}).` : ''}${test ? ' TEST PAYMENT: no money was received.' : ''}`,
           phone,
           financialStatus: 'PAID',
           customer,

@@ -17,7 +17,7 @@ function setup(env = ENV) {
   const fetchImpl = async (url, init = {}) => {
     const u = String(url);
     if (!u.startsWith('https://api.razorpay.com/v1')) {
-      if (String(init.body).includes('MomentOrderCreate')) rz.sales += 1;
+      if (String(init.body).includes('MomentOrderCreate')) { rz.sales += 1; rz.sale = JSON.parse(init.body).variables.order; }
       return mock.fetch(url, init);
     }
     const [, kind, id, sub] = u.slice('https://api.razorpay.com/v1'.length).split('/');
@@ -89,16 +89,22 @@ test('gift payment: forged, failed, underpaid or borrowed payments change nothin
   assert.equal(t.rz.sales, 0);
 });
 
-test('gift payment: test keys never switch gifts on for free on the real website', async () => {
+test('gift payment: test keys work on the real website, and the order says no money came', async () => {
   const testKeys = { ...ENV, RAZORPAY_KEY_ID: 'rzp_test_x' };
-  assert.equal(giftPayState(testKeys), 'on'); // on this computer
-  assert.equal(giftPayState({ ...testKeys, VERCEL: '1' }), 'off');
-  assert.equal(giftPayState({ ...testKeys, NODE_ENV: 'production' }), 'off');
+  assert.equal(giftPayState({ ...testKeys, VERCEL: '1' }), 'on');
   assert.equal(giftPayState({ ...ENV, VERCEL: '1' }), 'on');
   assert.equal(giftPayState({}), 'off');
   const t = setup({ ...testKeys, VERCEL: '1' });
   const gift = await make(t);
-  assert.equal((await t.call('payOrder', gift)).body.code, 'pay_off');
-  assert.equal((await t.call('paid', gift)).body.code, 'pay_off');
-  assert.equal((await t.call('view', gift)).body.pay, 'off');
+  assert.equal((await t.call('view', gift)).body.pay, 'on');
+  const { body } = await t.call('payOrder', gift);
+  assert.equal((await t.call('paid', { ...gift, ...t.pay(body.orderId, 'pay_t') })).body.paid, true);
+  assert.equal(t.rz.sale.test, true);
+  assert.ok(t.rz.sale.tags.includes('test-payment'));
+  assert.match(t.rz.sale.note, /no money was received/);
+
+  const off = setup({ ...ENV, RAZORPAY_KEY_ID: '' });
+  const unpaid = await make(off);
+  assert.equal((await off.call('payOrder', unpaid)).body.code, 'pay_off');
+  assert.equal((await off.call('view', unpaid)).body.pay, 'off');
 });
