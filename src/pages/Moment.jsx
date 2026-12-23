@@ -5,7 +5,7 @@ import Experience, { Stage } from '../components/moments/Experience';
 import { themeFor } from '../components/moments/run';
 import { Seo } from '../lib/seo';
 import { MOMENT_BY_KEY, MOMENT_PRICE } from '../data/moments';
-import { rsvpStats } from '../lib/wedding';
+import { guestMessage, rsvpStats } from '../lib/wedding';
 import PayForGift from '../components/moments/PayForGift';
 import { deskPath, momentApi, momentUrl, rememberMoment, shareOnWhatsApp } from '../lib/momentApi';
 
@@ -129,7 +129,7 @@ function OwnerBar({ data, code, k, onPaid }) {
           {def.invite && <GuestDesk data={data} code={code} k={k} />}
           {answer && <p className="mo-owner-answer">{gift.toName} answered: <b>{answer}</b></p>}
           <div className="mo-owner-actions">
-            <a className="mo-owner-pay" href={shareOnWhatsApp({ code, toName: gift.toName, fromName: gift.fromName, intro: def.shareText?.replace('{to}', gift.toName).replace('{from}', gift.fromName) })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Send on WhatsApp</a>
+            <a className="mo-owner-pay" href={def.invite ? `https://wa.me/?text=${encodeURIComponent(guestMessage({ gift, url: momentUrl(code) }))}` : shareOnWhatsApp({ code, toName: gift.toName, fromName: gift.fromName })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Send on WhatsApp</a>
             <button type="button" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy link'}</button>
             <Link to={`/digital-gifts/${def.slug}?edit=${code}&k=${k}`}><Pencil size={14} /> Edit</Link>
           </div>

@@ -90,7 +90,7 @@ function GuestRow({ guest, reply, events, gift, code, live, onChange }) {
       </div>
       <div className="wd-actions">
         {live && !reply && (
-          <a className="wd-wa" href={waLink(guest.phone, guestMessage({ gift, name: guest.name, url, remind: Boolean(guest.sentAt) }))} target="_blank" rel="noreferrer" onClick={() => onChange({ op: 'sent', id: guest.id })}>
+          <a className="wd-wa" href={waLink(guest.phone, guestMessage({ gift, name: guest.name, url, remind: Boolean(guest.sentAt), only: guest.events || [] }))} target="_blank" rel="noreferrer" onClick={() => onChange({ op: 'sent', id: guest.id })}>
             <MessageCircle size={15} /> {guest.sentAt ? 'Remind' : 'Send'}
           </a>
         )}

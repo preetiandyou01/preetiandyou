@@ -173,13 +173,40 @@ export function parseGuestLines(text) {
   }).filter((g) => g.name);
 }
 
-export function guestMessage({ gift, name, url, remind = false }) {
-  const couple = `${gift.toName} & ${gift.fromName}`;
+/** The days to celebrate: "14 February 2027", "12-14 February 2027" or "30 June - 2 July 2027".
+ * A guest invited to only some functions gets only those days (never the private ones). `all: false`: the wedding day alone. */
+export function inviteDays({ gift, only = [], all = true }) {
+  const lang = gift.invite?.lang;
+  const events = gift.sections?.events || [];
+  const theirs = only.length ? events.filter((e) => only.includes(e.id)) : events;
+  const dates = (all ? theirs.map((e) => e.date) : []).concat(only.length || !gift.date ? [] : [gift.date]).filter((d) => istDate(d)).sort();
+  if (!dates.length) return '';
+  const part = (day, opts) => istDate(day).toLocaleDateString(locale(lang), { ...opts, timeZone: 'Asia/Kolkata' });
+  const [first, last] = [dates[0], dates.at(-1)];
+  const end = part(last, { day: 'numeric', month: 'long', year: 'numeric' });
+  if (first === last) return end;
+  if (first.slice(0, 7) === last.slice(0, 7)) return `${part(first, { day: 'numeric' })}-${end}`;
+  return `${part(first, { day: 'numeric', month: 'long', ...(first.slice(0, 4) !== last.slice(0, 4) && { year: 'numeric' }) })} - ${end}`;
+}
+/** The picture under a shared link. The old designs borrow the red velvet one. */
+export const inviteShareImage = (id) => `/images/wedding/og/${CARD_COLOURS.some((c) => c.id === id) ? id : 'makhmal'}.jpg`;
+
+/** The WhatsApp message with the invitation link. `only`: the ids of the functions this guest is invited to. */
+export function guestMessage({ gift, name, url, remind = false, only = [] }) {
+  const couple = `*${gift.toName} & ${gift.fromName}*`;
   const hi = gift.invite?.lang === 'hi';
-  const lines = hi
-    ? [name ? `आदरणीय ${name} जी,` : 'नमस्कार,', remind ? `${couple} के विवाह में आप आ रहे हैं या नहीं, कृपया निमंत्रण खोलकर बता दें 🙏` : `${couple} के शुभ विवाह में आप सादर आमंत्रित हैं 💍`, `निमंत्रण यहाँ खोलें: ${url}`]
-    : [name ? `Dear ${name},` : 'Hello,', remind ? `A gentle reminder: will you be joining us for the wedding of ${couple}? Please reply on your invitation 🙏` : `You are warmly invited to the wedding of ${couple} 💍`, `Open your invitation: ${url}`];
-  return lines.join('\n');
+  const days = inviteDays({ gift, only });
+  const venue = only.length ? '' : gift.invite?.venue; // another function may be somewhere else
+  if (remind) {
+    return (hi
+      ? [name ? `आदरणीय ${name} जी,` : 'नमस्कार,', `${couple} के विवाह में आप आ रहे हैं या नहीं, कृपया निमंत्रण खोलकर बता दें 🙏`, `निमंत्रण यहाँ खोलें:\n${url}`]
+      : [name ? `Dear ${name},` : 'Hello,', `A gentle reminder: will you be joining us for the wedding of ${couple}? Please reply on your invitation 🙏`, `Open your invitation:\n${url}`]).join('\n\n');
+  }
+  const facts = [days && `📅 ${hi ? 'शुभ तिथि' : 'Date'}: *${days}*`, venue && `📍 ${hi ? 'विवाह स्थल' : 'Venue'}: ${venue}`].filter(Boolean).join('\n');
+  return (hi
+    ? [name ? `आदरणीय ${name} जी,` : 'नमस्कार 🙏', `${couple} के शुभ विवाह के मंगल अवसर पर हमारा परिवार आपको सपरिवार सादर आमंत्रित करता है 💍`, facts, `सभी कार्यक्रम देखने और अपना उत्तर देने के लिए निमंत्रण खोलें:\n${url}`, 'आपकी उपस्थिति और आशीर्वाद ही हमारे लिए सबसे बड़ा उपहार है।']
+    : [name ? `Dear ${name},` : 'Hello 🙏', `With joy in our hearts, our families invite you to the wedding of ${couple} 💍`, facts, `Open your invitation to see every celebration and send us your reply:\n${url}`, 'Your presence and your blessings will make our day complete.']
+  ).filter(Boolean).join('\n\n');
 }
 
 // ---- RSVP sums ----

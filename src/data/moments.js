@@ -214,7 +214,6 @@ export const MOMENTS = [
     music: 'wedding', fx: 'petals',
     names: { to: "Bride's name", from: "Groom's name", toPh: 'Priya', fromPh: 'Rahul' },
     date: { label: 'Wedding date', required: true, future: true },
-    shareText: "You're invited to the wedding of {to} & {from} 💍",
     sectionsTitle: 'Families, events and details',
     palettes: [
       P('Sage & gold', 'linear-gradient(180deg,#f6f1e4 0%,#ece4d0 100%)', '#3d4a35', '#6d7a62', '#a8843f', '#fff', 'rgba(255,255,255,.7)'),

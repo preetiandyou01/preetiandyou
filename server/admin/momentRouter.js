@@ -12,6 +12,7 @@
 import { createMomentStore } from './moments.js';
 import { createMomentPay, giftPayState } from './momentPay.js';
 import { createContentStore } from './content.js';
+import { sharePage } from './invitePage.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 
 const MAX_BODY = 60_000;
@@ -59,6 +60,18 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
   };
 
   return async function handler(req, res) {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      // A chat app drawing the card under a shared link. After the rewrite the address may be either form.
+      const at = new URL(req.url, 'http://local');
+      const code = /^\/m\/([A-Za-z0-9]{4,16})/.exec(at.pathname)?.[1] || (at.searchParams.get('action') === 'page' && at.searchParams.get('code'));
+      if (code) {
+        const view = await store.view({ code }).catch(() => null);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.end(sharePage(String(code).slice(0, 16), view));
+      }
+    }
     if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' });
     if (!String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: 'Send JSON.' });
     const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();

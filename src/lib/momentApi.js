@@ -145,9 +145,7 @@ export function rememberMoment(entry) {
   } catch { /* private mode */ }
 }
 
-export function shareOnWhatsApp({ code, toName, fromName, intro }) {
-  const text = intro
-    ? `${intro}\nOpen your invitation: ${momentUrl(code)}`
-    : `${toName}, I made something for you 💝 Open it here: ${momentUrl(code)}\n— ${fromName}`;
+export function shareOnWhatsApp({ code, toName, fromName }) {
+  const text = `${toName}, I made something for you 💝 Open it here: ${momentUrl(code)}\n— ${fromName}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
