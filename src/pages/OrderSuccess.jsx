@@ -17,7 +17,7 @@ export default function OrderSuccess() {
         <h1 style={{ fontSize: 30, marginBottom: 10 }}>Your order is placed!</h1>
         <p className="text-muted">
           {isShopify
-            ? 'Thank you for shopping with Preeti & You. Shopify is processing your payment and we will email you the confirmation shortly.'
+            ? 'Thank you for shopping with Preeti & You. Your payment went through and your order is confirmed. We will message you on WhatsApp with your design and delivery updates.'
             : 'Thank you for shopping with Preeti & You. This was a demo order — no payment was collected.'}
         </p>
 
@@ -38,7 +38,7 @@ export default function OrderSuccess() {
               </div>
             )}
             <div className="small text-muted" style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-              <Mail size={14} /> Updates will be sent to your email address.
+              <Mail size={14} /> Updates will be sent on WhatsApp and to your email address.
             </div>
           </div>
         )}

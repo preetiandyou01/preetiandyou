@@ -387,7 +387,7 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
       }
       const shipping = (order.shippingLines || []).reduce((a, s) => a + Number(s.priceSet.shopMoney.amount), 0);
       const discount = Number(order.discountCode?.itemFixedDiscountCode?.amountSet?.shopMoney?.amount || 0);
-      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID', tags: order.tags, shipping, discount, createdAt: iso(clock()) });
+      const created = addOrder({ customer: c, items, paid: order.financialStatus === 'PAID' || (order.transactions || []).some((x) => x.kind === 'SALE' && x.status === 'SUCCESS'), tags: order.tags, shipping, discount, createdAt: iso(clock()) });
       created.note = order.note || null;
       return { orderCreate: ok({ order: created }) };
     },
@@ -615,6 +615,18 @@ export function createMockShopify({ now = new Date(), clock = () => now } = {}) 
         return hit ? { id, title: hit.v.title, price: hit.v.price, availableForSale: true, image: null, product: { title: hit.p.title, handle: hit.p.handle, status: hit.p.status || 'ACTIVE', featuredImage: null } } : null;
       }),
     }),
+    // Online payment (server/admin/payments.js): find an order by its Razorpay tag, or make a paid one.
+    PayOrderFind: ({ query }) => {
+      const tag = /tag:'([^']+)'/.exec(query || '')?.[1];
+      const hit = orders.find((o) => (o.tags || []).includes(tag));
+      return { orders: { nodes: hit ? [{ id: hit.id, name: hit.name }] : [] } };
+    },
+    PayOrderCreate: (vars) => {
+      const out = handlers.AdminOrderCreate(vars);
+      const o = out.orderCreate.order;
+      if (o) Object.assign(o, { shippingAddress: vars.order.shippingAddress, transactions: vars.order.transactions, lineItemsInput: vars.order.lineItems });
+      return out;
+    },
     GiftOrderCreate: (vars) => {
       const out = handlers.AdminOrderCreate(vars);
       const o = out.orderCreate.order;

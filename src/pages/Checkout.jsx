@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, CreditCard, Wallet, Banknote, Smartphone, Lock, ArrowLeft, Plus, Pencil, Trash2, Truck, ShieldCheck, Tag, MessageCircle } from 'lucide-react';
+import { Check, CreditCard, Wallet, Smartphone, Lock, ArrowLeft, Plus, Pencil, Trash2, Truck, ShieldCheck, Tag, MessageCircle } from 'lucide-react';
 import { useStore, isHamperItem } from '../context/StoreContext';
 import { isBox } from '../data/hamperBoxes';
 import { Breadcrumbs, EmptyState } from '../components/Common';
@@ -12,16 +12,16 @@ import { read, write } from '../lib/storage';
 import { customLabel } from '../lib/customiser';
 import { DELIVERY, freeDeliveryShortfall } from '../lib/delivery';
 import { deliveryEstimate } from '../lib/pincode';
+import { payApi, openRazorpay } from '../lib/razorpay';
 import WelcomeNudge from '../components/WelcomeNudge';
 import {
-  blankAddress, validateAddress, toForm, addressLine, toCartAddress, cleanMobile,
+  blankAddress, validateAddress, toForm, addressLine, cleanMobile,
 } from '../lib/checkoutAddress';
 
 const demoMethods = [
   { id: 'card', label: 'Credit / Debit Card', icon: <CreditCard size={18} /> },
   { id: 'upi', label: 'UPI', icon: <Smartphone size={18} /> },
   { id: 'wallet', label: 'Wallet', icon: <Wallet size={18} /> },
-  { id: 'cod', label: 'Cash on Delivery', icon: <Banknote size={18} /> },
 ];
 
 // Shoppers who are not signed in keep their addresses on this device.
@@ -76,7 +76,7 @@ function PriceDetails({ cart, couponCode, applyCoupon, removeCoupon, delivery, p
 export default function Checkout() {
   const {
     cart, user, addAddress, editAddress, removeAddress, makeDefaultAddress, placeDemoOrder, isShopify, toast,
-    goToCheckout, getProduct, couponCode, applyCoupon, removeCoupon, clearCart, delivery, payable, itemsTotal,
+    getProduct, couponCode, applyCoupon, removeCoupon, clearCart, delivery, payable, itemsTotal,
   } = useStore();
   const navigate = useNavigate();
   const guest = !user;
@@ -89,6 +89,7 @@ export default function Checkout() {
   const [confirmed, setConfirmed] = useState(false);
   const [payment, setPayment] = useState('upi');
   const [placing, setPlacing] = useState(false);
+  const [payError, setPayError] = useState('');
   // 'address': we deliver to an address the shopper gives. 'gift': they get a link and the receiver adds it.
   const [mode, setMode] = useState('address');
   const [gift, setGift] = useState(() => {
@@ -203,17 +204,31 @@ export default function Checkout() {
     setPlacing(true);
     try {
       if (isShopify) {
+        // Online payment only: Razorpay first, then the paid order is made on our server.
+        setPayError('');
         const form = toForm(selected);
-        const ok = await goToCheckout({
-          address: toCartAddress(selected),
-          email: guest ? form.email : '',
-          phone: `+91${form.mobile}`,
+        const email = guest ? form.email : user?.email || '';
+        const made = await payApi('order', { cartId: cart.id, address: { ...selected, ...form } });
+        const paid = await openRazorpay({
+          keyId: made.keyId,
+          orderId: made.orderId,
+          amount: made.amount,
+          description: `${cart.totalQuantity} gift${cart.totalQuantity === 1 ? '' : 's'} from Preeti & You`,
+          prefill: { name: form.fullname, contact: `+91${form.mobile}`, ...(email ? { email } : {}) },
+          onFailed: (reason) => setPayError(reason),
         });
-        if (!ok) toast('Checkout is not ready yet. Please try again in a moment.', 'error');
+        setPayError('');
+        const done = await payApi('verify', { ...paid, cartId: cart.id, address: { ...selected, ...form }, email });
+        const order = placeDemoOrder({ ...selected, ...form }, 'Paid online (Razorpay)', { id: done.orderName, name: done.orderName, total: done.paid });
+        navigate(`/order-success/${encodeURIComponent(order.id)}`, { replace: true });
         return;
       }
       const order = placeDemoOrder({ ...selected, ...toForm(selected) }, demoMethods.find((m) => m.id === payment)?.label);
       navigate(`/order-success/${order.id}`, { replace: true });
+    } catch (error) {
+      const msg = error.message || 'Something went wrong. Please try again.';
+      if (error.code !== 'cancelled') setPayError(msg);
+      toast(msg, error.code === 'cancelled' ? 'info' : 'error');
     } finally {
       setPlacing(false);
     }
@@ -235,7 +250,7 @@ export default function Checkout() {
     ? <button className="btn btn-primary btn-block ck-go" onClick={toReview} disabled={giftMode ? loose.length > 0 : (showForm || !selected || loose.length > 0)}>Continue</button>
     : (
       <button className="btn btn-primary btn-block ck-go" onClick={placeOrder} disabled={placing || loose.length > 0}>
-        <Lock size={15} /> {placing ? 'Please wait…' : `${giftMode ? 'Create gift link' : 'Place Order'} · ${money(payable)}`}
+        <Lock size={15} /> {placing ? 'Please wait…' : `${giftMode ? 'Create gift link' : isShopify ? 'Pay' : 'Place Order'} · ${money(payable)}`}
       </button>
     );
 
@@ -362,14 +377,21 @@ export default function Checkout() {
 
               <section className="card card-body ck-box">
                 <h2>Payment</h2>
-                {isShopify ? (
+                {isShopify && giftMode ? (
                   <div className="ck-pay">
                     <MessageCircle size={20} />
                     <div>
-                      <b>Order now, pay on WhatsApp</b>
-                      <span>{giftMode
-                        ? 'We confirm the gift with you on WhatsApp and you pay by UPI or bank transfer, so they never pay anything. Nothing is charged now.'
-                        : 'We confirm your order and design on WhatsApp, then you pay by UPI or Cash on Delivery. Nothing is charged now.'}</span>
+                      <b>Gift link: pay on WhatsApp</b>
+                      <span>We confirm the gift with you on WhatsApp and you pay by UPI or bank transfer, so they never pay anything. Nothing is charged now.</span>
+                    </div>
+                  </div>
+                ) : isShopify ? (
+                  <div className="ck-pay ck-pay-online">
+                    <ShieldCheck size={20} />
+                    <div>
+                      <b>Pay online, safely with Razorpay</b>
+                      <span>UPI, cards, net banking or wallets. You pay {money(payable)} now; your order is placed as soon as the payment goes through. No Cash on Delivery.</span>
+                      <span className="ck-pay-icons" aria-hidden="true"><Smartphone size={15} /> UPI <CreditCard size={15} /> Cards <Wallet size={15} /> Wallets</span>
                     </div>
                   </div>
                 ) : demoMethods.map((method) => (
@@ -386,7 +408,8 @@ export default function Checkout() {
                 </label>
                 {giftMode
                   ? <p className="small text-muted">Next, you get the gift link to share. We confirm payment with you on WhatsApp.</p>
-                  : isShopify && <p className="small text-muted">Next, Shopify’s secure page opens with this address already filled in. Tap <b>Complete order</b> there to place it.</p>}
+                  : isShopify && <p className="small text-muted">Next, Razorpay’s secure payment window opens. Your order is placed once the payment is confirmed.</p>}
+                {payError && !giftMode && <p className="ck-pay-error" role="alert">{payError}</p>}
               </section>
             </>
           )}

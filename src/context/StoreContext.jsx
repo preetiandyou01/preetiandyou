@@ -762,7 +762,8 @@ export function StoreProvider({ children }) {
   );
 
   const placeDemoOrder = useCallback(
-    (address, paymentMethod = 'Demo Checkout') => {
+    // Also records an order paid online (Razorpay), with the Shopify order name in `extra`.
+    (address, paymentMethod = 'Demo Checkout', extra = {}) => {
       const order = {
         id: orderId(),
         name: `#PAY${Date.now().toString().slice(-8)}`,
@@ -784,6 +785,7 @@ export function StoreProvider({ children }) {
           image: line.image,
           price: line.price,
         })),
+        ...extra,
       };
       setOrders((prev) => [order, ...prev]);
       clearCart();

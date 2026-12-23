@@ -208,6 +208,40 @@ function momentApiDev() {
   }
 }
 
+// And online payment (/api/pay). With ADMIN_MOCK_SHOPIFY=1 the orders go to the sample shop,
+// but the bag is read from the real storefront and Razorpay is the real (test-mode) API.
+function payApiDev() {
+  let handler = null
+  return {
+    name: 'pay-api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') }
+      server.middlewares.use('/api/pay', async (req, res) => {
+        if (!handler) {
+          const { createPayHandler } = await server.ssrLoadModule('/server/admin/payRouter.js')
+          let fetchImpl = fetch
+          if (env.ADMIN_MOCK_SHOPIFY === '1') {
+            const { createMockShopify } = await server.ssrLoadModule('/server/admin/mockShopify.js')
+            const mock = (globalThis.__payMockShopify ||= createMockShopify()).fetch
+            const real = env.VITE_SHOPIFY_STORE_DOMAIN
+            fetchImpl = (url, init) => {
+              const u = String(url)
+              const external = u.startsWith('https://api.razorpay.com/') || (real && u.startsWith(`https://${real}/api/`))
+              return external ? fetch(url, init) : mock(url, init)
+            }
+            env.SHOPIFY_CLIENT_ID ||= 'mock'
+            env.SHOPIFY_CLIENT_SECRET ||= 'mock-secret'
+            env.SHOPIFY_STORE_DOMAIN ||= 'mock.myshopify.com'
+          }
+          handler = createPayHandler({ env, fetchImpl })
+        }
+        handler(req, res)
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), reviewApiDev(), giftApiDev(), momentApiDev()],
+  plugins: [react(), adminApiDev(), artistApiDev(), contentApiDev(), enquiryApiDev(), reviewApiDev(), giftApiDev(), momentApiDev(), payApiDev()],
 })
