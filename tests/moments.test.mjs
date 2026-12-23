@@ -62,6 +62,7 @@ test('the builder form is checked', () => {
   assert.deepEqual(styled, { palette: 2, font: 'serif', accent: '#ff0000', music: 'celebration', fx: 'snow', bg: 'photo', sfx: false, theme: '', shade: null, video: 'auto', art: true });
   assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments' } }), NOW).style.theme, 'maharaja-moments');
   assert.equal(cleanMomentInput(form({ style: { theme: 'evil' } }), NOW).style.theme, '');
+  assert.equal(cleanMomentInput(form({ style: { theme: 'rajasthani' } }), NOW).style.theme, ''); // only a wedding invitation has this card
   assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments', shade: 3 } }), NOW).style.shade, 3);
   assert.equal(cleanMomentInput(form({ style: { theme: 'maharaja-moments', shade: 12 } }), NOW).style.shade, null);
   const media = cleanMomentInput(form({ voice: { url: 'https://evil.example/a.wav' }, video: { id: 'gid://shopify/Video/12', url: '' }, photos: [{ url: PHOTO, caption: 'Goa ' + 'x'.repeat(200) }] }), NOW);

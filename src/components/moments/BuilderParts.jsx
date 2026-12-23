@@ -6,7 +6,7 @@ import { toWav, uploadMomentPhoto, uploadMomentSong, uploadMomentVideo, uploadMo
 import { playMusic, setSong, stopMusic, unlockAudio } from './sound';
 import RoyalDecor from './RoyalDecor';
 import { ROYAL_ART, royalPalette, shadeColor } from './royalArt';
-import { CARD_COLOURS, cardColour } from '../../lib/wedding';
+import { CARD_COLOURS, cardColour, cardThumb } from '../../lib/wedding';
 
 // Pieces of the digital gift builder (src/pages/DigitalGifts.jsx).
 
@@ -311,22 +311,24 @@ export function ThemePicker({ def, style, onChange }) {
   return <GiftThemes def={def} style={style} onChange={onChange} />;
 }
 
-/** A wedding invitation is a painted card: they pick the colour of its doors and velvet pages. */
+/** A wedding invitation is a painted card: they pick its design. */
 function CardPicker({ style, onChange }) {
   const now = cardColour(style);
   return (
     <div className="dg-field dg-style">
-      <div className="dg-cards" role="radiogroup" aria-label="Card colour">
+      <div className="dg-cards" role="radiogroup" aria-label="Card design">
         {CARD_COLOURS.map((c) => (
           <button type="button" key={c.id} role="radio" aria-checked={now === c.id} className={now === c.id ? 'on' : ''} onClick={() => onChange({ ...style, theme: c.theme, shade: null, accent: '' })}>
-            <img src={`/images/wedding/panel-${c.id}.webp`} alt="" width="768" height="1344" loading="lazy" />{c.name}
+            <img src={cardThumb(c)} alt="" width="768" height="1344" loading="lazy" />{c.name}
           </button>
         ))}
       </div>
-      <label className="dg-check">
-        <input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} />
-        <span>Painted lake palace on the cover</span>
-      </label>
+      {now !== 'rajasthani' && (
+        <label className="dg-check">
+          <input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} />
+          <span>Painted lake palace on the cover</span>
+        </label>
+      )}
     </div>
   );
 }

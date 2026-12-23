@@ -119,3 +119,16 @@ test('each function gets a picture that exists', async () => {
   assert.equal(eventArt('Wedding ceremony', 'christian'), 'church');
   assert.equal(eventArt('Mata ki chowki', 'hindu'), '');
 });
+
+test('the Rajasthani card: every function has its picture, and the server keeps the design', async () => {
+  const { existsSync } = await import('node:fs');
+  const { CARD_COLOURS, cardColour, cardThumb, rajasthaniArt, TRADITIONS } = await import('../src/lib/wedding.js');
+  const file = (p) => existsSync(new URL(`../public${p}`, import.meta.url));
+  for (const t of TRADITIONS) for (const e of t.events) assert.ok(file(`/images/wedding/rajasthani/${rajasthaniArt(e, t.id)}.webp`), `${t.id} ${e}`);
+  assert.equal(rajasthaniArt('Mata ki chowki', 'hindu'), '');
+  for (const c of CARD_COLOURS) assert.ok(file(cardThumb(c)), c.id);
+  const style = { theme: 'rajasthani' };
+  assert.equal(cleanMomentInput({ ...WEDDING, style }, NOW).style.theme, 'rajasthani');
+  assert.equal(cardColour(style), 'rajasthani');
+  assert.equal(cardColour({}), 'maroon'); // invitations made before this design keep theirs
+});

@@ -7,7 +7,7 @@ import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
 import { demoGift } from '../data/momentDemo';
 import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
-import { CARD_COLOURS, cardColour, eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
+import { CARD_COLOURS, cardColour, cardThumb, isCardTheme, eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
@@ -87,13 +87,13 @@ function DemoThemes({ def, theme, shade, onPick, onUse }) {
       <div className={`dg-demo-themes ${open ? 'open' : ''}`}>
         <button type="button" className="dg-demo-themes-btn" onClick={() => setOpen(!open)}>🎨 {CARD_COLOURS.find((c) => c.id === now).name}</button>
         {open && (
-          <div className="dg-demo-sheet" role="dialog" aria-label="Try a card colour">
+          <div className="dg-demo-sheet" role="dialog" aria-label="Try a card design">
             <div className="dg-demo-row">
               {CARD_COLOURS.map((c) => (
-                <button type="button" key={c.id} className={now === c.id ? 'on' : ''} onClick={() => onPick(c.theme, null)} style={{ background: `url("/images/wedding/panel-${c.id}.webp") center / cover` }}><span>{c.name}</span></button>
+                <button type="button" key={c.id} className={now === c.id ? 'on' : ''} onClick={() => onPick(c.theme, null)} style={{ background: `url("${cardThumb(c)}") center / cover` }}><span>{c.name}</span></button>
               ))}
             </div>
-            {onUse ? <button type="button" className="dg-demo-use" onClick={() => onUse(theme, null)}>Make it in this colour →</button> : <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}&make=1`}>Make it in this colour →</Link>}
+            {onUse ? <button type="button" className="dg-demo-use" onClick={() => onUse(theme, null)}>Make it in this design →</button> : <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}&make=1`}>Make it in this design →</Link>}
           </div>
         )}
       </div>
@@ -137,7 +137,7 @@ function Demo({ def, onClose, onUse, theme: startTheme = '' }) {
     const g = demoGift(def);
     if (theme) {
       const t = ROYAL_BY_ID[theme];
-      g.style = { ...g.style, theme, shade, font: t.font, fx: t.fx };
+      g.style = { ...g.style, theme, shade, ...(t && { font: t.font, fx: t.fx }) };
     } else g.style = {};
     return g;
   }, [def, theme, shade]);
@@ -464,7 +464,8 @@ function Builder({ def }) {
     // A theme picked in a demo or on the theme cards comes in the address (?theme=…&shade=…).
     const t = ROYAL_BY_ID[params.get('theme')];
     const shadeParam = Number(params.get('shade'));
-    const withTheme = (f) => (t && !editCode
+    const card = def.invite && isCardTheme(params.get('theme')) && !t;
+    const withTheme = (f) => (card && !editCode ? { ...f, style: { ...f.style, theme: params.get('theme'), shade: null } } : t && !editCode
       ? { ...f, style: { ...f.style, theme: t.id, shade: Number.isInteger(shadeParam) && params.get('shade') !== null ? shadeParam : null, font: t.font, fx: t.fx } }
       : f);
     if (!editCode) {
@@ -600,7 +601,7 @@ function Builder({ def }) {
                         {field('map', 'Google Maps link (optional)', <input className="input" inputMode="url" value={form.invite.map} onChange={(e) => setInvite('map', e.target.value)} placeholder="https://maps.app.goo.gl/…" />, mapHint)}
       </>
     ) },
-    { id: 'theme', title: def.invite ? 'Choose your card' : 'Choose a theme', hint: def.invite ? 'The colour of the palace doors and the velvet pages.' : "The gift's own colours, or one of 10 royal themes with its own shades.", body: () => <ThemePicker def={def} style={form.style} onChange={set('style')} /> },
+    { id: 'theme', title: def.invite ? 'Choose your card' : 'Choose a theme', hint: def.invite ? 'The doors, the pictures and the colours of the whole invitation.' : "The gift's own colours, or one of 10 royal themes with its own shades.", body: () => <ThemePicker def={def} style={form.style} onChange={set('style')} /> },
     def.invite
       ? { id: 'letter', keys: ['photos', 'letter'], title: 'Your message and photos', body: () => <>{letterInput()}{photosInput()}</> }
       : { id: 'photos', keys: ['photos'], title: 'Add your photos', body: photosInput },

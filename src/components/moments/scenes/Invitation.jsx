@@ -4,15 +4,18 @@ import { useRun, photoList } from '../run';
 import { Slides, Voice, Video } from './Heart';
 import { downloadMemoryCard } from '../memoryCard';
 import { momentApi } from '../../../lib/momentApi';
-import { cardColour, clockText, eventArt, eventTitle, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, traditionOf } from '../../../lib/wedding';
+import { cardColour, clockText, eventArt, eventTitle, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, rajasthaniArt, traditionOf } from '../../../lib/wedding';
 
 // The wedding invitation: palace doors that open on a painted card. Every part is one full-screen
 // page of that card, with our own artwork (public/images/wedding). Empty parts are left out.
 
 const weddingTime = (gift) => istDate(gift.date, gift.invite?.time);
 
+/** A picture of the Rajasthani card. Its sky stretches, so the painting is never cut on any screen. */
+const raj = (name) => `/images/wedding/rajasthani/${name}.webp`;
+
 /** One page of the card. Its words fade in when it scrolls into view. */
-function Page({ as: Tag = 'section', look = 'paper', className = '', art, children }) {
+function Page({ as: Tag = 'section', look = 'paper', className = '', art, scene, children }) {
   const ref = useRef(null);
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
@@ -24,6 +27,7 @@ function Page({ as: Tag = 'section', look = 'paper', className = '', art, childr
   }, []);
   return (
     <Tag ref={ref} className={`wi-pg ${look} ${className}`}>
+      {scene && <div className="wi-scene" style={{ borderImageSource: `url("${raj(scene)}")` }} aria-hidden="true" />}
       {art && <img className="wi-art" src={`/images/wedding/${art}.webp`} alt="" width="768" height="1344" loading="lazy" />}
       <div className={`wi-in ${seen ? 'in' : ''}`}>{children}</div>
     </Tag>
@@ -40,6 +44,8 @@ const Lotus = () => (
 );
 
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+/** The letters in the first name, so a long one is set smaller instead of breaking in two. */
+const fit = (n) => ({ '--n': Math.max(1, firstName(n).replace(/\p{M}/gu, '').length) });
 
 // Tap the seal: the doors swing open on golden light, with the cover of the card behind them.
 function Entrance({ onReveal, onDone }) {
@@ -50,6 +56,8 @@ function Entrance({ onReveal, onDone }) {
   const { gift } = run;
   const t = inviteText(gift.invite);
   const [a, b] = [firstName(gift.toName), firstName(gift.fromName)];
+  const card = cardColour(gift.style);
+  const haveli = card === 'rajasthani';
   const tap = () => {
     if (open) return;
     run.start();
@@ -57,13 +65,15 @@ function Entrance({ onReveal, onDone }) {
     run.sfx('chime', 0.5);
     setOpen(true);
     onReveal();
-    timer.current = setTimeout(onDone, 2400);
+    timer.current = setTimeout(onDone, haveli ? 3200 : 2400);
   };
   return (
-    <div className={`re c-${cardColour(gift.style)} ${open ? 're-open' : ''} ${gift.invite?.lang === 'hi' ? 're-hi' : ''}`}>
-      <div className="re-door l" /><div className="re-door r" />
+    <div className={`re c-${card} ${open ? 're-open' : ''} ${gift.invite?.lang === 'hi' ? 're-hi' : ''}`}>
+      {haveli
+        ? <div className="rg"><div className="rg-leaves"><i className="l" /><i className="r" /></div><div className="rg-wall" /></div>
+        : <><div className="re-door l" /><div className="re-door r" /></>}
       <div className="re-shade" /><div className="re-glow" />
-      <div className="re-top"><small>{traditionOf(gift.invite).plaque}</small><b className="wi-script">{a} <i>{t.weds}</i> {b}</b></div>
+      <div className="re-top"><small>{traditionOf(gift.invite).plaque}</small><b className="wi-script" style={fit(a.length > b.length ? a : b)}>{a} <i>{t.weds}</i> {b}</b></div>
       <button type="button" className="re-seal" onClick={tap} aria-label={t.tap}>
         <span className="wi-script">{initialOf(a)}<i>&amp;</i>{initialOf(b)}</span>
       </button>
@@ -285,15 +295,25 @@ export default function Invitation({ cover: art }) {
     io.observe(coverRef.current);
     return () => io.disconnect();
   }, [revealed]);
-  const coverSrc = art ? '/images/wedding/cover.webp' : ''; // without the painted cover, the names go on velvet
+  const haveli = cardColour(gift.style) === 'rajasthani';
+  const coverSrc = art && !haveli ? '/images/wedding/cover.webp' : ''; // without the painted cover, the names go on velvet
   // Fetch the pictures while the doors are closed, in the order they are seen: doors, cover, then the pages.
   const colour = cardColour(gift.style);
-  const artKey = [...new Set((gift.sections?.events || []).map((e) => eventArt(e.title, gift.invite?.tradition)))].join();
+  const artOf = haveli ? rajasthaniArt : eventArt;
+  const artKey = [...new Set((gift.sections?.events || []).map((e) => artOf(e.title, gift.invite?.tradition)))].join();
   useEffect(() => {
     let off = false;
     const pages = artKey.split(',').filter(Boolean).map((a) => (a === 'church' || a === 'gurdwara' ? `frame-${a}` : a));
     const load = (src) => new Promise((done) => { const i = new Image(); i.onload = done; i.onerror = done; i.src = src; });
     (async () => {
+      if (colour === 'rajasthani') {
+        await Promise.all([load(raj('gate')), load(raj('leaves'))]);
+        for (const name of new Set(['cover', 'page', 'ganesh', 'dark', ...artKey.split(',').filter(Boolean), 'venue'])) {
+          if (off) return;
+          await load(raj(name));
+        }
+        return;
+      }
       await load(`/images/wedding/panel-${colour}.webp`);
       if (coverSrc && !off) await load(coverSrc);
       for (const name of new Set(['frame-ivory', `frame-${colour}`, ...pages, 'palace'])) {
@@ -311,6 +331,7 @@ export default function Invitation({ cover: art }) {
   const events = sec.events || [];
   const t = inviteText(inv);
   const blessing = inv.ganesh && tradition.blessing;
+  const ganesh = haveli && blessing && tradition.id === 'hindu';
   const contacts = inv.contacts || [];
   const details = [[t.dress, sec.dress], [t.travel, sec.travel], [t.gifts, sec.gifts]].filter(([, v]) => v);
   const dear = gift.guest?.name && t.dear.replace('{name}', gift.guest.name);
@@ -322,12 +343,14 @@ export default function Invitation({ cover: art }) {
     <>
     {entrance}
     <div className={`wi-page c-${cardColour(gift.style)} ${inv.lang === 'hi' ? 'wi-hi' : ''} ${past ? 'past' : ''}`} lang={inv.lang === 'hi' ? 'hi' : 'en'}>
-      <section ref={coverRef} className={`wi-pg wi-cover ${art ? '' : 'velvet'} ${art?.dark ? 'dark' : ''}`} style={art ? { backgroundImage: `url("${coverSrc}")` } : undefined}>
+      <section ref={coverRef} className={`wi-pg wi-cover ${art || haveli ? '' : 'velvet'} ${art?.dark && !haveli ? 'dark' : ''}`} style={coverSrc ? { backgroundImage: `url("${coverSrc}")` } : undefined}>
+        {haveli && <div className="wi-scene" style={{ borderImageSource: `url("${raj('cover')}")` }} aria-hidden="true" />}
+        {ganesh && <img className="wi-ganesh" src={raj('ganesh')} alt="" width="360" height="380" />}
         {blessing && <p className="wi-bless" dir={tradition.rtl ? 'rtl' : undefined}>{blessing}</p>}
-        <Lotus />
-        <h1 className="wi-script">{firstName(gift.toName)}</h1>
+        {!ganesh && <Lotus />}
+        <h1 className="wi-script" style={fit(gift.toName)}>{firstName(gift.toName)}</h1>
         <p className="wi-weds">{t.weds}</p>
-        <h1 className="wi-script">{firstName(gift.fromName)}</h1>
+        <h1 className="wi-script" style={fit(gift.fromName)}>{firstName(gift.fromName)}</h1>
         {when && <p className="wi-day">{longDay(when, inv.lang)}</p>}
         <div className="wi-foot">
           {dear && <p className="wi-dear">{dear}</p>}
@@ -336,7 +359,7 @@ export default function Invitation({ cover: art }) {
       </section>
 
       <Page>
-        {blessing && (tradition.id === 'hindu' ? <span className="wi-shri" aria-hidden="true">श्री</span> : <p className="wi-bless" dir={tradition.rtl ? 'rtl' : undefined}>{blessing}</p>)}
+        {blessing && (ganesh ? <img className="wi-ganesh" src={raj('ganesh')} alt="" width="360" height="380" /> : tradition.id === 'hindu' ? <span className="wi-shri" aria-hidden="true">श्री</span> : <p className="wi-bless" dir={tradition.rtl ? 'rtl' : undefined}>{blessing}</p>)}
         {dear && <p className="wi-to">{dear}</p>}
         <p className="wi-message">{gift.letter || t.kicker}</p>
         <Lotus />
@@ -359,11 +382,11 @@ export default function Invitation({ cover: art }) {
       {events.length > 0 && (
         <ol className="wi-events" aria-label={t.events}>
           {events.map((e, i) => {
-            const pic = eventArt(e.title, inv.tradition);
+            const pic = artOf(e.title, inv.tradition);
             const framed = !pic || pic === 'church' || pic === 'gurdwara'; // words in the middle of a frame
             const look = !pic ? (i % 2 ? 'velvet' : 'paper') : framed ? `paper ${pic}` : `a-${pic} ${pic === 'sangeet' || pic === 'reception' ? 'night' : ''}`;
             return (
-              <Page as="li" key={e.id || i} look={look} className={framed ? 'framed' : ''} art={framed ? '' : pic}>
+              <Page as="li" key={e.id || i} look={look} className={framed ? 'framed' : ''} art={framed || haveli ? '' : pic} scene={haveli ? pic : ''}>
                 <p className="wi-caps">{t.events}</p>
                 <h2 className={`wi-script wi-ev ${e.title.length > 11 ? 'long' : ''}`}>{eventTitle(e.title, inv.lang)}</h2>
                 <Lotus />
@@ -388,7 +411,7 @@ export default function Invitation({ cover: art }) {
         </Page>
       )}
 
-      <Page look="a-palace wi-venue" art="palace">
+      <Page look={haveli ? 'a-venue wi-venue' : 'a-palace wi-venue'} art={haveli ? '' : 'palace'} scene={haveli ? 'venue' : ''}>
         <p className="wi-caps">{t.venue}</p>
         <h2 className="wi-script wi-ev">{inv.venue}</h2>
         <Lotus />

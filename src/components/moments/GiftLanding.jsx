@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Play } from 'lucide-react';
 import { Breadcrumbs } from '../Common';
 import { MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENTS, ROYAL_THEMES, trendingMoments } from '../../data/moments';
-import { CARD_COLOURS } from '../../lib/wedding';
+import { CARD_COLOURS, cardThumb } from '../../lib/wedding';
 import { chatLink } from '../../lib/whatsappChat';
 import GiftReel from './GiftReel';
 import { reelArt } from './reelArt';
@@ -86,11 +86,11 @@ export default function GiftLanding({ def, length, started, faq, onMake, onDemo 
       </section>
 
       <section className="gl-wrap gl-sec">
-        <h2>{invite ? 'Four card colours' : 'Ten royal themes to dress it in'}</h2>
+        <h2>{invite ? 'Five card designs' : 'Ten royal themes to dress it in'}</h2>
         <p className="gl-sub">Tap one to watch the demo in it.</p>
         <div className="gl-looks">
           {invite
-            ? CARD_COLOURS.map((c) => <button type="button" key={c.id} onClick={() => onDemo(c.theme)} style={{ background: `url("/images/wedding/panel-${c.id}.webp") center / cover`, color: '#fff' }}><b>{c.name}</b></button>)
+            ? CARD_COLOURS.map((c) => <button type="button" key={c.id} onClick={() => onDemo(c.theme)} style={{ background: `url("${cardThumb(c)}") center / cover`, color: c.thumb ? '#6d1025' : '#fff', placeItems: c.thumb ? 'start center' : 'center', paddingTop: c.thumb ? 34 : 14 }}><b>{c.name}</b></button>)
             : ROYAL_THEMES.map((t) => {
               const p = royalPalette(t.id);
               return <button type="button" key={t.id} onClick={() => onDemo(t.id)} style={{ background: p.bg, color: p.fg }}><RoyalDecor art={p.art} contained /><b>{t.name}</b></button>;
