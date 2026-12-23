@@ -145,3 +145,29 @@ test('the Rajasthani card: every function has its picture, and the server keeps 
   }
   assert.equal(cardColour({}), 'maroon'); // invitations made before this design keep theirs
 });
+
+test('the share message: names, days, venue; a guest never sees the days of functions they are not invited to', async () => {
+  const { guestMessage, inviteDays } = await import('../src/lib/wedding.js');
+  const gift = { toName: 'Priya', fromName: 'Rahul', date: '2027-06-12', invite: { venue: 'Lotus Banquet', lang: 'en' }, sections: { events: EVENTS } };
+  const url = 'https://www.preetiandyou.com/m/ABCD2345';
+  const all = guestMessage({ gift, url });
+  for (const part of ['*Priya & Rahul*', '*10-12 June 2027*', 'Lotus Banquet', url]) assert.ok(all.includes(part), part);
+  const haldi = guestMessage({ gift, name: 'Neha', url, only: ['e1'] });
+  assert.ok(haldi.startsWith('Dear Neha,') && haldi.includes('*10 June 2027*') && !haldi.includes('Lotus') && !haldi.includes('12 June'));
+  assert.equal(inviteDays({ gift: { ...gift, sections: { events: [{ id: 'x', date: '2027-05-30' }] } } }), '30 May - 12 June 2027');
+  assert.equal(inviteDays({ gift: { ...gift, sections: {} } }), '12 June 2027');
+  assert.match(guestMessage({ gift: { ...gift, invite: { ...gift.invite, lang: 'hi' } }, url }), /10-12 जून 2027/);
+  assert.doesNotMatch(guestMessage({ gift: { ...gift, date: '', invite: {}, sections: {} }, url }), /undefined|📅|📍|\n\n\n/);
+});
+
+test('the link card: names only for a live wedding invitation, safely escaped', async () => {
+  const { existsSync } = await import('node:fs');
+  const { shareCard, sharePage } = await import('../server/admin/invitePage.js');
+  const { CARD_COLOURS, inviteShareImage } = await import('../src/lib/wedding.js');
+  for (const c of [...CARD_COLOURS, { id: 'maroon' }]) assert.ok(existsSync(new URL(`../public${inviteShareImage(c.id)}`, import.meta.url)), c.id);
+  const gift = { occasion: 'wedding', toName: 'Priya "<b>', fromName: 'Rahul', date: '2027-06-12', style: { theme: 'neel-mahal' }, invite: {}, sections: { events: EVENTS } };
+  const html = sharePage('ABCD2345', { state: 'live', gift });
+  assert.ok(html.includes('Priya &quot;&lt;b&gt; &amp; Rahul | Wedding Invitation') && html.includes('/images/wedding/og/neel.jpg') && html.includes('12 June 2027'));
+  assert.ok(!html.includes('10-12'), 'the open link card shows only the wedding day');
+  for (const view of [null, { state: 'preview', gift }, { state: 'password', gift }, { state: 'live', gift: { ...gift, occasion: 'newyear' } }]) assert.ok(!shareCard(view).title.includes('Priya'));
+});

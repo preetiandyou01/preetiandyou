@@ -2,5 +2,8 @@
   "headers": [
     { "source": "/images/wedding/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
   ],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/app.html" }]
+  "rewrites": [
+    { "source": "/m/:code", "has": [{ "type": "header", "key": "user-agent", "value": "(WhatsApp/.*|.*(facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview).*)" }], "destination": "/api/moment?action=page&code=:code" },
+    { "source": "/((?!api/).*)", "destination": "/app.html" }
+  ]
 }
