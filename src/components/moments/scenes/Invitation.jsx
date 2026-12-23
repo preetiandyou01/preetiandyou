@@ -21,7 +21,7 @@ function Page({ as: Tag = 'section', look = 'paper', className = '', art, scene,
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '0px 0px -8% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -420,7 +420,7 @@ export default function Invitation({ cover: art }) {
 
       <Page look={slides ? 'paper framed' : haveli ? 'a-venue wi-venue' : 'a-palace wi-venue'} art={haveli || slides ? '' : 'palace'} scene={haveli ? 'venue' : ''}>
         <p className="wi-caps">{t.venue}</p>
-        <h2 className="wi-script wi-ev">{inv.venue}</h2>
+        <h2 className="wi-vname">{inv.venue}</h2>
         <Lotus />
         {inv.address && <p className="wi-evtext">{inv.address}</p>}
         <div className="wi-links">
