@@ -1257,7 +1257,7 @@ body:has(.wd) { background: #fbf5ef; }
 }
 
 /* builder: the design of the card */
-.dg-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+.dg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
 .dg-cards button { padding: 6px 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 600 13px 'Outfit', sans-serif; cursor: pointer; }
 .dg-cards button.on { border-color: var(--primary); }
 .dg-cards img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 7; object-fit: cover; border-radius: 7px; margin-bottom: 8px; }
@@ -1402,7 +1402,8 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 .ws :is(.ws-stage, .ws-open) { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 26px; }
 .ws :is(.ws-stage, .ws-open, .ws-use):focus-visible { outline: 3px solid #7a1f47; outline-offset: 4px; }
 .ws-stage { max-width: 300px; justify-self: center; }
-.ws-designs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.ws-designs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 24px; }
+.ws-designs li { width: calc((100% - 72px) / 4); }
 .ws-designs li > b { display: block; margin-top: 14px; font-size: 18px; }
 .ws-designs p { margin: 4px 0 6px; color: var(--gl-soft); font-size: 15px; line-height: 1.4; }
 .ws-use { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; color: #a8203a; font: 700 15px 'Outfit', sans-serif; cursor: pointer; text-align: left; }
@@ -1451,7 +1452,7 @@ button.dg-demo-use { border: 0; font: inherit; font-weight: 700; cursor: pointer
 @media (max-width: 900px) {
   .ws-hero-grid, .ws-guests { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .ws-stage { max-width: 230px; }
-  .ws-designs { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .ws-designs { gap: 28px 16px; } .ws-designs li { width: calc((100% - 16px) / 2); }
 }
 @media (prefers-reduced-motion: reduce) { .mi :is(.l, .r), .mi-front, .mi-seal { animation: none; } .ws-open .mi-front { clip-path: inset(46% 0 0 0); } .mi-seal { display: none; } }
 
