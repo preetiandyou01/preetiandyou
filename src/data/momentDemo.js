@@ -48,13 +48,13 @@ export function demoGift(def) {
     voice: null, video: null, finalLine: '',
   };
   if (def.invite) {
-    gift.invite = { time: '19:30', venue: 'The Grand Lotus Banquet', address: 'Sector 18, Noida', map: '', hashtag: '', ganesh: true };
+    gift.invite = { time: '19:30', venue: 'The Grand Lotus Banquet', address: 'Sector 18, Noida', map: '', hashtag: '', ganesh: true, tradition: 'hindu', lang: 'en', askFood: true, contacts: [] };
     gift.sections = {
       family1: 'Daughter of Mrs. & Mr. Anil Sharma', family2: 'Son of Mrs. & Mr. Vikas Mehra',
       events: [
-        { when: 'Fri, 12 Feb · 11 AM', title: 'Haldi', text: "At the bride's home" },
-        { when: 'Sat, 13 Feb · 6 PM', title: 'Mehendi & Sangeet', text: 'Lotus Lawns' },
-        { when: 'Sun, 14 Feb · 7:30 PM', title: 'Wedding ceremony', text: 'The Grand Lotus Banquet' },
+        { id: 'e1', date: '2027-02-12', time: '11:00', title: 'Haldi', text: "At the bride's home" },
+        { id: 'e2', date: '2027-02-13', time: '18:00', title: 'Mehendi & Sangeet', text: 'Lotus Lawns' },
+        { id: 'e3', date: '2027-02-14', time: '19:30', title: 'Wedding ceremony', text: 'The Grand Lotus Banquet' },
       ],
       dress: 'Women: pastel lehengas · Men: sherwani or suit',
     };

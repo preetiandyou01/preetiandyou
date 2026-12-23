@@ -7,6 +7,7 @@ import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
 import { demoGift } from '../data/momentDemo';
 import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
+import { eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
@@ -23,7 +24,7 @@ const FAQ = [
   ['How long does it stay live?', `${MOMENT_LIVE_DAYS} days from the day it is switched on. They can open it as many times as they like.`],
   ['Can it open at exactly midnight?', 'Yes. Pick any date and time (New Year opens at midnight on 1 January by itself). If they open the link early, they see a countdown.'],
   ['Can I add my voice, a video or our song?', 'Yes. Record a voice message on the page, add a short video, and upload your own song to play in the background.'],
-  ['How does the wedding invitation work?', 'One link for all your guests: your names, families, events, venue map and a countdown. Guests reply with one tap and you see who is coming.'],
+  ['How does the wedding invitation work?', 'Make the invitation, then add your guests. Everyone gets a link with their own name and only the functions they are invited to. They reply in it, and you see who is coming, for which function and what they eat. It works until a month after the wedding.'],
   ['Who can see our photos?', 'Only people who have the link. Gifts are never listed on our website or in search. You can also add a secret password.'],
   ['Can I change it after paying?', 'Yes. Your private preview link has an Edit button.'],
   ['What if something goes wrong?', `Message us on WhatsApp. If we cannot switch your gift on, you get your ₹${MOMENT_PRICE} back.`],
@@ -377,7 +378,7 @@ const emptyForm = (def) => {
     lock: Boolean(def.lockNewYear), lockDate: def.lockNewYear ? ny.day : '', lockTime: '00:00',
     usePassword: false, password: '', hadPassword: false,
     voice: null, video: null, finalLine: '', song: null,
-    invite: { time: '', venue: '', address: '', map: '', hashtag: '', ganesh: false },
+    invite: { time: '', venue: '', address: '', map: '', hashtag: '', ganesh: Boolean(def.invite), tradition: 'hindu', lang: 'en', askFood: true, contacts: [{ name: '', phone: '' }, { name: '', phone: '' }] },
     // Wedding invitations start dressed in a royal theme, like a printed card.
     style: { palette: 0, font: def.invite ? 'serif' : 'hand', accent: '', music: def.music, fx: def.fx, bg: 'theme', sfx: true, theme: def.invite ? 'royal-elegance' : '' },
     senderPhone: '', website: '',
@@ -393,6 +394,8 @@ function formErrors(def, f) {
   if (f.photos.length < (def.minPhotos || 0)) e.photos = 'Add at least one photo.';
   if (def.date?.required && !f.date) e.date = 'Pick the date.';
   if (def.invite && f.invite.map.trim() && !MAP_URL.test(f.invite.map.trim())) e.map = 'Please paste a Google Maps link, or leave it empty.';
+  if (def.invite && f.sections.events?.some((x) => x.title?.trim() && x.map?.trim() && !MAP_URL.test(x.map.trim()))) e.events = 'One function has a map link that is not from Google Maps.';
+  if (def.invite && f.invite.contacts.some((c) => (c.name.trim() || c.phone.trim()) && !(c.name.trim() && guestPhone(c.phone)))) e.contacts = 'Please give each contact a name and a full mobile number.';
   if (f.lock && !f.lockDate) e.lockDate = 'Pick the day it opens.';
   if (f.usePassword && !f.hadPassword && f.password.trim().length < 3) e.password = 'At least 3 characters.';
   if (!/^[6-9]\d{9}$/.test(String(f.senderPhone).replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''))) e.senderPhone = 'Your 10-digit mobile, so we can confirm your payment.';
@@ -455,7 +458,7 @@ export function MomentBuilder() {
         const saved = JSON.parse(localStorage.getItem(draftKey(def.slug)) || 'null');
         if (saved) {
           const base = emptyForm(def);
-          return withTheme({ ...base, ...saved, sections: { ...base.sections, ...saved.sections }, style: { ...base.style, ...saved.style }, password: '', website: '' });
+          return withTheme({ ...base, ...saved, invite: { ...base.invite, ...saved.invite }, sections: { ...base.sections, ...saved.sections }, style: { ...base.style, ...saved.style }, password: '', website: '' });
         }
       } catch { /* ignore */ }
     }
@@ -487,7 +490,7 @@ export function MomentBuilder() {
           lock: Boolean(lock), lockDate: lock?.day || '', lockTime: lock?.time || '00:00',
           usePassword: Boolean(out.hasPassword), hadPassword: Boolean(out.hasPassword),
           voice: g.voice || null, video: g.video || null, finalLine: g.finalLine || '', song: g.song || null,
-          invite: { ...base.invite, ...g.invite },
+          invite: { ...base.invite, ...g.invite, contacts: base.invite.contacts.map((c, i) => (g.invite?.contacts?.[i] ? { ...g.invite.contacts[i], phone: `+${g.invite.contacts[i].phone}` } : c)) },
           style: { ...base.style, ...g.style }, senderPhone: out.senderPhone || '',
         });
       })
@@ -506,6 +509,22 @@ export function MomentBuilder() {
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e && e.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }));
   const setInvite = (key, value) => setForm((f) => ({ ...f, invite: { ...f.invite, [key]: value } }));
+  const setContact = (i, patch) => setInvite('contacts', form.invite.contacts.map((c, k) => (k === i ? { ...c, ...patch } : c)));
+  // Another tradition brings its usual functions, unless they already filled some in.
+  const setTradition = (id) => setForm((f) => {
+    const sec = def.sections.find((x) => x.type === 'events');
+    const started = f.sections.events.some((x) => x.date || x.when || x.text || x.map);
+    return {
+      ...f,
+      invite: { ...f.invite, tradition: id, ganesh: Boolean(TRADITION_BY_ID[id].blessing) },
+      sections: started ? f.sections : { ...f.sections, events: emptySection({ ...sec, prompts: TRADITION_BY_ID[id].events.map((x) => eventTitle(x, f.invite.lang)) }) },
+    };
+  });
+  const setLang = (lang) => setForm((f) => ({
+    ...f,
+    invite: { ...f.invite, lang },
+    sections: { ...f.sections, events: f.sections.events.map((x) => ({ ...x, title: eventTitle(x.title, lang) })) },
+  }));
   const mapHint = form?.invite?.map && !MAP_URL.test(form.invite.map.trim()) ? 'Please paste a Google Maps link (open the place in Google Maps, tap Share, copy the link).' : 'Open the venue in Google Maps, tap Share, and paste the link.';
   const setSection = (key) => (value) => setForm((f) => ({ ...f, sections: { ...f.sections, [key]: value } }));
   const errors = tried ? formErrors(def, form) : {};
@@ -577,11 +596,26 @@ export function MomentBuilder() {
                     </div>
                     {def.invite && (
                       <>
+                        <div className="dg-field">
+                          <span className="dg-label">Kind of wedding</span>
+                          <div className="dg-pills" role="radiogroup" aria-label="Kind of wedding">
+                            {TRADITIONS.map((t) => <button type="button" key={t.id} role="radio" aria-checked={form.invite.tradition === t.id} className={form.invite.tradition === t.id ? 'on' : ''} onClick={() => setTradition(t.id)}>{t.name}</button>)}
+                          </div>
+                          {TRADITION_BY_ID[form.invite.tradition]?.blessing && (
+                            <label className="dg-check"><input type="checkbox" checked={form.invite.ganesh} onChange={(e) => setInvite('ganesh', e.target.checked)} /><span>Show “<bdi>{TRADITION_BY_ID[form.invite.tradition].blessing}</bdi>” at the top</span></label>
+                          )}
+                        </div>
+                        <div className="dg-field">
+                          <span className="dg-label">Language of the invitation</span>
+                          <div className="dg-pills" role="radiogroup" aria-label="Language of the invitation">
+                            {INVITE_LANGS.map((l) => <button type="button" key={l.id} role="radio" aria-checked={form.invite.lang === l.id} className={form.invite.lang === l.id ? 'on' : ''} onClick={() => setLang(l.id)}>{l.name}</button>)}
+                          </div>
+                          <small className="dg-hint">Headings, dates, usual function names and the reply form change. Your own names and message stay as you type them.</small>
+                        </div>
                         {field('venue', 'Venue', <input className="input" value={form.invite.venue} onChange={(e) => setInvite('venue', e.target.value)} maxLength={100} placeholder="The Grand Lotus Banquet" />)}
                         {field('address', 'Address (optional)', <textarea className="input" rows={2} value={form.invite.address} onChange={(e) => setInvite('address', e.target.value)} maxLength={200} placeholder="Sector 18, Noida, Uttar Pradesh" />)}
                         <div className="dg-row">
                           {field('hashtag', 'Wedding hashtag (optional)', <input className="input" value={form.invite.hashtag} onChange={(e) => setInvite('hashtag', e.target.value.replace(/\s+/g, ''))} maxLength={41} placeholder={`#${(form.toName || def.names.toPh).split(' ')[0]}Weds${(form.fromName || def.names.fromPh).split(' ')[0]}`} />, 'Leave empty and we make one from your names.')}
-                          <label className="dg-check dg-ganesh"><input type="checkbox" checked={form.invite.ganesh} onChange={(e) => setInvite('ganesh', e.target.checked)} /><span>Show "Shri Ganeshaya Namah" at the top</span></label>
                         </div>
                         {field('map', 'Google Maps link (optional)', <input className="input" inputMode="url" value={form.invite.map} onChange={(e) => setInvite('map', e.target.value)} placeholder="https://maps.app.goo.gl/…" />, mapHint)}
                       </>
@@ -611,6 +645,23 @@ export function MomentBuilder() {
                   <>
                     <p className="dg-hint">{def.layout === 'invite' ? 'Fill the ones you like. Empty ones are left out.' : 'Fill the ones you like. Leave any empty and we add sweet ready-made lines, so every scene still plays.'}</p>
                     {def.sections.map((sec) => <SectionInput key={sec.key} sec={sec} value={form.sections[sec.key]} onChange={setSection(sec.key)} />)}
+                    {errors.events && <span className="dg-err">{errors.events}</span>}
+                    {def.invite && (
+                      <>
+                        <label className="dg-check"><input type="checkbox" checked={form.invite.askFood} onChange={(e) => setInvite('askFood', e.target.checked)} /><span>Ask guests what they eat (veg, non-veg, Jain)</span></label>
+                        <div className="dg-field">
+                          <span className="dg-label">Family contacts <small>(optional)</small></span>
+                          <small className="dg-hint">Guests can call them from the invitation.</small>
+                          {form.invite.contacts.map((c, i) => (
+                            <div className="dg-row" key={i}>
+                              <input className="input" value={c.name} maxLength={40} placeholder={i ? 'Another contact' : 'Amit (bride’s brother)'} aria-label={`Contact ${i + 1} name`} onChange={(e) => setContact(i, { name: e.target.value })} />
+                              <input className="input" inputMode="tel" value={c.phone} maxLength={20} placeholder="Mobile number" aria-label={`Contact ${i + 1} number`} onChange={(e) => setContact(i, { phone: e.target.value })} />
+                            </div>
+                          ))}
+                          {errors.contacts && <span className="dg-err">{errors.contacts}</span>}
+                        </div>
+                      </>
+                    )}
                     {def.question && field('question', def.question.label, <input className="input" value={form.question} onChange={set('question')} maxLength={80} />, 'Shown near the end with the answer buttons. We show you their answer.')}
                   </>
                 ))}
@@ -682,7 +733,7 @@ export function MomentBuilder() {
                 <li><Eye size={14} /> Free preview before you pay</li>
                 <li><Link2 size={14} /> One link, opens on any phone</li>
                 <li><Lock size={14} /> Optional password and opening time</li>
-                <li><Clock size={14} /> Live for {MOMENT_LIVE_DAYS} days</li>
+                <li><Clock size={14} /> {def.invite ? 'Works until a month after the wedding' : `Live for ${MOMENT_LIVE_DAYS} days`}</li>
               </ul>
             </div>
             <Link to="/digital-gifts" className="dg-other">← Other occasions</Link>

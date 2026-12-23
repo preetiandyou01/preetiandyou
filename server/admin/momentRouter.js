@@ -4,6 +4,7 @@
 // view:   code (+ key for the sender, or + password)   answer: code + the answer to the question
 // voice:  a recorded voice note (data URL) -> its CDN address; song: an uploaded song up to 3 MB
 // songTarget + songDone: a bigger song, uploaded by the browser    rsvp: a guest's reply to a wedding invitation
+// guestList: the couple's guest list (add | edit | remove | sent), with their private key
 // videoTarget: size + type -> where the browser uploads the video; videoDone: resourceUrl -> { id, url }
 // customPhoto: one cropped photo for a customised product (photo frames) -> its CDN address
 // Per-IP limits keep bots from filling the store or guessing codes.
@@ -12,9 +13,10 @@ import { createContentStore } from './content.js';
 import { isShopifyAdminConfigured, ShopifyError } from './shopify.js';
 
 const MAX_BODY = 60_000;
+const MAX_LIST_BODY = 200_000; // a pasted guest list
 const MAX_UPLOAD_BODY = 4_200_000; // one photo per request (Vercel allows 4.5 MB)
 const WINDOW_MS = 10 * 60_000;
-const LIMITS = { upload: 40, customPhoto: 90, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 10, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
+const LIMITS = { upload: 40, customPhoto: 90, voice: 12, song: 8, songTarget: 8, songDone: 8, rsvp: 30, guestList: 400, videoTarget: 8, videoDone: 8, create: 8, update: 30, view: 120, answer: 10 };
 const UNLOCK_LIMIT = 15; // password guesses per IP per 10 minutes
 
 function send(res, status, body) {
@@ -62,7 +64,7 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
     if (limited(`${action}:${ip}`, LIMITS[action])) return send(res, 429, { error: 'Too many tries. Please wait a few minutes or message us on WhatsApp.' });
     if (!isShopifyAdminConfigured(env)) return send(res, 503, { error: 'Digital gifts are not available right now. Please message us on WhatsApp.' });
     try {
-      const body = await readJson(req, action === 'upload' || action === 'customPhoto' || action === 'voice' || action === 'song' ? MAX_UPLOAD_BODY : MAX_BODY);
+      const body = await readJson(req, action === 'upload' || action === 'customPhoto' || action === 'voice' || action === 'song' ? MAX_UPLOAD_BODY : action === 'guestList' ? MAX_LIST_BODY : MAX_BODY);
       if (action === 'voice') return send(res, 200, await store.uploadVoice(body));
       if (action === 'song') return send(res, 200, await store.uploadSong(body));
       if (action === 'songTarget') return send(res, 200, await store.songTarget(body));
@@ -71,6 +73,7 @@ export function createMomentHandler({ env = process.env, fetchImpl = fetch, now 
         if (body.website) return send(res, 200, { ok: true });
         return send(res, 200, await store.rsvp(body));
       }
+      if (action === 'guestList') return send(res, 200, await store.guestList(body));
       if (action === 'videoTarget') return send(res, 200, await store.videoTarget(body));
       if (action === 'videoDone') return send(res, 200, await store.videoDone(body));
       if (action === 'view' && body.password !== undefined && limited(`unlock:${ip}`, UNLOCK_LIMIT)) {

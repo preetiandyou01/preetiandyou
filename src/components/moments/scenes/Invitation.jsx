@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Check, Download, MapPin, Send } from 'lucide-react';
+import { CalendarPlus, Check, Download, MapPin, Phone, Send } from 'lucide-react';
 import { useRun, photoList, isLightColor } from '../run';
 import { Slides, Voice, Video } from './Heart';
 import { downloadMemoryCard } from '../memoryCard';
 import { momentApi } from '../../../lib/momentApi';
+import { clockText, eventWhen, FOODS, guestPhone, initialOf, inviteText, istDate, longDay, traditionOf } from '../../../lib/wedding';
 
 // The wedding invitation: doors that open, then one page guests scroll through.
 // Sections fade in as they come into view. Empty sections are left out.
 
-const weddingTime = (gift) => (gift.date ? new Date(`${gift.date}T${gift.invite?.time || '10:00'}:00+05:30`) : null);
-const longDay = (d) => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
-const clock = (time) => {
-  if (!time) return '';
-  const [h, m] = time.split(':').map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
+const weddingTime = (gift) => istDate(gift.date, gift.invite?.time);
 
 /** Fades a section in when it scrolls into view. */
 function Section({ className = '', children }) {
@@ -59,6 +54,9 @@ function Entrance({ onReveal, onDone }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
   const [a, b] = [first(run.gift.toName), first(run.gift.fromName)];
+  const tradition = traditionOf(run.gift.invite);
+  const t = inviteText(run.gift.invite);
+  const guest = run.gift.guest?.name;
   const tap = () => {
     if (step !== 'gate') return;
     run.start();
@@ -73,7 +71,7 @@ function Entrance({ onReveal, onDone }) {
     timers.current.push(setTimeout(onDone, 5200));
   };
   return (
-    <div className={`re re-${step}`}>
+    <div className={`re re-${step} ${run.gift.invite?.lang === 'hi' ? 're-hi' : ''}`}>
       <div className="re-drape" aria-hidden="true">
         <div className="re-curtain l" /><div className="re-curtain r" />
         <div className="re-valance" />
@@ -82,25 +80,25 @@ function Entrance({ onReveal, onDone }) {
       <div className="re-world" aria-hidden="true">
         <div className="re-sky" />
         <div className="re-wall">
-          <p className="re-plaque"><small>॥ शुभ विवाह ॥</small><b>{a} <i>weds</i> {b}</b></p>
+          <p className="re-plaque"><small>{tradition.plaque}</small><b>{a} <i>{t.weds}</i> {b}</b></p>
           <div className="re-toran">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--h': `${[46, 62, 52, 70, 58, 70, 52, 62, 46][i]}px` }} />)}</div>
           <div className="re-arch">
             <div className="re-light"><span className="re-chandelier" /></div>
             <div className="re-door l"><span className="re-ring" /></div>
             <div className="re-door r"><span className="re-ring" /></div>
           </div>
-          <div className="re-diya l"><i /></div>
-          <div className="re-diya r"><i /></div>
+          {tradition.diyas && <><div className="re-diya l"><i /></div><div className="re-diya r"><i /></div></>}
           <div className="re-floor" />
         </div>
         <div className="re-dust">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 5) * 1.1}s`, '--s': `${6 + (i % 4) * 2}s` }} />)}</div>
       </div>
 
       <button type="button" className="wi-seal re-seal" onClick={tap} aria-label="Open the invitation">
-        <small>{a[0] || ''} &amp; {b[0] || ''}</small>
-        <b>Tap to open</b>
+        <small>{initialOf(a)} &amp; {initialOf(b)}</small>
+        <b>{t.tap}</b>
         <span>❦</span>
       </button>
+      {guest && step === 'gate' && <p className="re-guest">{t.dear.replace('{name}', guest)}</p>}
     </div>
   );
 }
@@ -108,6 +106,9 @@ function Entrance({ onReveal, onDone }) {
 /** Scratch the heart to see the date. */
 function ScratchDate({ when, time }) {
   const run = useRun();
+  const lang = run.gift.invite?.lang;
+  const t = inviteText(run.gift.invite);
+  const label = t.scratch;
   const canvas = useRef(null);
   const prev = useRef(null);
   const checked = useRef(0);
@@ -131,8 +132,8 @@ function ScratchDate({ when, time }) {
     ctx.fillStyle = '#6b4f17';
     ctx.font = '600 15px Outfit, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Scratch me', r.width / 2, r.height / 2 + 5);
-  }, []);
+    ctx.fillText(label, r.width / 2, r.height / 2 + 5);
+  }, [label]);
   const scratch = (e) => {
     if (done) return;
     if (e.type === 'pointermove' && e.buttons === 0 && e.pointerType === 'mouse') { prev.current = null; return; }
@@ -164,50 +165,52 @@ function ScratchDate({ when, time }) {
     <div className="wi-scratch">
       <div className="wi-heart">
         <div className="wi-heart-under">
-          <small>You're invited!</small>
-          <b>{when ? when.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) : ''}</b>
+          <small>{t.invited}</small>
+          <b>{when ? when.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) : ''}</b>
           <span>{when ? when.getFullYear() : ''}</span>
         </div>
         <canvas ref={canvas} className={done ? 'gone' : ''} style={{ touchAction: 'none' }}
           onPointerDown={scratch} onPointerMove={scratch} onPointerUp={scratch} />
       </div>
-      {done ? <p className="wi-when wi-pop">{longDay(when)}{time ? ` · ${clock(time)}` : ''}</p> : <p className="mo-hint">Scratch the heart to see the date</p>}
+      {done ? <p className="wi-when wi-pop">{longDay(when, lang)}{time ? ` · ${clockText(time, lang)}` : ''}</p> : <p className="mo-hint">{t.scratchHint}</p>}
     </div>
   );
 }
 
-function Countdown({ when }) {
+function Countdown({ when, t }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
   const left = Math.max(0, (when?.getTime() || 0) - now);
   const s = Math.floor(left / 1000);
   if (!when) return null;
-  if (left === 0) return <p className="wi-big">Today is the day! 🎉</p>;
+  if (left === 0) return <p className="wi-big">{t.today}</p>;
   return (
     <div className="wi-count">
-      {[[Math.floor(s / 86400), 'Days'], [Math.floor(s / 3600) % 24, 'Hours'], [Math.floor(s / 60) % 60, 'Minutes'], [s % 60, 'Seconds']].map(([v, l]) => (
+      {[[Math.floor(s / 86400), t.units[0]], [Math.floor(s / 3600) % 24, t.units[1]], [Math.floor(s / 60) % 60, t.units[2]], [s % 60, t.units[3]]].map(([v, l]) => (
         <span key={l}><b>{String(v).padStart(2, '0')}</b><small>{l}</small></span>
       ))}
     </div>
   );
 }
 
-function calendarFile(gift, when) {
+/** Saves a calendar entry for the wedding, or for one of its functions. */
+function calendarFile(gift, when, event) {
   const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const end = new Date(when.getTime() + 5 * 3600_000);
+  const end = new Date(when.getTime() + (event ? 3 : 5) * 3600_000);
   const esc = (t) => String(t || '').replace(/[,;\\]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
-  const place = [gift.invite?.venue, gift.invite?.address].filter(Boolean).join(', ');
+  const place = event ? event.text : [gift.invite?.venue, gift.invite?.address].filter(Boolean).join(', ');
+  const wedding = `Wedding of ${gift.toName} & ${gift.fromName}`;
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Preeti & You//Wedding invitation//EN', 'BEGIN:VEVENT',
-    `UID:${gift.code || 'preview'}@preetiandyou.com`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(when)}`, `DTEND:${fmt(end)}`,
-    `SUMMARY:${esc(`Wedding of ${gift.toName} & ${gift.fromName}`)}`, `LOCATION:${esc(place)}`, 'END:VEVENT', 'END:VCALENDAR',
+    `UID:${gift.code || 'preview'}${event ? `-${event.id}` : ''}@preetiandyou.com`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(when)}`, `DTEND:${fmt(end)}`,
+    `SUMMARY:${esc(event ? `${event.title}: ${wedding}` : wedding)}`, `LOCATION:${esc(place)}`, 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  a.download = 'wedding.ics';
+  a.download = `${event ? event.title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : 'wedding'}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -216,18 +219,26 @@ function calendarFile(gift, when) {
 function Rsvp() {
   const run = useRun();
   const { gift, preview } = run;
-  const [form, setForm] = useState({ name: '', attending: '', guests: 1, message: '', website: '' });
+  const t = inviteText(gift.invite);
+  const events = gift.sections?.events || [];
+  const { guest } = gift; // set on a guest's own link
+  const before = guest?.reply;
+  const [form, setForm] = useState({
+    name: guest?.name || '', attending: before?.attending || '', guests: before?.guests || 1,
+    events: before?.events?.length ? before.events : events.map((e) => e.id), food: before?.food || '', message: before?.message || '', website: '',
+  });
   const [state, setState] = useState('idle'); // idle | saving | done
   const [error, setError] = useState('');
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.name.trim()) { setError('Please enter your name.'); return; }
-    if (!form.attending) { setError('Please tell us if you will come.'); return; }
+    if (!form.name.trim()) { setError(t.needName); return; }
+    if (!form.attending) { setError(t.needAnswer); return; }
+    if (form.attending === 'yes' && events.length > 1 && !form.events.length) { setError(t.needEvent); return; }
     setState('saving');
     try {
-      if (!preview) await momentApi('rsvp', { code: gift.code, ...form });
+      if (!preview) await momentApi('rsvp', { code: gift.code, guest: guest?.id, ...form });
       setState('done');
       if (form.attending === 'yes') { run.sfx('tada'); run.fire(); } else run.sfx('chime');
     } catch (err) {
@@ -239,28 +250,51 @@ function Rsvp() {
     return (
       <div className="wi-card wi-rsvp-done">
         <Check size={30} />
-        <b>{form.attending === 'yes' ? 'Thank you! We cannot wait to see you.' : 'Thank you for letting us know. You will be missed.'}</b>
+        <b>{form.attending === 'yes' ? t.thanksYes : t.thanksNo}</b>
         {preview && <small>Preview: replies are not saved. Your guests' replies appear on your private link.</small>}
+        <button type="button" className="mo-ghost" onClick={() => setState('idle')}>{t.change}</button>
       </div>
     );
   }
   return (
     <form className="wi-card wi-rsvp" onSubmit={submit}>
-      <label>Your name<input value={form.name} onChange={set('name')} maxLength={60} autoComplete="name" /></label>
-      <div className="wi-choice" role="radiogroup" aria-label="Will you be attending?">
-        {[['yes', "Yes, I'll be there"], ['no', "Sorry, I can't make it"]].map(([v, l]) => (
+      {before && <p className="wi-replied">{t.replied}</p>}
+      <label>{t.name}<input value={form.name} onChange={set('name')} maxLength={60} autoComplete="name" /></label>
+      <div className="wi-choice" role="radiogroup" aria-label={t.join}>
+        {[['yes', t.yes], ['no', t.no]].map(([v, l]) => (
           <button type="button" key={v} role="radio" aria-checked={form.attending === v} className={form.attending === v ? 'on' : ''} onClick={() => setForm({ ...form, attending: v })}>{l}</button>
         ))}
       </div>
       {form.attending === 'yes' && (
-        <label>How many of you?
-          <select value={form.guests} onChange={set('guests')}>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
-        </label>
+        <>
+          <label>{t.count}
+            <select value={form.guests} onChange={set('guests')}>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+          </label>
+          {events.length > 1 && (
+            <fieldset className="wi-ticks">
+              <legend>{t.which}</legend>
+              {events.map((e) => (
+                <label key={e.id}>
+                  <input type="checkbox" checked={form.events.includes(e.id)} onChange={() => setForm({ ...form, events: form.events.includes(e.id) ? form.events.filter((x) => x !== e.id) : [...form.events, e.id] })} />
+                  <span>{e.title}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {gift.invite?.askFood && (
+            <fieldset className="wi-ticks">
+              <legend>{t.food}</legend>
+              {FOODS.map((f) => (
+                <label key={f}><input type="radio" name="wi-food" checked={form.food === f} onChange={() => setForm({ ...form, food: f })} /><span>{t.foods[f]}</span></label>
+              ))}
+            </fieldset>
+          )}
+        </>
       )}
-      <label>A message for the couple (optional)<textarea rows={3} value={form.message} onChange={set('message')} maxLength={300} /></label>
+      <label>{t.message}<textarea rows={3} value={form.message} onChange={set('message')} maxLength={300} /></label>
       <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" className="dg-hp" aria-hidden="true" />
       {error && <p className="mo-error" role="alert">{error}</p>}
-      <button type="submit" className="mo-yes" disabled={state === 'saving'}><Send size={16} /> {state === 'saving' ? 'Sending…' : 'Send my reply'}</button>
+      <button type="submit" className="mo-yes" disabled={state === 'saving'}><Send size={16} /> {state === 'saving' ? t.sending : t.send}</button>
     </form>
   );
 }
@@ -276,11 +310,14 @@ export default function Invitation({ cover: art }) {
   const when = weddingTime(gift);
   const sec = gift.sections || {};
   const inv = gift.invite || {};
+  const tradition = traditionOf(inv);
   const events = sec.events || [];
   const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
-  const initials = [firstName(gift.toName)[0] || '', firstName(gift.fromName)[0] || ''];
-  const hashtag = inv.hashtag || `#${firstName(gift.toName)}Weds${firstName(gift.fromName)}`;
-  const details = [['👗', 'Dress code', sec.dress], ['🚗', 'Travel and stay', sec.travel], ['🎁', 'Gifts', sec.gifts]].filter(([, , v]) => v);
+  const t = inviteText(inv);
+  const initials = [initialOf(gift.toName), initialOf(gift.fromName)];
+  const hashtag = inv.hashtag || `#${firstName(gift.toName)}${t.tag}${firstName(gift.fromName)}`;
+  const contacts = inv.contacts || [];
+  const details = [['👗', t.dress, sec.dress], ['🚗', t.travel, sec.travel], ['🎁', t.gifts, sec.gifts]].filter(([, , v]) => v);
 
   const entrance = !entered && <Entrance onReveal={() => { setRevealed(true); run.fire(); }} onDone={() => setEntered(true)} />;
   if (!revealed) return entrance;
@@ -289,21 +326,22 @@ export default function Invitation({ cover: art }) {
     <>
     {entrance}
     {/* Deep red script on light themes, the theme's gold on dark ones (as on printed cards). */}
-    <div className="wi-page" style={{ '--wi-red': isLightColor(theme.fg) ? theme.accent : '#9a1b2f' }}>
+    <div className={`wi-page ${inv.lang === 'hi' ? 'wi-hi' : ''}`} lang={inv.lang === 'hi' ? 'hi' : 'en'} style={{ '--wi-red': isLightColor(theme.fg) ? theme.accent : '#9a1b2f' }}>
       <section className={`wi-cover ${art ? `has-art ${art.dark ? 'dark' : 'light'}` : ''}`} style={art ? { backgroundImage: `url("${art.src}")` } : undefined}>
-        {inv.ganesh && <p className="wi-ganesh">॥ श्री गणेशाय नमः ॥</p>}
+        {inv.ganesh && tradition.blessing && <p className="wi-ganesh" dir={tradition.rtl ? 'rtl' : undefined}>{tradition.blessing}</p>}
         <Ornament />
-        <h1 className="wi-title"><span>Wedding</span><em>Invitation</em></h1>
+        <h1 className="wi-title"><span>{t.title[0]}</span><em>{t.title[1]}</em></h1>
         <Ornament flip />
         <div className="wi-monogram" aria-label={`${initials[0]} and ${initials[1]}`}>
           <span>{initials[0]}</span><i>&amp;</i><span>{initials[1]}</span>
         </div>
         <p className="wi-hashtag">{hashtag}</p>
-        <p className="wi-scroll">Scroll to open ↓</p>
+        {gift.guest?.name && <p className="wi-dear">{t.dear.replace('{name}', gift.guest.name)}</p>}
+        <p className="wi-scroll">{t.scroll}</p>
       </section>
 
       <Section className="wi-hero">
-        <p className="mo-kicker">We're getting married</p>
+        <p className="mo-kicker">{t.kicker}</p>
         {cover && <div className="wi-arch"><img src={cover} alt="" /></div>}
         <h1 className="wi-name">{gift.toName}</h1>
         {sec.family1 && <p className="wi-family">{sec.family1}</p>}
@@ -322,35 +360,41 @@ export default function Invitation({ cover: art }) {
 
       {when && (
         <Section>
-          <h2 className="wi-h2">Save the date</h2>
+          <h2 className="wi-h2">{t.save}</h2>
           <ScratchDate when={when} time={inv.time} />
         </Section>
       )}
 
       {when && (
         <Section>
-          <h2 className="wi-h2">Counting down to forever</h2>
-          <Countdown when={when} />
+          <h2 className="wi-h2">{t.counting}</h2>
+          <Countdown when={when} t={t} />
         </Section>
       )}
 
       {photos.length > 1 && (
         <Section>
-          <h2 className="wi-h2">Our moments</h2>
+          <h2 className="wi-h2">{t.moments}</h2>
           <Slides photos={photos.slice(1)} />
         </Section>
       )}
 
       {events.length > 0 && (
         <Section>
-          <h2 className="wi-h2">Celebrations</h2>
+          <h2 className="wi-h2">{t.events}</h2>
           <ol className="wi-events">
             {events.map((e, i) => (
-              <li key={i}>
+              <li key={e.id || i}>
                 <span className="wi-dot">{['🌼', '🌿', '💍', '🥂', '✨', '🎶', '🪔', '🌸'][i % 8]}</span>
                 <b>{e.title}</b>
-                {e.when && <small>{e.when}</small>}
+                {eventWhen(e, inv.lang) && <small>{eventWhen(e, inv.lang)}</small>}
                 {e.text && <p>{e.text}</p>}
+                {(e.map || e.date) && (
+                  <div className="wi-links">
+                    {e.map && <a href={e.map} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> {t.maps}</a>}
+                    {e.date && <button type="button" onClick={() => calendarFile(gift, istDate(e.date, e.time), e)}><CalendarPlus size={14} /> {t.calendar}</button>}
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -358,14 +402,14 @@ export default function Invitation({ cover: art }) {
       )}
 
       <Section>
-        <h2 className="wi-h2">Venue</h2>
+        <h2 className="wi-h2">{t.venue}</h2>
         <div className="wi-card wi-venue">
           <MapPin size={26} />
           <b>{inv.venue}</b>
           {inv.address && <p>{inv.address}</p>}
           <div className="wi-actions">
-            {inv.map && <a className="mo-yes" href={inv.map} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> Open in Maps</a>}
-            {when && <button type="button" className="mo-ghost" onClick={() => calendarFile(gift, when)}><CalendarPlus size={16} /> Add to calendar</button>}
+            {inv.map && <a className="mo-yes" href={inv.map} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> {t.maps}</a>}
+            {when && <button type="button" className="mo-ghost" onClick={() => calendarFile(gift, when)}><CalendarPlus size={16} /> {t.calendar}</button>}
           </div>
         </div>
       </Section>
@@ -384,18 +428,27 @@ export default function Invitation({ cover: art }) {
       {gift.video?.url && <Section><Video bare /></Section>}
 
       <Section>
-        <h2 className="wi-h2">Will you join us?</h2>
+        <h2 className="wi-h2">{t.join}</h2>
         <Rsvp />
       </Section>
 
+      {contacts.length > 0 && (
+        <Section>
+          <p className="wi-contact-title">{t.contact}</p>
+          <div className="wi-links">
+            {contacts.map((c, i) => <a key={i} href={`tel:+${guestPhone(c.phone) || String(c.phone).replace(/\D/g, '')}`}><Phone size={14} /> {c.name}</a>)}
+          </div>
+        </Section>
+      )}
+
       <Section className="wi-end">
         <Flourish />
-        <p className="wi-message">{gift.finalLine || 'We cannot wait to celebrate with you!'}</p>
+        <p className="wi-message">{gift.finalLine || t.end}</p>
         <p className="wi-names">{gift.toName} &amp; {gift.fromName}</p>
         <button type="button" className="mo-ghost" disabled={saving} onClick={async () => {
           setSaving(true);
           try { await downloadMemoryCard({ gift, line: when ? `Wedding · ${longDay(when)}` : 'Wedding invitation', photo: cover, theme }); } finally { setSaving(false); }
-        }}><Download size={16} /> {saving ? 'Making it…' : 'Save the invitation card'}</button>
+        }}><Download size={16} /> {saving ? t.making : t.card}</button>
         <p className="mo-made">Made with love on Preeti &amp; You · Turn your feelings into beautiful surprises</p>
       </Section>
     </div>

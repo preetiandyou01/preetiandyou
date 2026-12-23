@@ -1,0 +1,173 @@
+// Wedding invitations: traditions, the words on the invitation (English / Hindi), event dates,
+// the guest list and RSVP sums. Shared by the website and the server, so no browser code here.
+
+/** The blessing at the top, the plaque over the palace door, and the usual functions. */
+export const TRADITIONS = [
+  { id: 'hindu', name: 'Hindu', blessing: '॥ श्री गणेशाय नमः ॥', plaque: '॥ शुभ विवाह ॥', diyas: true, events: ['Haldi', 'Mehendi', 'Sangeet', 'Wedding ceremony', 'Reception'] },
+  { id: 'muslim', name: 'Muslim', blessing: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', plaque: 'Nikah', rtl: true, events: ['Mehendi', 'Nikah', 'Walima'] },
+  { id: 'sikh', name: 'Sikh', blessing: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ', plaque: 'Anand Karaj', diyas: true, events: ['Mehendi', 'Jaago', 'Anand Karaj', 'Reception'] },
+  { id: 'christian', name: 'Christian', blessing: 'With the grace of God', plaque: 'Holy Matrimony', events: ['Roce / Mehendi', 'Church ceremony', 'Reception'] },
+  { id: 'modern', name: 'Modern / other', blessing: '', plaque: 'The Wedding', events: ['Cocktail evening', 'Wedding ceremony', 'Reception'] },
+];
+/** Usual function names in Hindi, for invitations in Hindi. */
+const EVENT_HI = {
+  Haldi: 'हल्दी', Mehendi: 'मेहंदी', Sangeet: 'संगीत', 'Wedding ceremony': 'शुभ विवाह', Reception: 'स्वागत समारोह', Nikah: 'निकाह', Walima: 'वलीमा',
+  Jaago: 'जागो', 'Anand Karaj': 'आनंद कारज', 'Roce / Mehendi': 'रोस / मेहंदी', 'Church ceremony': 'चर्च समारोह', 'Cocktail evening': 'कॉकटेल शाम',
+};
+const EVENT_EN = Object.fromEntries(Object.entries(EVENT_HI).map(([en, hi]) => [hi, en]));
+/** A usual function name in the invitation's language. Names they typed themselves stay as they are. */
+export const eventTitle = (title, lang) => (lang === 'hi' ? EVENT_HI[title] : EVENT_EN[title]) || title;
+
+/** The first letter of a name, with its vowel signs ("प्रि" for प्रिया). */
+export function initialOf(name) {
+  const s = String(name || '').trim();
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s)][0]?.segment || '';
+  return /^[\p{L}][\p{M}]*/u.exec(s)?.[0] || '';
+}
+
+export const TRADITION_BY_ID = Object.fromEntries(TRADITIONS.map((t) => [t.id, t]));
+/** Invitations made before traditions were added are Hindu ones. */
+export const traditionOf = (invite) => TRADITION_BY_ID[invite?.tradition] || TRADITIONS[0];
+
+export const INVITE_LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'हिन्दी' }];
+export const FOODS = ['veg', 'nonveg', 'jain'];
+
+export const INVITE_TEXT = {
+  en: {
+    weds: 'weds', tag: 'Weds', dear: 'Dear {name}', tap: 'Tap to open', title: ['Wedding', 'Invitation'], scroll: 'Scroll to open ↓', kicker: "We're getting married",
+    save: 'Save the date', scratch: 'Scratch me', scratchHint: 'Scratch the heart to see the date', invited: "You're invited!",
+    counting: 'Counting down to forever', today: 'Today is the day! 🎉', units: ['Days', 'Hours', 'Minutes', 'Seconds'],
+    moments: 'Our moments', events: 'Celebrations', venue: 'Venue', maps: 'Open in Maps', calendar: 'Add to calendar',
+    dress: 'Dress code', travel: 'Travel and stay', gifts: 'Gifts', contact: 'Need help? Call the family',
+    join: 'Will you join us?', name: 'Your name', yes: "Yes, I'll be there", no: "Sorry, I can't make it", count: 'How many of you?',
+    which: 'Which functions will you attend?', food: 'Food', foods: { veg: 'Veg', nonveg: 'Non-veg', jain: 'Jain' },
+    message: 'A message for the couple (optional)', send: 'Send my reply', change: 'Change my reply', sending: 'Sending…',
+    needName: 'Please enter your name.', needAnswer: 'Please tell us if you will come.', needEvent: 'Please pick at least one function.',
+    thanksYes: 'Thank you! We cannot wait to see you.', thanksNo: 'Thank you for letting us know. You will be missed.',
+    replied: 'You have already replied. You can change it here.',
+    end: 'We cannot wait to celebrate with you!', card: 'Save the invitation card', making: 'Making it…',
+  },
+  hi: {
+    weds: 'संग', tag: 'संग', dear: 'आदरणीय {name} जी', tap: 'खोलने के लिए छुएँ', title: ['शुभ विवाह', 'निमंत्रण'], scroll: 'नीचे देखें ↓', kicker: 'आप सादर आमंत्रित हैं',
+    save: 'शुभ तिथि', scratch: 'यहाँ खुरचें', scratchHint: 'तारीख देखने के लिए दिल को खुरचें', invited: 'आप आमंत्रित हैं!',
+    counting: 'शुभ घड़ी में अब बस', today: 'आज वह शुभ दिन है! 🎉', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'],
+    moments: 'हमारे कुछ पल', events: 'मांगलिक कार्यक्रम', venue: 'विवाह स्थल', maps: 'मैप में देखें', calendar: 'कैलेंडर में जोड़ें',
+    dress: 'पोशाक', travel: 'यात्रा और ठहरना', gifts: 'उपहार', contact: 'सहायता के लिए संपर्क करें',
+    join: 'क्या आप पधारेंगे?', name: 'आपका नाम', yes: 'जी हाँ, हम आएँगे', no: 'क्षमा करें, नहीं आ पाएँगे', count: 'आप कितने लोग आएँगे?',
+    which: 'आप किन कार्यक्रमों में आएँगे?', food: 'भोजन', foods: { veg: 'शाकाहारी', nonveg: 'मांसाहारी', jain: 'जैन' },
+    message: 'वर-वधू के लिए संदेश (वैकल्पिक)', send: 'उत्तर भेजें', change: 'उत्तर बदलें', sending: 'भेज रहे हैं…',
+    needName: 'कृपया अपना नाम लिखें।', needAnswer: 'कृपया बताएँ कि आप आएँगे या नहीं।', needEvent: 'कृपया कम से कम एक कार्यक्रम चुनें।',
+    thanksYes: 'धन्यवाद! हमें आपका इंतज़ार रहेगा।', thanksNo: 'बताने के लिए धन्यवाद। आपकी कमी खलेगी।',
+    replied: 'आपका उत्तर मिल चुका है। आप उसे यहाँ बदल सकते हैं।',
+    end: 'आपके आगमन की प्रतीक्षा में!', card: 'निमंत्रण कार्ड सेव करें', making: 'बन रहा है…',
+  },
+};
+export const inviteText = (invite) => INVITE_TEXT[invite?.lang] || INVITE_TEXT.en;
+const locale = (lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
+
+/** yyyy-mm-dd + hh:mm in India -> Date, or null. */
+export function istDate(day, time) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
+  const d = new Date(`${day}T${time || '10:00'}:00+05:30`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+export function clockText(time, lang = 'en') {
+  if (!/^\d{2}:\d{2}$/.test(String(time || ''))) return '';
+  const [h, m] = time.split(':').map(Number);
+  const t = `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`;
+  if (lang !== 'hi') return `${t} ${h < 12 ? 'AM' : 'PM'}`;
+  const part = h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
+  return `${part} ${t} बजे`;
+}
+export const longDay = (d, lang = 'en') => d.toLocaleDateString(locale(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+/** "Fri, 12 Feb · 4:00 PM". Events saved before dates were split keep their own words. */
+export function eventWhen(e, lang = 'en') {
+  const d = istDate(e?.date, e?.time);
+  if (!d) return e?.when || '';
+  return [d.toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }), clockText(e.time, lang)].filter(Boolean).join(' · ');
+}
+
+// ---- how long the link works ----
+const DAY = 24 * 3600_000;
+export const AFTER_WEDDING_DAYS = 30;
+/** At least the normal days, and always until a month after the wedding (at most 800 days from paying). */
+export function inviteExpiry(paidAt, weddingDay, liveDays) {
+  const paid = new Date(paidAt).getTime();
+  const wedding = istDate(weddingDay)?.getTime() || 0;
+  return new Date(Math.max(paid + liveDays * DAY, Math.min(wedding + AFTER_WEDDING_DAYS * DAY, paid + 800 * DAY)));
+}
+
+// ---- guest list ----
+export const MAX_GUESTS = 300;
+/** A WhatsApp number with its country code, digits only. 10-digit numbers are Indian. '' if it is not a phone number. */
+export function guestPhone(value) {
+  const raw = String(value || '').trim();
+  let digits = raw.replace(/\D/g, '');
+  if (raw.startsWith('+') || raw.startsWith('00')) {
+    if (raw.startsWith('00')) digits = digits.slice(2);
+    return digits.length >= 8 && digits.length <= 15 ? digits : '';
+  }
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  return /^[6-9]\d{9}$/.test(digits) ? `91${digits}` : '';
+}
+/** Pasted lines ("Sharma family, 98765 43210", or two columns from a sheet) -> [{ name, phone, badPhone }]. */
+export function parseGuestLines(text) {
+  return String(text || '').split(/\r?\n/).map((line) => {
+    const found = /\+?\d[\d\s()-]{6,}\d/.exec(line);
+    const name = (found ? line.replace(found[0], ' ') : line).replace(/[\t,;|]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s:-]+|[\s:-]+$/g, '').slice(0, 60);
+    const phone = found ? guestPhone(found[0]) : '';
+    return { name, phone, badPhone: Boolean(found && !phone) };
+  }).filter((g) => g.name);
+}
+
+export function guestMessage({ gift, name, url, remind = false }) {
+  const couple = `${gift.toName} & ${gift.fromName}`;
+  const hi = gift.invite?.lang === 'hi';
+  const lines = hi
+    ? [name ? `आदरणीय ${name} जी,` : 'नमस्कार,', remind ? `${couple} के विवाह में आप आ रहे हैं या नहीं, कृपया निमंत्रण खोलकर बता दें 🙏` : `${couple} के शुभ विवाह में आप सादर आमंत्रित हैं 💍`, `निमंत्रण यहाँ खोलें: ${url}`]
+    : [name ? `Dear ${name},` : 'Hello,', remind ? `A gentle reminder: will you be joining us for the wedding of ${couple}? Please reply on your invitation 🙏` : `You are warmly invited to the wedding of ${couple} 💍`, `Open your invitation: ${url}`];
+  return lines.join('\n');
+}
+
+// ---- RSVP sums ----
+export function rsvpStats({ guests = [], rsvps = [], events = [] }) {
+  const yes = rsvps.filter((r) => r.attending === 'yes');
+  const people = (list) => list.reduce((n, r) => n + (r.guests || 1), 0);
+  const answered = new Set(rsvps.map((r) => r.guest).filter(Boolean));
+  return {
+    invited: guests.length,
+    sent: guests.filter((g) => g.sentAt).length,
+    waiting: guests.filter((g) => !answered.has(g.id)).length,
+    replies: rsvps.length,
+    yes: yes.length,
+    no: rsvps.length - yes.length,
+    people: people(yes),
+    // A reply without picked functions (older replies) counts for all of them.
+    events: events.map((e) => ({ id: e.id, title: e.title, people: people(yes.filter((r) => !r.events?.length || r.events.includes(e.id))) })),
+    foods: FOODS.map((f) => ({ id: f, people: people(yes.filter((r) => r.food === f)) })).filter((f) => f.people),
+  };
+}
+
+/** A cell for a spreadsheet. A leading = + - @ would run as a formula, so it is quoted. */
+const cell = (v) => {
+  const s = String(v ?? '');
+  return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+};
+export function guestCsv({ guests = [], rsvps = [], events = [] }) {
+  const title = Object.fromEntries(events.map((e) => [e.id, e.title]));
+  const names = (ids) => (ids || []).map((id) => title[id]).filter(Boolean).join(', ');
+  const byGuest = new Map(rsvps.filter((r) => r.guest).map((r) => [r.guest, r]));
+  const row = (g, r) => [
+    g?.name || r?.name, g?.phone || '', g ? names(g.events) || 'All' : '', g?.sentAt ? 'Yes' : 'No',
+    r ? (r.attending === 'yes' ? 'Coming' : 'Not coming') : 'No reply', r?.attending === 'yes' ? r.guests : '',
+    r?.attending === 'yes' ? names(r.events) || 'All' : '', r?.food || '', r?.message || '',
+  ];
+  const known = new Set(guests.map((g) => g.id));
+  const rows = [
+    ['Name', 'WhatsApp', 'Invited to', 'Invitation sent', 'Reply', 'People', 'Attending', 'Food', 'Message'],
+    ...guests.map((g) => row(g, byGuest.get(g.id))),
+    ...rsvps.filter((r) => !known.has(r.guest)).map((r) => row(null, r)),
+  ];
+  return `\ufeff${rows.map((r) => r.map(cell).join(',')).join('\r\n')}`;
+}

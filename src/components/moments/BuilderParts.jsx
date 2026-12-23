@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Film, ImagePlus, Loader2, Mic, Music, Pause, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react';
-import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MOMENT_VIDEOS, MUSIC, ROYAL_BY_ID, ROYAL_SHADES, ROYAL_THEMES, SECTION_LIMITS, SONG_MAX_BYTES } from '../../data/moments';
+import { BACKGROUNDS, EFFECTS, FONTS, MOMENT_MAX_PHOTOS, MOMENT_VIDEOS, MUSIC, ROYAL_BY_ID, ROYAL_SHADES, ROYAL_THEMES, SECTION_LIMITS, SONG_MAX_BYTES, MAP_URL } from '../../data/moments';
+import { emptyEvent } from './sections';
 import { toWav, uploadMomentPhoto, uploadMomentSong, uploadMomentVideo, uploadMomentVoice } from '../../lib/momentApi';
 import { playMusic, setSong, stopMusic, unlockAudio } from './sound';
 import RoyalDecor from './RoyalDecor';
@@ -78,6 +79,34 @@ function Timeline({ value, onChange }) {
   );
 }
 
+/** Wedding functions: each with its own day, time, place and map. */
+function Events({ value, onChange }) {
+  const L = SECTION_LIMITS.events;
+  const set = (i, patch) => onChange(value.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  return (
+    <div className="dg-rows">
+      {value.map((x, i) => {
+        const badMap = x.map?.trim() && !MAP_URL.test(x.map.trim());
+        return (
+          <div className="dg-tl" key={x.id || i}>
+            <input className="input" value={x.title} maxLength={L.title} placeholder="Function (e.g. Haldi)" aria-label={`Function ${i + 1} name`} onChange={(e) => set(i, { title: e.target.value })} />
+            <div className="dg-row">
+              <input className="input" type="date" value={x.date || ''} aria-label={`${x.title || 'Function'} date`} onChange={(e) => set(i, { date: e.target.value })} />
+              <input className="input" type="time" value={x.time || ''} aria-label={`${x.title || 'Function'} time`} onChange={(e) => set(i, { time: e.target.value })} />
+            </div>
+            {x.when && !x.date && <small className="dg-hint">Now shown as “{x.when}”. Pick a date to add a calendar button.</small>}
+            <input className="input" value={x.text} maxLength={L.text} placeholder="Place, dress code or a note" aria-label={`${x.title || 'Function'} place`} onChange={(e) => set(i, { text: e.target.value })} />
+            <input className="input" inputMode="url" value={x.map || ''} placeholder="Google Maps link (optional)" aria-label={`${x.title || 'Function'} map link`} onChange={(e) => set(i, { map: e.target.value })} />
+            {badMap && <span className="dg-err">Please paste a Google Maps link, or leave it empty.</span>}
+            {value.length > 1 && <button type="button" className="dg-mini" onClick={() => onChange(value.filter((_, k) => k !== i))}><Trash2 size={13} /> Remove</button>}
+          </div>
+        );
+      })}
+      {value.length < L.max && <button type="button" className="dg-mini" onClick={() => onChange([...value, emptyEvent()])}><Plus size={14} /> Add a function</button>}
+    </div>
+  );
+}
+
 function Quiz({ value, onChange }) {
   const L = SECTION_LIMITS.quiz;
   const set = (i, patch) => onChange(value.map((x, k) => (k === i ? { ...x, ...patch } : x)));
@@ -115,6 +144,7 @@ export function SectionInput({ sec, value, onChange }) {
       {sec.type === 'list' && <textarea className="input" rows={4} value={value} onChange={(e) => onChange(e.target.value)} placeholder={sec.placeholder} />}
       {sec.type === 'text' && <textarea className="input" rows={3} value={value} maxLength={SECTION_LIMITS.text.len} onChange={(e) => onChange(e.target.value)} placeholder={sec.placeholder} />}
       {sec.type === 'timeline' && <Timeline value={value} onChange={onChange} />}
+      {sec.type === 'events' && <Events value={value} onChange={onChange} />}
       {sec.type === 'quiz' && <Quiz value={value} onChange={onChange} />}
       {sec.type === 'list' && <small className="dg-hint">One per line · up to {SECTION_LIMITS.list.max}</small>}
     </div>

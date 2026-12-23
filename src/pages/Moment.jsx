@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Check, Copy, Eye, Lock, MessageCircle, Pencil, X } from 'lucide-react';
+import { Check, Copy, Eye, Lock, MessageCircle, Pencil, Users, X } from 'lucide-react';
 import Experience, { Stage } from '../components/moments/Experience';
 import { themeFor } from '../components/moments/run';
 import { Seo } from '../lib/seo';
 import { MOMENT_BY_KEY, MOMENT_PRICE } from '../data/moments';
-import { momentApi, momentUrl, payOnWhatsApp, rememberMoment, shareOnWhatsApp } from '../lib/momentApi';
+import { rsvpStats } from '../lib/wedding';
+import { deskPath, momentApi, momentUrl, payOnWhatsApp, rememberMoment, shareOnWhatsApp } from '../lib/momentApi';
 
 const PLAIN = { bg: 'radial-gradient(circle at 50% 0%,#3a1530 0%,#14070f 75%)', fg: '#fff', soft: 'rgba(255,255,255,.75)', accent: '#ff8fb3', btn: '#3a1530', card: 'rgba(255,255,255,.1)', font: "'Caveat', cursive" };
 const giftTheme = (gift) => (MOMENT_BY_KEY[gift?.occasion] ? themeFor(MOMENT_BY_KEY[gift.occasion], gift.style) : PLAIN);
@@ -81,21 +82,14 @@ function PasswordGate({ gift, onUnlock }) {
   );
 }
 
-/** Who replied to a wedding invitation. */
-function RsvpList({ rsvps }) {
-  const yes = rsvps.filter((r) => r.attending === 'yes');
-  const people = yes.reduce((n, r) => n + (r.guests || 1), 0);
+/** Replies so far, and the way to the guest list. */
+function GuestDesk({ data, code, k }) {
+  const { people, yes, waiting } = rsvpStats({ guests: data.guests, rsvps: data.rsvps });
   return (
-    <details className="mo-owner-rsvp">
-      <summary>RSVP: <b>{yes.length} coming ({people} people)</b> · {rsvps.length - yes.length} can't make it</summary>
-      {rsvps.length === 0 ? <p>No replies yet. Share the link with your guests.</p> : (
-        <ul>
-          {[...rsvps].reverse().map((r) => (
-            <li key={r.name + r.at}><b>{r.attending === 'yes' ? '✅' : '❌'} {r.name}</b>{r.attending === 'yes' ? ` · ${r.guests}` : ''}{r.message && <span>“{r.message}”</span>}</li>
-          ))}
-        </ul>
-      )}
-    </details>
+    <div className="mo-owner-desk">
+      {data.state === 'live' && <p><b>{people} people coming</b> from {yes} {yes === 1 ? 'reply' : 'replies'}{data.guests?.length ? ` · ${waiting} yet to reply` : ''}</p>}
+      <Link to={deskPath(code, k)}><Users size={15} /> {data.guests?.length ? 'Open the guest list' : 'Add your guests'}</Link>
+    </div>
   );
 }
 
@@ -122,6 +116,7 @@ function OwnerBar({ data, code, k }) {
             <a className="mo-owner-pay" href={payOnWhatsApp({ code, name: def.name, toName: gift.toName })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Pay ₹{MOMENT_PRICE} on WhatsApp</a>
             <Link to={`/digital-gifts/${def.slug}?edit=${code}&k=${k}`}><Pencil size={14} /> Edit</Link>
           </div>
+          {def.invite && <GuestDesk data={data} code={code} k={k} />}
           {data.videoPending && <small>Your video is still processing. It appears here in a few minutes.</small>}
           <small>Gift code {code}. Keep this page's link: it is your private preview and edit link.</small>
         </>
@@ -130,7 +125,7 @@ function OwnerBar({ data, code, k }) {
         <>
           <b><Check size={15} /> Your gift is live until {new Date(data.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</b>
           {gift.opensAt && new Date(gift.opensAt).getTime() > openedAt && <p>{gift.toName} will see a countdown until {longDate(gift.opensAt)}.</p>}
-          {def.invite && <RsvpList rsvps={data.rsvps || []} />}
+          {def.invite && <GuestDesk data={data} code={code} k={k} />}
           {answer && <p className="mo-owner-answer">{gift.toName} answered: <b>{answer}</b></p>}
           <div className="mo-owner-actions">
             <a className="mo-owner-pay" href={shareOnWhatsApp({ code, toName: gift.toName, fromName: gift.fromName, intro: def.shareText?.replace('{to}', gift.toName).replace('{from}', gift.fromName) })} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Send on WhatsApp</a>
@@ -150,6 +145,7 @@ export default function MomentPage() {
   const { code = '' } = useParams();
   const [params] = useSearchParams();
   const k = params.get('k') || '';
+  const g = params.get('g') || undefined; // a wedding guest's own link
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -157,7 +153,7 @@ export default function MomentPage() {
 
   useEffect(() => {
     let alive = true;
-    momentApi('view', { code, key: k || undefined })
+    momentApi('view', { code, key: k || undefined, guest: g })
       .then((out) => {
         if (!alive) return;
         setData(out);
@@ -169,10 +165,12 @@ export default function MomentPage() {
       })
       .catch((err) => alive && setError(err));
     return () => { alive = false; };
-  }, [code, k, attempt]);
+  }, [code, k, g, attempt]);
 
   const answer = useCallback((value) => momentApi('answer', { code, value }), [code]);
-  const unlock = useCallback((password) => momentApi('view', { code, password }).then((out) => setData(out)), [code]);
+  const unlock = useCallback((password) => momentApi('view', { code, password, guest: g }).then((out) => setData(out)), [code, g]);
+  // Kept stable, so the page does not start over while a guest reads it.
+  const gift = useMemo(() => (data?.guest ? { ...data.gift, guest: data.guest } : data?.gift), [data]);
 
   const wedding = MOMENT_BY_KEY[data?.gift?.occasion]?.invite;
   const title = !data?.gift?.toName ? 'A digital gift' : wedding ? `${data.gift.toName} & ${data.gift.fromName}: wedding invitation 💌` : `A gift for ${data.gift.toName} 💝`;
@@ -184,7 +182,7 @@ export default function MomentPage() {
   } else if (!data) {
     body = <Stage theme={PLAIN}><div className="mo-intro"><div className="mo-spinner" aria-label="Loading" /></div></Stage>;
   } else if (data.owner || data.state === 'live') {
-    body = <Experience gift={data.gift} preview={data.owner} onAnswer={answer} />;
+    body = <Experience gift={gift} preview={data.owner} onAnswer={answer} />;
   } else if (data.state === 'password') {
     body = <PasswordGate gift={data.gift} onUnlock={unlock} />;
   } else if (data.state === 'locked') {
@@ -192,7 +190,7 @@ export default function MomentPage() {
   } else if (data.state === 'preview') {
     body = <Notice title="Almost ready 🎁" text={`${data.gift.fromName} is still wrapping this gift for ${data.gift.toName}. Please open the link again in a little while.`} />;
   } else {
-    body = <Notice title="This gift is closed" text="Digital gifts stay open for 90 days. Ask the person who sent it to message us if you still need it." />;
+    body = <Notice title="This gift is closed" text={wedding ? 'This invitation is no longer open. Please message the family directly.' : 'Digital gifts stay open for 90 days. Ask the person who sent it to message us if you still need it.'} />;
   }
 
   return (

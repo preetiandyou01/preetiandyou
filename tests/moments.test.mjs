@@ -232,7 +232,7 @@ const WEDDING = form({
 
 test('wedding invitation: fields, map links and RSVPs', async () => {
   const w = cleanMomentInput(WEDDING, NOW);
-  assert.deepEqual(w.invite, { time: '19:30', venue: 'Lotus Banquet', address: 'Noida', map: 'https://maps.app.goo.gl/abc123', hashtag: '', ganesh: false });
+  assert.deepEqual(w.invite, { time: '19:30', venue: 'Lotus Banquet', address: 'Noida', map: 'https://maps.app.goo.gl/abc123', hashtag: '', ganesh: false, tradition: 'hindu', lang: 'en', askFood: false, contacts: [] });
   assert.equal(w.sections.events[0].title, 'Haldi');
   assert.equal(cleanMomentInput({ ...WEDDING, invite: { ...WEDDING.invite, map: 'https://evil.example/maps', time: '25:00' } }, NOW).invite.map, '');
   const tagged = cleanMomentInput({ ...WEDDING, invite: { ...WEDDING.invite, hashtag: 'PriyaWedsRahul', ganesh: true } }, NOW).invite;

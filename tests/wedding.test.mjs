@@ -1,0 +1,110 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createMockShopify } from '../server/admin/mockShopify.js';
+import { resetTokenCache } from '../server/admin/shopify.js';
+import { cleanSection, cleanMomentInput, createMomentStore } from '../server/admin/moments.js';
+import { clockText, eventWhen, guestCsv, guestPhone, inviteExpiry, INVITE_TEXT, parseGuestLines, rsvpStats } from '../src/lib/wedding.js';
+
+const ENV = { SHOPIFY_CLIENT_ID: 'id', SHOPIFY_CLIENT_SECRET: 'secret', SHOPIFY_STORE_DOMAIN: 'mock.myshopify.com' };
+const NOW = new Date('2026-12-20T10:00:00Z');
+const EVENTS = [
+  { id: 'e1', title: 'Haldi', date: '2027-06-10', time: '11:00', text: 'Home', map: 'https://maps.app.goo.gl/x1' },
+  { id: 'e2', title: 'Wedding', date: '2027-06-12', time: '19:30', text: 'Lotus' },
+];
+const WEDDING = {
+  occasion: 'wedding', toName: 'Priya', fromName: 'Rahul', letter: 'Please join us for our wedding.', photos: [], date: '2027-06-12', senderPhone: '9876543210',
+  invite: { venue: 'Lotus Banquet', tradition: 'sikh', lang: 'hi', askFood: true, contacts: [{ name: 'Amit', phone: '98765 43210' }, { name: 'Bad', phone: '12' }] },
+  sections: { events: EVENTS },
+};
+function setup() {
+  resetTokenCache();
+  let t = NOW;
+  const mock = createMockShopify();
+  return { mock, store: createMomentStore({ env: ENV, fetchImpl: mock.fetch, now: () => t, sleep: async () => {} }), setNow: (d) => { t = d; } };
+}
+
+test('phones, pasted lists and times', () => {
+  assert.equal(guestPhone('098765 43210'), '919876543210');
+  assert.equal(guestPhone('+91 98765-43210'), '919876543210');
+  assert.equal(guestPhone('+44 7700 900123'), '447700900123');
+  assert.equal(guestPhone('12345'), '');
+  assert.deepEqual(parseGuestLines('Sharma family, 98765 43210\n\nNeha\t+447700900123\nMasi ji\nBad one, 1234567890'), [
+    { name: 'Sharma family', phone: '919876543210', badPhone: false }, { name: 'Neha', phone: '447700900123', badPhone: false },
+    { name: 'Masi ji', phone: '', badPhone: false }, { name: 'Bad one', phone: '', badPhone: true },
+  ]);
+  assert.equal(clockText('00:05'), '12:05 AM');
+  assert.equal(clockText('19:30', 'hi'), 'शाम 7:30 बजे');
+  assert.match(eventWhen(EVENTS[0]), /10 Jun.*11:00 AM/);
+  assert.equal(eventWhen({ when: 'Fri, 12 Feb · 4 PM' }), 'Fri, 12 Feb · 4 PM');
+  assert.deepEqual(Object.keys(INVITE_TEXT.hi), Object.keys(INVITE_TEXT.en));
+});
+
+test('the link outlives the wedding', async () => {
+  assert.equal(inviteExpiry(NOW, '2027-01-05', 90).toISOString().slice(0, 10), '2027-03-20'); // soon: the normal 90 days
+  assert.equal(inviteExpiry(NOW, '2027-06-12', 90).toISOString().slice(0, 10), '2027-07-12');
+  const { store, setNow } = setup();
+  const { code, key } = await store.create(WEDDING);
+  await store.adminActivate({ code });
+  setNow(new Date('2027-06-12T10:00:00Z'));
+  assert.equal((await store.view({ code })).state, 'live');
+  await store.update({ code, key, ...WEDDING, date: '2027-11-20' });
+  assert.equal((await store.view({ code })).expiresAt.slice(0, 10), '2027-12-20');
+});
+
+test('functions keep ids, old free-text events still work', () => {
+  const out = cleanSection('events', [...EVENTS, { title: 'Party', text: 'x', id: 'e1', map: 'https://evil.example' }, { title: 'Empty' }, { title: 'Old', when: 'Fri · 4 PM' }]);
+  assert.deepEqual(out.map((e) => e.id), ['e1', 'e2', 'e3', 'e4']);
+  assert.equal(out[2].map, '');
+  assert.equal(out[3].when, 'Fri · 4 PM');
+  const inv = cleanMomentInput(WEDDING, NOW).invite;
+  assert.deepEqual([inv.tradition, inv.lang, inv.askFood, inv.contacts], ['sikh', 'hi', true, [{ name: 'Amit', phone: '919876543210' }]]);
+});
+
+test('guest list, personal links and replies', async () => {
+  const { store } = setup();
+  const { code, key } = await store.create(WEDDING);
+  await assert.rejects(store.guestList({ code, key: 'wrong', op: 'add', guests: [{ name: 'X' }] }), (e) => e.status === 403);
+  const { guests } = await store.guestList({ code, key, op: 'add', guests: [{ name: 'Sharma family', phone: '+919876543210', events: ['e2', 'nope'] }, { name: 'Neha', phone: '' }, { name: '' }] });
+  assert.deepEqual(guests.map((g) => [g.name, g.phone, g.events]), [['Sharma family', '919876543210', ['e2']], ['Neha', '', []]]);
+  assert.equal((await store.guestList({ code, key, op: 'add', guests: [{ name: 'neha' }] })).guests.length, 2); // no doubles
+  const [sharma, neha] = guests;
+  assert.equal((await store.view({ code, guest: sharma.id })).guest, undefined); // nothing before it is live
+  await store.adminActivate({ code });
+
+  const seen = await store.view({ code, guest: sharma.id });
+  assert.equal(seen.guest.name, 'Sharma family');
+  assert.deepEqual(seen.gift.sections.events.map((e) => e.id), ['e2']);
+  assert.equal(JSON.stringify(seen).includes('9876543210') && JSON.stringify({ ...seen, gift: { ...seen.gift, invite: null } }).includes('9876543210'), false); // no guest phone
+  assert.equal(seen.guests, undefined);
+  assert.equal((await store.view({ code, guest: 'ZZZZZZ' })).gift.sections.events.length, 2); // unknown guest: the shared invitation
+
+  // The Sharmas are only invited to e2, so e1 is ignored.
+  await store.rsvp({ code, guest: sharma.id, name: 'Sharma ji', attending: 'yes', guests: 4, events: ['e1', 'e2'], food: 'veg' });
+  await store.rsvp({ code, guest: sharma.id, name: 'Sharma ji', attending: 'yes', guests: 5, events: ['e2'], food: 'veg' }); // changed their mind
+  await store.rsvp({ code, name: 'Sharma ji', attending: 'yes', guests: 2, events: ['e1'], food: 'steak' }); // same name, shared link: its own reply
+  await store.guestList({ code, key, op: 'sent', id: neha.id });
+  const own = await store.view({ code, key });
+  assert.equal(own.rsvps.length, 2);
+  const stats = rsvpStats({ guests: own.guests, rsvps: own.rsvps, events: own.gift.sections.events });
+  assert.deepEqual([stats.people, stats.yes, stats.waiting, stats.sent], [7, 2, 1, 1]);
+  assert.deepEqual(stats.events.map((e) => e.people), [2, 5]);
+  assert.deepEqual(stats.foods, [{ id: 'veg', people: 5 }]);
+  assert.equal((await store.view({ code, guest: sharma.id })).guest.reply.guests, 5);
+  await store.update({ code, key, ...WEDDING }); // editing the invitation keeps the list
+  assert.equal((await store.view({ code, key })).guests.length, 2);
+  await assert.rejects(store.guestList({ code, key, op: 'edit', id: neha.id, name: 'Neha', phone: '123' }), /phone/);
+  assert.equal((await store.guestList({ code, key, op: 'remove', id: neha.id })).guests.length, 1);
+});
+
+test('two guests replying at the same moment are both kept', async () => {
+  const { store } = setup();
+  const { code, key } = await store.create(WEDDING);
+  await store.adminActivate({ code });
+  await Promise.all(['A', 'B', 'C'].map((name) => store.rsvp({ code, name, attending: 'yes' })));
+  assert.deepEqual((await store.view({ code, key })).rsvps.map((r) => r.name).sort(), ['A', 'B', 'C']);
+});
+
+test('the sheet cannot run formulas', () => {
+  const csv = guestCsv({ guests: [{ id: 'A', name: '=HYPERLINK("x")', phone: '91', events: [] }], rsvps: [], events: EVENTS });
+  assert.ok(csv.includes('"\'=HYPERLINK(""x"")"'));
+});

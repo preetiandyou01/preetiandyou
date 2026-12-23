@@ -691,10 +691,6 @@
 .dg-song { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #fbf7f9; }
 .dg-song-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .dg-song .dg-hint { flex-basis: 100%; }
-.mo-owner-rsvp { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: #f6faf6; }
-.mo-owner-rsvp summary { cursor: pointer; }
-.mo-owner-rsvp ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.mo-owner-rsvp li span { display: block; color: #6b4a55; font-size: 12.5px; }
 .dg-c-wedding { background: linear-gradient(160deg, #f3efe2, #fff); border-color: #e3d6ad; }
 @media (min-width: 640px) { .wi-details { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .wi-sec { transition: none; opacity: 1; transform: none; } .wi-door { transition-duration: .01ms; } }
@@ -958,7 +954,6 @@
 .wi-hashtag { margin: 14px 0 0; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; color: var(--fg); letter-spacing: .01em; }
 .wi-scroll { margin: 26px 0 0; font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--soft); animation: moFloat 2s ease-in-out infinite; }
 .mo-invite .mo-themebg + .mo-fx { opacity: .9; }
-.dg-ganesh { align-self: end; padding-bottom: 12px; font-weight: 600; font-size: 14px; }
 /* ================= royal theme art (drawn) ================= */
 .rd { position: fixed; inset: 0; z-index: 0; pointer-events: none; color: var(--accent, #d4a843); }
 .rd.rd-in { position: absolute; color: #e2bc5c; }
@@ -1166,3 +1161,87 @@
 .re-seal b { font-size: 19px; }
 .re-plaque { top: auto; bottom: calc(14% + min(70vw, 330px, 35vh) * 1.55 + 58px); }
 .re-diya { z-index: 1; }
+
+/* ---- wedding system: guest links, functions, the couple's guest list ---- */
+.dg-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.dg-pills button { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.dg-pills button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dg-pills + .dg-check { margin-top: 10px; font-weight: 600; font-size: 14px; }
+
+.re-guest { position: absolute; left: 0; right: 0; bottom: 4%; z-index: 3; margin: 0 auto; padding: 8px 18px; width: fit-content; max-width: 88vw; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', 'Nirmala UI', serif; font-size: 21px; font-weight: 600; text-align: center; }
+.wi-dear { margin: 14px 0 0; font-family: 'Cormorant Garamond', 'Nirmala UI', serif; font-size: 22px; font-weight: 700; padding: 6px 18px; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; overflow-wrap: anywhere; }
+.wi-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.wi-links a, .wi-links button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: transparent; color: var(--fg); font: 600 13.5px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
+.wi-contact-title { margin: 0; font-size: 20px; font-weight: 600; }
+.wi-replied { margin: 0; font-size: 14px; color: var(--soft); text-align: center; }
+.wi-rsvp .wi-ticks { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wi-ticks legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.wi-rsvp .wi-ticks label { flex-direction: row; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; }
+.wi-rsvp .wi-ticks input { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
+/* Script fonts have no Devanagari letters: use a serif that has them, a little smaller. */
+.wi-hi .wi-h2, .wi-hi .wi-title span, .wi-hi .wi-title em, .wi-hi .mo-kicker { font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-style: normal; letter-spacing: 0; line-height: 1.35; }
+.re-hi .re-seal b, .re-hi .re-plaque small { letter-spacing: 0; }
+.wi-hi .wi-monogram span, .re-hi .re-seal small { font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; letter-spacing: 0; }
+.wi-hi .wi-monogram span { font-size: 46px; }
+.wi-hi .wi-title span { font-size: clamp(46px, 14vw, 76px); font-weight: 700; }
+.wi-hi .wi-title em { font-size: clamp(28px, 8vw, 42px); }
+.wi-hi .wi-h2 { font-size: clamp(26px, 7vw, 36px); }
+
+.mo-owner-desk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: #f3f8f3; }
+.mo-owner-desk p { margin: 0 !important; }
+.mo-owner-desk b { display: inline; padding: 0; }
+.mo-owner-desk a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #9a1b2f; }
+
+.wd { --wd-red: #8c1b2f; --wd-line: #ead9cf; max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; display: flex; flex-direction: column; gap: 16px; color: #35151b; font-family: 'Outfit', sans-serif; min-height: 100dvh; }
+body:has(.wd) { background: #fbf5ef; }
+.wd h1 { margin: 6px 0 0; font-family: 'Playfair Display', 'Nirmala UI', serif; font-size: clamp(30px, 8vw, 44px); line-height: 1.1; color: var(--wd-red); overflow-wrap: anywhere; }
+.wd h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.wd-head p { margin: 6px 0 12px; color: #6f4c50; }
+.wd-head > a { display: inline-flex; align-items: center; gap: 6px; color: var(--wd-red); font-weight: 600; }
+.wd-loading { display: flex; gap: 8px; align-items: center; }
+.wd-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid var(--wd-line); }
+.wd-card .btn { align-self: flex-start; }
+.wd-pay { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; background: #fff6e2; }
+.wd-label { margin: 0; color: #6f4c50; font-size: 14px; line-height: 1.5; }
+.wd-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1d6; color: #6b4100; font-size: 14px; }
+.wd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-radius: 16px; overflow: hidden; background: #a84155; }
+.wd-stats div { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px; background: var(--wd-red); color: #fff; }
+.wd-stats .big { grid-column: 1 / -1; padding: 18px; }
+.wd-stats b { font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wd-stats .big b { font-size: 46px; color: #ffdf98; }
+.wd-stats span { font-size: 13px; color: #ffe6e2; }
+.wd-split { display: grid; gap: 20px; }
+.wd-split ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.wd-split li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--wd-line); }
+.wd-split li:last-child { border: 0; }
+.wd-split small { display: block; color: #6f4c50; }
+.wd-split li b { font-variant-numeric: tabular-nums; }
+.wd-ticks { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.wd-ticks legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.wd-ticks label { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; cursor: pointer; }
+.wd-ticks input { width: 18px; height: 18px; accent-color: var(--wd-red); }
+.wd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-actions > a, .wd-actions > button:not(.btn), .wd-wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--wd-line); background: #fff; color: #35151b; font: 600 14px 'Outfit', sans-serif; cursor: pointer; }
+.wd-actions > button:disabled { opacity: .5; cursor: default; }
+.wd .wd-wa { background: #0b7a45; border-color: #0b7a45; color: #fff; }
+.wd-tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.wd-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.wd-filters button { min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--wd-line); background: #fff; color: #35151b; font: 600 13px 'Outfit', sans-serif; cursor: pointer; }
+.wd-filters button span { opacity: .7; }
+.wd-filters button.on { background: var(--wd-red); border-color: var(--wd-red); color: #fff; }
+.wd-search { display: flex; align-items: center; gap: 6px; flex: 1 1 180px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--wd-line); }
+.wd-search input { flex: 1; min-width: 0; min-height: 38px; border: 0; outline: 0; background: none; font: 15px 'Outfit', sans-serif; }
+.wd-search:focus-within { border-color: var(--wd-red); }
+.wd-search button { border: 0; background: none; cursor: pointer; }
+.wd-list { list-style: none; margin: 0; padding: 0; }
+.wd-guest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--wd-line); }
+.wd-who { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.wd-who small, .wd-who q { display: block; margin-top: 3px; color: #6f4c50; font-size: 13px; }
+.wd-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f2ebe6; color: #5f4448; }
+.wd-tag.yes { background: #dff3e6; color: #0b5e36; } .wd-tag.no { background: #fbe3e3; color: #8c1b2f; } .wd-tag.wait { background: #fff1d6; color: #6b4100; }
+.wd-edit { flex: 1; display: grid; gap: 10px; }
+@media (min-width: 640px) {
+  .wd-stats { grid-template-columns: 1.5fr 1fr 1fr 1.3fr; } .wd-stats .big { grid-column: auto; }
+  .wd-stats div { justify-content: center; }
+  .wd-split { grid-template-columns: 1fr 1fr; }
+}

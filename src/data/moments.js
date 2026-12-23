@@ -39,6 +39,7 @@ export const SECTION_LIMITS = {
   timeline: { max: 8, when: 40, title: 60, text: 300 },
   quiz: { max: 6, q: 120, option: 60, reveal: 160 },
   text: { len: 600 },
+  events: { max: 8, when: 40, title: 60, text: 300 },
 };
 
 // ---- music (played by src/components/moments/sound.js; all synthesised, no files) ----
@@ -128,6 +129,7 @@ const S = {
   list: (key, label, hint, placeholder) => ({ key, type: 'list', label, hint, placeholder }),
   timeline: (key, label, hint, prompts) => ({ key, type: 'timeline', label, hint, prompts }),
   text: (key, label, hint, placeholder) => ({ key, type: 'text', label, hint, placeholder }),
+  events: (key, label, hint, prompts) => ({ key, type: 'events', label, hint, prompts }),
 };
 
 /** Your own song: MP3, M4A, WAV or OGG. Up to 15 MB (about a 6-minute MP3). */
@@ -207,8 +209,8 @@ export const MOMENTS = [
     key: 'wedding', slug: 'wedding-invitation', group: 'occasion', name: 'Wedding invitation', emoji: '💌', badge: 'New',
     layout: 'invite', invite: true,
     title: 'Digital wedding invitation',
-    blurb: 'Doors that open to your invitation: your names and families, a scratch-to-reveal date, countdown, events, venue map and RSVP.',
-    inside: ['Doors that open with music', 'Your names, families and photos', 'Scratch the heart to reveal the date', 'Live countdown and all your events', 'Venue with Google Maps and add-to-calendar', 'RSVP: see who is coming'],
+    blurb: 'Palace doors that open to your invitation, a personal link for every guest, and one place to see who is coming.',
+    inside: ['Palace doors that open with music', 'Hindu, Muslim, Sikh, Christian or modern; English or Hindi', 'Every function with its own date, map and calendar button', "A guest list: each guest's own link with their name on it", 'RSVP by function, number of people and food', 'See who has not replied, remind them, download the list'],
     music: 'wedding', fx: 'petals',
     names: { to: "Bride's name", from: "Groom's name", toPh: 'Priya', fromPh: 'Rahul' },
     date: { label: 'Wedding date', required: true, future: true },
@@ -222,7 +224,7 @@ export const MOMENTS = [
     sections: [
       S.text('family1', "Bride's family line", 'Shown under her name.', 'Daughter of Mrs. & Mr. Anil Sharma'),
       S.text('family2', "Groom's family line", 'Shown under his name.', 'Son of Mrs. & Mr. Vikas Mehra'),
-      S.timeline('events', 'Events', 'Each event: name, day and time, and place. Up to 8.', ['Haldi', 'Mehendi', 'Wedding ceremony', 'Reception']),
+      S.events('events', 'Functions', 'Each function with its own day, time, place and map. Leave one empty to skip it. Up to 8.', ['Haldi', 'Mehendi', 'Wedding ceremony', 'Reception']),
       S.text('dress', 'Dress code', 'Optional.', 'Women: pastel lehengas · Men: sherwani or suit'),
       S.text('travel', 'Travel and stay', 'Pickup, parking, hotel rates…', 'Rooms are booked at Hotel Lotus, 5 minutes from the venue.'),
       S.text('gifts', 'A note about gifts', 'Optional.', 'Your blessings are the only gift we need.'),
