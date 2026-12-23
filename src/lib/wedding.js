@@ -24,11 +24,11 @@ const EVENT_ART = [
   ['mehendi', /mehe?ndi|henna|roce|मेहंदी|मेहँदी|मेंहदी/i],
   ['sangeet', /sangeet|jaago|cocktail|dj|dance|संगीत|जागो|कॉकटेल/i],
   ['reception', /reception|walima|valima|dinner|party|स्वागत|रिसेप्शन|वलीमा/i],
-  ['nikah', /nikk?ah|निकाह/i],
+  ['palace', /nikk?ah|निकाह/i],
   ['gurdwara', /anand|gurdwara|आनंद कारज/i],
   ['church', /church|matrimony|mass|चर्च/i],
 ];
-const TRADITION_ART = { muslim: 'nikah', sikh: 'gurdwara', christian: 'church', modern: 'reception' };
+const TRADITION_ART = { muslim: 'palace', sikh: 'gurdwara', christian: 'church', modern: 'reception' };
 export function eventArt(title, tradition) {
   const hit = EVENT_ART.find(([, re]) => re.test(String(title || '')))?.[0];
   if (hit) return hit;
@@ -46,13 +46,22 @@ export const TRADITION_BY_ID = Object.fromEntries(TRADITIONS.map((t) => [t.id, t
 /** Invitations made before traditions were added are Hindu ones. */
 export const traditionOf = (invite) => TRADITION_BY_ID[invite?.tradition] || TRADITIONS[0];
 
+/** The colour of the card: its doors and velvet pages. Kept as the gift's theme, so any other theme gives the maroon card. */
+export const CARD_COLOURS = [
+  { id: 'maroon', name: 'Royal maroon', theme: 'royal-elegance' },
+  { id: 'emerald', name: 'Emerald', theme: 'the-royal-affair' },
+  { id: 'blue', name: 'Midnight blue', theme: 'crown-and-grace' },
+  { id: 'plum', name: 'Plum', theme: 'imperial-dreams' },
+];
+export const cardColour = (style) => (CARD_COLOURS.find((c) => c.theme === style?.theme) || CARD_COLOURS[0]).id;
+
 export const INVITE_LANGS = [{ id: 'en', name: 'English' }, { id: 'hi', name: 'हिन्दी' }];
 export const FOODS = ['veg', 'nonveg', 'jain'];
 
 export const INVITE_TEXT = {
   en: {
     weds: 'weds', tag: 'Weds', dear: 'Dear {name}', tap: 'Tap to open', title: ['Wedding', 'Invitation'], scroll: 'Scroll to open ↓', kicker: "We're getting married",
-    save: 'Save the date', scratch: 'Scratch me', scratchHint: 'Scratch the heart to see the date', invited: "You're invited!",
+    save: 'Save the date', scratch: 'Scratch me', scratchHint: 'Scratch the gold to see the date', invited: "You're invited!",
     counting: 'Counting down to forever', today: 'Today is the day! 🎉', units: ['Days', 'Hours', 'Minutes', 'Seconds'],
     moments: 'Our moments', events: 'Celebrations', venue: 'Venue', maps: 'Open in Maps', calendar: 'Add to calendar',
     dress: 'Dress code', travel: 'Travel and stay', gifts: 'Gifts', contact: 'Need help? Call the family',
@@ -66,7 +75,7 @@ export const INVITE_TEXT = {
   },
   hi: {
     weds: 'संग', tag: 'संग', dear: 'आदरणीय {name} जी', tap: 'खोलने के लिए छुएँ', title: ['शुभ विवाह', 'निमंत्रण'], scroll: 'नीचे देखें ↓', kicker: 'आप सादर आमंत्रित हैं',
-    save: 'शुभ तिथि', scratch: 'यहाँ खुरचें', scratchHint: 'तारीख देखने के लिए दिल को खुरचें', invited: 'आप आमंत्रित हैं!',
+    save: 'शुभ तिथि', scratch: 'यहाँ खुरचें', scratchHint: 'तारीख देखने के लिए सुनहरी परत खुरचें', invited: 'आप आमंत्रित हैं!',
     counting: 'शुभ घड़ी में अब बस', today: 'आज वह शुभ दिन है! 🎉', units: ['दिन', 'घंटे', 'मिनट', 'सेकंड'],
     moments: 'हमारे कुछ पल', events: 'मांगलिक कार्यक्रम', venue: 'विवाह स्थल', maps: 'मैप में देखें', calendar: 'कैलेंडर में जोड़ें',
     dress: 'पोशाक', travel: 'यात्रा और ठहरना', gifts: 'उपहार', contact: 'सहायता के लिए संपर्क करें',

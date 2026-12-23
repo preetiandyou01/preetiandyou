@@ -114,7 +114,7 @@ test('each function gets a picture that exists', async () => {
   const { eventArt, eventTitle, TRADITIONS } = await import('../src/lib/wedding.js');
   for (const t of TRADITIONS) for (const e of t.events) for (const lang of ['en', 'hi']) {
     const art = eventArt(eventTitle(e, lang), t.id);
-    assert.ok(art && existsSync(new URL(`../public/images/wedding/${art}.webp`, import.meta.url)), `${t.id} ${e} ${lang}`);
+    assert.ok(art && [`${art}`, `frame-${art}`].some((f) => existsSync(new URL(`../public/images/wedding/${f}.webp`, import.meta.url))), `${t.id} ${e} ${lang}`);
   }
   assert.equal(eventArt('Wedding ceremony', 'christian'), 'church');
   assert.equal(eventArt('Mata ki chowki', 'hindu'), '');

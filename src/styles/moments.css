@@ -608,93 +608,22 @@
 .nv-menu-sub { margin-top: 8px; }
 .nv-row-head { display: block; padding: 14px 18px 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-light); }
 
-/* ================= wedding invitation ================= */
-.mo-invite { position: relative; width: 100%; display: flex; justify-content: center; }
-.wi-page { width: 100%; max-width: 620px; padding: 60px 20px 80px; display: flex; flex-direction: column; gap: 26px; text-align: center; font-family: 'Cormorant Garamond', serif; }
-.wi-sec { display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; transform: translateY(30px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); padding: 18px 0; }
-.wi-sec.in { opacity: 1; transform: none; }
-.wi-sec + .wi-sec { border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
-.wi-hero { padding-top: 10px; }
-.wi-arch { width: min(68vw, 250px); aspect-ratio: 3 / 4; border-radius: 999px 999px 18px 18px; overflow: hidden; border: 3px solid var(--accent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 15%, transparent), 0 20px 50px rgba(0,0,0,.25); margin: 6px 0 10px; }
-.wi-arch img { width: 100%; height: 100%; object-fit: cover; }
-.wi-name { margin: 0; font-family: var(--font); font-size: clamp(46px, 13vw, 72px); line-height: 1; color: var(--accent); font-weight: 700; }
-.wi-family { margin: 2px 0 0; font-size: 18px; font-style: italic; color: var(--soft); }
-.wi-amp { margin: 4px 0; font-size: 40px; color: var(--accent); font-family: 'Cormorant Garamond', serif; }
-.wi-message { margin: 0; font-size: clamp(20px, 5vw, 24px); line-height: 1.45; font-style: italic; white-space: pre-wrap; color: var(--fg); }
-.wi-h2 { margin: 0; font-family: var(--font); font-size: clamp(32px, 9vw, 44px); color: var(--fg); font-weight: 700; }
-.wi-when { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .02em; }
-.wi-big { font-size: 30px; margin: 0; color: var(--accent); }
-.wi-names { margin: 0; font-family: var(--font); font-size: 40px; color: var(--accent); }
-.wi-flourish { display: flex; align-items: center; gap: 12px; width: 70%; color: var(--accent); }
-.wi-flourish span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
-.wi-flourish b { font-size: 22px; font-weight: 400; }
-.wi-card { width: 100%; padding: 20px; border-radius: 20px; background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 12px 34px rgba(0,0,0,.08); font-family: 'Outfit', sans-serif; display: flex; flex-direction: column; align-items: center; gap: 8px; backdrop-filter: blur(6px); }
-.wi-card b { font-family: 'Cormorant Garamond', serif; font-size: 24px; }
-.wi-card p { margin: 0; color: var(--soft); white-space: pre-wrap; }
-.wi-card > svg { color: var(--accent); }
-.wi-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
-.wi-details { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
-.wi-details span { font-size: 28px; }
 /* doors */
-.wi-doors { position: fixed; inset: 0; z-index: 4; perspective: 1600px; display: grid; place-items: center; }
-.wi-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, #f8f2e2), #f4ecd8 60%, color-mix(in srgb, var(--accent) 18%, #efe5cc));
-  transition: transform 1.6s cubic-bezier(.6,.05,.3,1); box-shadow: inset 0 0 60px rgba(120,90,30,.2); }
-.wi-door i { position: absolute; inset: 18px; border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 10px;
-  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%), repeating-linear-gradient(45deg, transparent 0 22px, color-mix(in srgb, var(--accent) 8%, transparent) 22px 23px); }
-.wi-door.l { left: 0; transform-origin: left center; border-right: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
-.wi-door.r { right: 0; transform-origin: right center; border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
-.wi-doors.open .wi-door.l { transform: rotateY(105deg); }
-.wi-doors.open .wi-door.r { transform: rotateY(-105deg); }
-.wi-doors.open { pointer-events: none; }
-.wi-seal { position: relative; z-index: 2; width: 200px; height: 240px; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6b5420;
-  border-radius: 100px 100px 24px 24px; background: radial-gradient(circle at 50% 35%, #fffaf0, #f3e6c4); box-shadow: 0 0 0 4px #fffaf0, 0 0 0 6px var(--accent), 0 20px 60px rgba(0,0,0,.3);
-  font-family: 'Cormorant Garamond', serif; animation: moPulse 2.4s ease-in-out infinite; transition: opacity .6s, transform .8s; }
-.wi-seal small { font-size: 30px; letter-spacing: .12em; color: var(--accent); }
-.wi-seal b { font-size: 24px; letter-spacing: .14em; text-transform: uppercase; }
-.wi-seal span { font-size: 26px; color: var(--accent); }
-.wi-doors.open .wi-seal { opacity: 0; transform: scale(1.3); }
+
 /* scratch heart */
-.wi-scratch { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.wi-heart { position: relative; width: 220px; height: 200px; clip-path: path('M110 196 C 40 140 0 105 0 60 C 0 25 27 0 58 0 C 82 0 100 14 110 32 C 120 14 138 0 162 0 C 193 0 220 25 220 60 C 220 105 180 140 110 196 Z'); filter: drop-shadow(0 10px 20px rgba(0,0,0,.2)); }
-.wi-heart-under { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 20px; background: radial-gradient(circle at 50% 30%, #fffaf0 10%, color-mix(in srgb, var(--accent) 55%, #fff) 90%); color: #5a4218; }
-.wi-heart-under small { font-size: 16px; font-style: italic; }
-.wi-heart-under b { font-size: 34px; line-height: 1.05; }
-.wi-heart-under span { font-size: 18px; letter-spacing: .2em; }
-.wi-heart canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .8s; cursor: crosshair; }
-.wi-heart canvas.gone { opacity: 0; pointer-events: none; }
+
 /* countdown */
-.wi-count { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.wi-count span { display: flex; flex-direction: column; align-items: center; min-width: 70px; padding: 12px 8px; border-radius: 16px; background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
-.wi-count b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg); }
-.wi-count small { font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin-top: 4px; }
+
 /* events */
-.wi-events { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 14px; position: relative; }
-.wi-events::before { content: ''; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.wi-events li { position: relative; z-index: 1; padding: 16px 18px; border-radius: 18px; background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); display: flex; flex-direction: column; align-items: center; gap: 2px; backdrop-filter: blur(6px); }
-.wi-dot { width: 38px; height: 38px; margin-top: -34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); font-size: 18px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
-.wi-events b { font-size: 26px; }
-.wi-events small { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
-.wi-events p { margin: 2px 0 0; font-family: 'Outfit', sans-serif; color: var(--soft); white-space: pre-wrap; }
+
 /* rsvp */
-.wi-rsvp { align-items: stretch; text-align: left; gap: 12px; }
-.wi-rsvp label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
-.wi-rsvp input, .wi-rsvp textarea, .wi-rsvp select { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); background: rgba(255,255,255,.85); color: #2a2a2a; font: inherit; font-weight: 400; }
-.wi-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.wi-choice button { padding: 12px 8px; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--fg) 18%, transparent); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.wi-choice button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.wi-rsvp .mo-yes { align-self: center; }
-.wi-rsvp-done svg { color: #2bb673; }
-.wi-rsvp-done small { color: var(--soft); }
-.wi-end { padding-bottom: 40px; }
+
 .mo-k-wedding .mo-slides { width: min(88vw, 440px); }
 /* song picker and RSVP list */
 .dg-song { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: #fbf7f9; }
 .dg-song-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .dg-song .dg-hint { flex-basis: 100%; }
 .dg-c-wedding { background: linear-gradient(160deg, #f3efe2, #fff); border-color: #e3d6ad; }
-@media (min-width: 640px) { .wi-details { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .wi-sec { transition: none; opacity: 1; transform: none; } .wi-door { transition-duration: .01ms; } }
-.wi-pop { animation: moZoomIn .8s cubic-bezier(.2,1.4,.4,1) both; }
 
 /* ================= Digital Gifts landing (clean, warm, airy) ================= */
 .dl { --dl-ink: #1c1714; --dl-muted: #6f655d; --dl-accent: #ef8a6f; --dl-accent-ink: #3a1a10; --dl-cream: #faf6f0; --dl-line: #eee5da;
@@ -936,24 +865,8 @@
 .mo-credit { margin: 4px 0 0; font-size: 11px; color: var(--soft); opacity: .8; }
 .mo-credit a { color: inherit; }
 
-/* invitation cover: the sample-card look drawn over the theme picture */
-.wi-cover { position: relative; min-height: 92dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 10px 20px; text-align: center; animation: moIn 1.2s ease both; }
-.wi-ganesh { margin: 0 0 8px; font-size: 15px; letter-spacing: .08em; color: var(--wi-red, #9a1b2f); font-weight: 600; }
-.wi-ornament { width: min(70vw, 280px); height: 34px; color: var(--accent); }
-.wi-ornament.flip { transform: scaleY(-1); }
-.wi-title { margin: 0; display: flex; flex-direction: column; line-height: .95; }
-.wi-title span { font-family: 'Great Vibes', 'Caveat', cursive; font-size: clamp(64px, 19vw, 104px); font-weight: 400; color: var(--wi-red, #9a1b2f); text-shadow: 0 2px 12px rgba(255,255,255,.35); }
-.wi-title em { font-family: 'Playfair Display', 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(34px, 10vw, 54px); color: var(--accent); font-weight: 500; }
-.wi-monogram { position: relative; width: 170px; height: 170px; margin: 22px 0 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2px;
-  border: 5px double var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 0 30px color-mix(in srgb, var(--accent) 22%, transparent);
-  background: radial-gradient(circle, color-mix(in srgb, var(--card) 80%, transparent), transparent 72%); animation: moZoomIn 1.4s .3s cubic-bezier(.2,1.4,.4,1) both; }
-.wi-monogram::before, .wi-monogram::after { content: '❀'; position: absolute; left: 50%; transform: translateX(-50%); color: var(--accent); font-size: 22px; }
-.wi-monogram::before { top: -16px; } .wi-monogram::after { bottom: -16px; }
-.wi-monogram span { font-family: 'Great Vibes', 'Caveat', cursive; font-size: 72px; line-height: 1; color: var(--wi-red, #9a1b2f); }
-.wi-monogram i { font-family: 'Playfair Display', serif; font-style: italic; font-size: 22px; color: var(--accent); margin: 0 2px; }
-.wi-hashtag { margin: 14px 0 0; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; color: var(--fg); letter-spacing: .01em; }
-.wi-scroll { margin: 26px 0 0; font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--soft); animation: moFloat 2s ease-in-out infinite; }
-.mo-invite .mo-themebg + .mo-fx { opacity: .9; }
+ 
+
 /* ================= royal theme art (drawn) ================= */
 .rd { position: fixed; inset: 0; z-index: 0; pointer-events: none; color: var(--accent, #d4a843); }
 .rd.rd-in { position: absolute; color: #e2bc5c; }
@@ -1017,11 +930,7 @@
 .mo-scene.on-cover.dark .mo-kicker, .mo-scene.on-cover.dark .mo-name, .mo-scene.on-cover.dark .mo-hint { text-shadow: 0 2px 16px rgba(0,0,0,.8); }
 .mo-scene.on-cover .mo-welcome { justify-content: flex-start; padding-top: 6vh; }
 .mo-scene.on-cover .mo-object { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
-.wi-cover.has-art { margin: -60px -20px 0; padding: 70px 20px 30px; min-height: 100dvh; background-size: cover; background-position: center top; border-radius: 0 0 28px 28px; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
-.wi-cover.has-art.light { --fg: #3b1a12; --soft: #5a3324; }
-.wi-cover.has-art .wi-title span, .wi-cover.has-art .wi-hashtag, .wi-cover.has-art .wi-ganesh { text-shadow: 0 1px 14px rgba(255,255,255,.95); }
-.wi-cover.has-art .wi-monogram { background: radial-gradient(circle, rgba(255,250,240,.75), rgba(255,250,240,.2) 72%); }
-.wi-cover.has-art .wi-scroll { color: #3b1a12; text-shadow: 0 1px 10px rgba(255,255,255,.9); }
+
 @media (prefers-reduced-motion: reduce) { .mo-cover { animation: none; } }
 
 .dg-artpick { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: #fffaf5; cursor: pointer; }
@@ -1040,127 +949,20 @@
 .dl-card-swatch > span { display: none; }
 .dgp-pass { font-family: ui-monospace, Menlo, Consolas, monospace; padding: 1px 8px; border-radius: 6px; background: #fff4d6; }
 
-/* ================= royal entrance (wedding invitation) =================
-   gate → doors open → walk in → curtains part → gone. See Entrance in Invitation.jsx. */
 .re { position: fixed; inset: 0; z-index: 6; overflow: hidden; background: #12060a; font-family: 'Cormorant Garamond', serif; --gold: #e2bc5c; --gold-d: #9c7424; }
-.re-gone { opacity: 0; pointer-events: none; transition: opacity .7s ease; }
-
-/* the world in front of the curtains: sky, palace wall, arch, doors */
-.re-world { position: absolute; inset: 0; transform-origin: 50% 46%; transition: transform 1.5s cubic-bezier(.55,.05,.35,1), opacity .55s ease .95s; }
-.re-inside .re-world, .re-curtains .re-world, .re-gone .re-world { transform: scale(4.2); opacity: 0; }
-.re-sky { position: absolute; inset: 0; background:
-  radial-gradient(1.5px 1.5px at 12% 14%, #fff8 50%, transparent), radial-gradient(1px 1px at 32% 8%, #fff9 50%, transparent),
-  radial-gradient(1.5px 1.5px at 78% 12%, #fff8 50%, transparent), radial-gradient(1px 1px at 90% 26%, #fff7 50%, transparent),
-  radial-gradient(1px 1px at 60% 4%, #fff9 50%, transparent),
-  radial-gradient(120% 70% at 50% 0%, #3b0f2a 0%, #1a0714 55%, #0d0409 100%); }
 
 /* sandstone palace wall with a jali pattern */
-.re-wall { position: absolute; left: 50%; bottom: 0; width: max(100vw, 560px); height: 92%; transform: translateX(-50%);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 2 L42 22 L22 42 L2 22Z' fill='none' stroke='%23a9803d' stroke-opacity='.28' stroke-width='1.4'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23a9803d' fill-opacity='.22'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #e9cf9c 0%, #d8b274 55%, #b98d4f 100%);
-  box-shadow: inset 0 40px 60px -30px rgba(0,0,0,.45);
-  clip-path: polygon(0 5%, 8% 5%, 8% 0, 14% 0, 14% 5%, 86% 5%, 86% 0, 92% 0, 92% 5%, 100% 5%, 100% 100%, 0 100%); }
-
-.re-plaque { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; color: #5a1220; }
-.re-plaque small { font-size: 15px; letter-spacing: .2em; color: #8a1d2c; }
-.re-plaque b { font-size: clamp(24px, 6.5vw, 34px); font-weight: 700; }
-.re-plaque i { font-weight: 500; color: #9c7424; }
 
 /* the pointed Mughal arch holding the doors */
-.re-arch { --w: min(70vw, 330px, 35vh); position: absolute; left: 50%; bottom: 14%; width: var(--w); height: calc(var(--w) * 1.55); transform: translateX(-50%); perspective: 1400px;
-  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
-  box-shadow: 0 0 0 16px #8a1d2c, 0 0 0 22px #e2bc5c, 0 0 0 26px #6d1420, 0 30px 80px rgba(0,0,0,.55); }
-.re-light { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 42%, #fff6d6 0%, #ffd27a 30%, #e2933a 62%, #7a2a10 100%); }
-.re-light::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,240,200,.35) 0 4deg, transparent 4deg 12deg); animation: reRays 14s linear infinite; }
-.re-chandelier { position: absolute; left: 50%; top: 14%; width: 70px; height: 46px; transform: translateX(-50%); border-radius: 0 0 50% 50%;
-  background: radial-gradient(circle at 50% 30%, #fff 0 10%, transparent 12%), repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 2px, transparent 2px 9px); filter: drop-shadow(0 0 12px #fff3c4); opacity: .85; }
-.re-door { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 1.7s cubic-bezier(.6,.04,.28,1); backface-visibility: hidden;
-  background:
-    radial-gradient(circle, #f1d48a 0 2.2px, transparent 2.8px) 0 0 / 26px 26px,
-    linear-gradient(90deg, rgba(0,0,0,.35), transparent 18%, transparent 82%, rgba(0,0,0,.35)),
-    linear-gradient(180deg, #7a2a14 0%, #5b1d0c 50%, #3e1206 100%);
-  box-shadow: inset 0 0 0 10px #3a1206, inset 0 0 0 13px #c79b4b, inset 0 0 0 26px #5b1d0c, inset 0 0 0 28px #c79b4b, inset 0 0 50px rgba(0,0,0,.6); }
-.re-door::before { content: ''; position: absolute; left: 22%; right: 22%; top: 18%; bottom: 52%; border: 2px solid #c79b4b; border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
-  background: radial-gradient(circle at 50% 60%, #b98a3a 0 6%, transparent 7%), repeating-radial-gradient(circle at 50% 60%, transparent 0 9px, rgba(199,155,75,.4) 9px 10px); }
-.re-door::after { content: ''; position: absolute; left: 22%; right: 22%; top: 56%; bottom: 10%; border: 2px solid #c79b4b; border-radius: 6px;
-  background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(199,155,75,.35) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(199,155,75,.35) 10px 11px); }
-.re-door.l { left: 0; transform-origin: left center; }
-.re-door.r { right: 0; transform-origin: right center; }
-.re-ring { position: absolute; top: 50%; width: 22px; height: 22px; border: 4px solid #e2bc5c; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
-.re-door.l .re-ring { right: 10px; }
-.re-door.r .re-ring { left: 10px; }
-.re-doors .re-door.l, .re-inside .re-door.l { transform: rotateY(-112deg); }
-.re-doors .re-door.r, .re-inside .re-door.r { transform: rotateY(112deg); }
-.re-doors .re-arch, .re-inside .re-arch { box-shadow: 0 0 0 16px #8a1d2c, 0 0 0 22px #e2bc5c, 0 0 0 26px #6d1420, 0 0 140px 40px rgba(255,210,120,.65); transition: box-shadow 1.2s ease .4s; }
 
 /* marigold toran across the top of the arch */
-.re-toran { position: absolute; left: 50%; bottom: calc(14% + min(70vw, 330px, 35vh) * 1.55 + 18px); width: min(86vw, 420px); height: 14px; transform: translateX(-50%); display: flex; justify-content: space-between;
-  background: radial-gradient(circle, #ffb81c 0 5px, #e8740c 6px 7px, transparent 7.5px) 0 50% / 15px 15px repeat-x; }
-.re-toran i { position: relative; width: 12px; height: var(--h); margin-top: 7px; background: radial-gradient(circle, #ffc93c 0 4px, #e8740c 5px 6px, transparent 6.5px) 50% 0 / 12px 12px repeat-y; transform-origin: top; animation: reSway 3.2s ease-in-out infinite alternate; }
-.re-toran i:nth-child(even) { animation-delay: -1.6s; background-image: radial-gradient(circle, #fff1d0 0 4px, #f2b84b 5px 6px, transparent 6.5px); }
-.re-toran i::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 10px; height: 16px; transform: translateX(-50%); border-radius: 50% 50% 50% 0; background: #3f8a3a; rotate: -45deg; }
 
 /* diyas with flickering flames */
-.re-diya { position: absolute; bottom: 9%; width: 54px; height: 22px; border-radius: 0 0 50% 50%; background: linear-gradient(#c2642c, #7d3512); box-shadow: 0 6px 14px rgba(0,0,0,.4); }
-.re-diya.l { left: calc(50% - min(35vw, 165px, 17.5vh) - 64px); }
-.re-diya.r { right: calc(50% - min(35vw, 165px, 17.5vh) - 64px); }
-.re-diya i { position: absolute; left: 50%; bottom: 16px; width: 14px; height: 26px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: radial-gradient(circle at 50% 75%, #fff 0 18%, #ffd54a 40%, #ff8a00 75%); box-shadow: 0 0 22px 10px rgba(255,170,40,.55); animation: reFlame .18s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.re-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #e8dcc6, #bfae92); box-shadow: inset 0 10px 20px rgba(0,0,0,.25); }
-.re-floor::before { content: ''; position: absolute; left: 50%; top: 18%; width: 120px; height: 40px; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(circle, #d81b60 0 14%, #ff9800 15% 30%, #ffeb3b 31% 44%, #8e24aa 45% 58%, transparent 60%); opacity: .8; }
 
 /* gold dust in the air */
-.re-dust i { position: absolute; left: var(--x); bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #ffe8a3; box-shadow: 0 0 8px 2px rgba(255,215,120,.7); animation: reDust var(--s) linear var(--d) infinite; }
 
 /* seal on the doors */
 /* centred with margins, because the seal's pulse animation owns transform */
-.re-seal { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(14% + min(70vw, 330px, 35vh) * .55); width: 176px; height: 210px; z-index: 3; }
-.re:not(.re-gate) .re-seal { opacity: 0; animation: none; transform: scale(1.4); pointer-events: none; }
-
-/* red velvet curtains behind the doorway */
-.re-drape { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 50%, #fff3cf, #e2a24a 60%, #5a1408); }
-.re-curtain { position: absolute; top: 0; bottom: 0; width: 51%; transition: transform 1.6s cubic-bezier(.55,.05,.3,1), filter 1.6s;
-  background:
-    linear-gradient(180deg, transparent 88%, #c79b4b 88% 89.2%, transparent 89.2% 90.4%, #c79b4b 90.4% 91%, transparent 91%),
-    repeating-linear-gradient(90deg, #4a0710 0, #8e1324 14px, #b31b30 22px, #7a0f1e 34px, #4a0710 46px);
-  box-shadow: inset 0 0 80px rgba(0,0,0,.55); }
-.re-curtain::after { content: ''; position: absolute; top: 0; bottom: 0; width: 18px; background: repeating-linear-gradient(180deg, #e2bc5c 0 6px, #9c7424 6px 8px); }
-.re-curtain.l { left: 0; transform-origin: left center; }
-.re-curtain.l::after { right: 0; }
-.re-curtain.r { right: 0; transform-origin: right center; }
-.re-curtain.r::after { left: 0; }
-.re-valance { position: absolute; left: 0; right: 0; top: 0; height: 13%; z-index: 2;
-  background:
-    radial-gradient(circle at 50% 0, transparent 0 34px, #c79b4b 35px 38px, transparent 39px) 0 100% / 76px 40px repeat-x,
-    repeating-linear-gradient(90deg, #5a0912 0, #9b1628 18px, #5a0912 36px); box-shadow: 0 10px 24px rgba(0,0,0,.5); border-bottom: 3px solid #e2bc5c; }
-.re-curtains .re-curtain.l, .re-gone .re-curtain.l { transform: translateX(-88%) scaleX(.55); filter: brightness(.7); }
-.re-curtains .re-curtain.r, .re-gone .re-curtain.r { transform: translateX(88%) scaleX(.55); filter: brightness(.7); }
-.re-curtains .re-drape, .re-gone .re-drape { background: transparent; transition: background .6s; }
-.re.re-curtains, .re.re-gone { background: transparent; transition: background .6s, opacity .7s ease; }
-.re-curtains .re-valance, .re-gone .re-valance { transform: translateY(-100%); transition: transform 1s ease .9s; }
-
-@keyframes reRays { to { transform: rotate(360deg); } }
-@keyframes reSway { from { rotate: -3deg; } to { rotate: 3deg; } }
-@keyframes reFlame { from { transform: translateX(-50%) scale(1, 1) skewX(-2deg); } to { transform: translateX(-50%) scale(.92, 1.08) skewX(3deg); } }
-@keyframes reDust { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-105vh); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .re-world, .re-door, .re-curtain, .re-valance { transition-duration: .01ms !important; }
-  .re-light::before, .re-toran i, .re-diya i, .re-dust i { animation: none; }
-}
-/* layering and phone fixes for the royal entrance */
-.re-drape { z-index: 0; }
-.re-world { z-index: 1; }
-.re-arch { overflow: hidden; }
-.re-diya.l { left: max(8px, calc(50% - min(35vw, 165px, 17.5vh) - 62px)); }
-.re-diya.r { right: max(8px, calc(50% - min(35vw, 165px, 17.5vh) - 62px)); }
-.re-seal { width: 150px; height: 182px; bottom: calc(14% + min(70vw, 330px, 35vh) * .48); }
-.re-seal small { font-size: 26px; }
-.re-seal b { font-size: 19px; }
-.re-plaque { top: auto; bottom: calc(14% + min(70vw, 330px, 35vh) * 1.55 + 58px); }
-.re-diya { z-index: 1; }
 
 /* ---- wedding system: guest links, functions, the couple's guest list ---- */
 .dg-pills { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1168,24 +970,7 @@
 .dg-pills button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .dg-pills + .dg-check { margin-top: 10px; font-weight: 600; font-size: 14px; }
 
-.re-guest { position: absolute; left: 0; right: 0; bottom: 4%; z-index: 3; margin: 0 auto; padding: 8px 18px; width: fit-content; max-width: 88vw; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; font-family: 'Cormorant Garamond', 'Rozha One', 'Nirmala UI', serif; font-size: 21px; font-weight: 600; text-align: center; }
-.wi-dear { margin: 14px 0 0; font-family: 'Cormorant Garamond', 'Rozha One', 'Nirmala UI', serif; font-size: 22px; font-weight: 700; padding: 6px 18px; border-radius: 999px; background: rgba(40,8,14,.72); color: #f8e3b0; overflow-wrap: anywhere; }
-.wi-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
-.wi-links a, .wi-links button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: transparent; color: var(--fg); font: 600 13.5px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
-.wi-contact-title { margin: 0; font-size: 20px; font-weight: 600; }
-.wi-replied { margin: 0; font-size: 14px; color: var(--soft); text-align: center; }
-.wi-rsvp .wi-ticks { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.wi-ticks legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-.wi-rsvp .wi-ticks label { flex-direction: row; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; }
-.wi-rsvp .wi-ticks input { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
 /* Script fonts have no Devanagari letters: use a serif that has them, a little smaller. */
-.wi-hi .wi-h2, .wi-hi .wi-title span, .wi-hi .wi-title em, .wi-hi .mo-kicker { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-style: normal; letter-spacing: 0; line-height: 1.35; }
-.re-hi .re-seal b, .re-hi .re-plaque small { letter-spacing: 0; }
-.wi-hi .wi-monogram span, .re-hi .re-seal small { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; letter-spacing: 0; }
-.wi-hi .wi-monogram span { font-size: 46px; }
-.wi-hi .wi-title span { font-size: clamp(46px, 14vw, 76px); font-weight: 700; }
-.wi-hi .wi-title em { font-size: clamp(28px, 8vw, 42px); }
-.wi-hi .wi-h2 { font-size: clamp(26px, 7vw, 36px); }
 
 .mo-owner-desk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: #f3f8f3; }
 .mo-owner-desk p { margin: 0 !important; }
@@ -1246,15 +1031,185 @@ body:has(.wd) { background: #fbf5ef; }
   .wd-split { grid-template-columns: 1fr 1fr; }
 }
 
-/* Our own palace pictures: the door leaves, the hall behind them, and one for each function. */
-.re-light { background: url("/images/wedding/hall.webp") center / cover #2a1208; }
-.re-light::before { opacity: .35; mix-blend-mode: screen; }
-.re-door.l { background: url("/images/wedding/door-l.webp") center / 100% 100% #4a0f1c; }
-.re-door.r { background: url("/images/wedding/door-r.webp") center / 100% 100% #4a0f1c; }
-.re-door::before, .re-door::after { display: none; }
-.re-hi .re-plaque b, .re-hi .re-plaque small { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-weight: 400; }
-.wi-hi .wi-name, .wi-hi .wi-names, .wi-hi .wi-events b { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', serif; font-weight: 400; line-height: 1.25; }
-.wi-hi .wi-name { font-size: clamp(36px, 10vw, 54px); }
-.wi-events li.has-pic { padding-top: 0; overflow: hidden; }
-.wi-events li.has-pic img { width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 2 / 1; object-fit: cover; margin-bottom: 0; }
-.wi-events li.has-pic .wi-dot { margin-top: -20px; margin-bottom: 2px; position: relative; }
+/* ================= wedding invitation =================
+   A painted card suite (public/images/wedding). The palace doors open on the cover, then every
+   part is its own full-screen page of the card. Frames are 9-slice, so a page can be any height. */
+.mo-invite { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; }
+.mo-invite .wi-page { margin: 0; }
+.c-maroon { --main: #6d1025; --deep: 58,7,24; --v1: #6b1230; --v2: #430a1e; --panel: url("/images/wedding/panel-maroon.webp"); --vframe: url("/images/wedding/frame-maroon.webp"); }
+.c-emerald { --main: #0f4a38; --deep: 4,38,28; --v1: #10513d; --v2: #072c21; --panel: url("/images/wedding/panel-emerald.webp"); --vframe: url("/images/wedding/frame-emerald.webp"); }
+.c-blue { --main: #17305f; --deep: 8,18,44; --v1: #1b356b; --v2: #0a1836; --panel: url("/images/wedding/panel-blue.webp"); --vframe: url("/images/wedding/frame-blue.webp"); }
+.c-plum { --main: #4f1a5a; --deep: 36,8,44; --v1: #541d60; --v2: #290a30; --panel: url("/images/wedding/panel-plum.webp"); --vframe: url("/images/wedding/frame-plum.webp"); }
+.mo:has(.mo-invite) .mo-fx { z-index: 2; opacity: .6; transition: opacity .8s; }
+.mo:has(.wi-page.past) .mo-fx { opacity: 0; }
+.mo:has(.wi-rsvp-done) .mo-fx { opacity: .6; }
+.wi-page { --w: min(100vw, 480px); --ink: var(--main); --body: #4b2d22; --gold: #8f6518; --paper: #efe4d2; width: var(--w); flex: none; text-align: center; font-family: 'Cormorant Garamond', 'Tiro Devanagari Hindi', serif; font-size: 20px; line-height: 1.45; color: var(--body); box-shadow: 0 0 60px 6px rgba(0,0,0,.6), 0 0 0 100vmax var(--v2); }
+.wi-page p, .wi-page h1, .wi-page h2 { margin: 0; }
+.wi-script { font-family: 'Great Vibes', 'Rozha One', cursive; font-weight: 400; line-height: 1.12; overflow-wrap: anywhere; }
+.wi-hi .wi-script { font-family: 'Rozha One', 'Kohinoor Devanagari', 'Nirmala UI', serif; line-height: 1.3; }
+.wi-caps { font-size: 14px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.wi-hi .wi-caps { font-size: 17px; letter-spacing: .02em; }
+.wi-lotus { display: block; width: 190px; height: 30px; margin: 0 auto; color: var(--gold); }
+
+/* one page of the card */
+.wi-pg { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 92px calc(var(--w) * .17) 104px; background: var(--paper); color: var(--body); overflow: hidden; }
+.wi-pg > * { position: relative; z-index: 1; }
+.wi-pg.paper::before, .wi-pg.velvet::before, .wi-pg.velvet::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; pointer-events: none; }
+.wi-pg.paper::before { border-image: var(--frame, url("/images/wedding/frame-ivory.webp")) 36% 24% fill / calc(var(--w) * .63) calc(var(--w) * .24) / 0 stretch; }
+.wi-pg.velvet::before { border-image: var(--panel) 20% 16% fill / calc(var(--w) * .35) calc(var(--w) * .16) / 0 stretch; }
+.wi-pg.velvet::after { border-image: var(--vframe) 20% 16% / calc(var(--w) * .35) calc(var(--w) * .16) / 0 round; }
+.wi-pg.velvet, .wi-pg.night { --ink: #f3d793; --body: #f6e7cf; --gold: #e3bd6a; }
+.wi-pg.velvet { background: radial-gradient(120% 70% at 50% 45%, var(--v1), var(--v2) 75%); }
+.wi-pg.church { --frame: url("/images/wedding/frame-church.webp"); --ink: #2f4a3a; }
+.wi-pg.gurdwara { --frame: url("/images/wedding/frame-gurdwara.webp"); --ink: #a3410a; }
+.wi-pg.paper:not(.slim, .framed) { padding-bottom: calc(var(--w) * .5); }
+.wi-pg.wide { padding-left: calc(var(--w) * .12); padding-right: calc(var(--w) * .12); }
+.wi-in > * { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.wi-in > *:nth-child(2) { transition-delay: .12s; } .wi-in > *:nth-child(3) { transition-delay: .24s; } .wi-in > *:nth-child(4) { transition-delay: .36s; } .wi-in > *:nth-child(n+5) { transition-delay: .48s; }
+.wi-in.in > * { opacity: 1; transform: none; }
+.wi-in { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+/* cover */
+.wi-cover { justify-content: flex-start; padding: clamp(84px, 13vh, 130px) 34px 66px; background-size: cover; background-position: center top; gap: 10px; }
+.wi-cover.dark { --ink: #f3d793; --body: #f6e7cf; --gold: #e3bd6a; }
+.wi-cover .wi-bless { color: var(--ink); font-weight: 700; font-size: 17px; }
+.wi-cover h1 { font-size: clamp(58px, 18vw, 84px); color: var(--ink); text-shadow: 0 1px 16px rgba(255,248,232,.85); }
+.wi-hi .wi-cover h1 { font-size: clamp(48px, 15vw, 70px); }
+.wi-cover.dark h1 { text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+.wi-weds { font-style: italic; font-size: 27px; color: var(--gold); font-weight: 600; line-height: 1; }
+.wi-hi .wi-weds { font-style: normal; font-size: 24px; }
+.wi-cover .wi-day { font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; color: var(--body); text-shadow: 0 0 12px rgba(255,248,232,.9); }
+.wi-cover.dark .wi-day { text-shadow: 0 1px 8px #000; }
+.wi-cover .wi-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wi-dear { padding: 7px 20px; border-radius: 999px; background: rgba(var(--deep),.86); border: 1px solid #d9b161; color: #f8e3b0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.wi-scroll { padding: 4px 12px; border-radius: 99px; background: rgba(255,248,232,.75); color: #4b2d22; font-size: 15px; font-weight: 700; animation: moFloat 2s ease-in-out infinite; }
+
+/* the invitation itself */
+.wi-shri { width: 74px; height: 74px; display: grid; place-items: center; background: url("/images/wedding/seal.svg") center / contain; color: var(--ink); font: 400 24px 'Rozha One', serif; filter: saturate(1.2) brightness(.82); }
+.wi-bless { font-size: 16px; font-weight: 700; color: var(--ink); }
+.wi-to { font-size: 21px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.wi-message { font-size: 20px; line-height: 1.5; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wi-hi .wi-message { font-size: 18px; font-weight: 400; line-height: 1.65; }
+.wi-couple { font-size: clamp(42px, 12.5vw, 58px); color: var(--ink); }
+.wi-hi .wi-couple { font-size: clamp(32px, 9.4vw, 44px); }
+.wi-person { display: flex; flex-direction: column; gap: 2px; }
+.wi-family { font-size: 17px; font-weight: 600; white-space: pre-wrap; }
+.wi-photo { width: 62%; aspect-ratio: 3 / 4; border-radius: 999px 999px 10px 10px; overflow: hidden; border: 2px solid var(--gold); outline: 1px solid var(--gold); outline-offset: 5px; }
+.wi-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wi-h2 { font-size: clamp(38px, 11vw, 50px); color: var(--ink); }
+.wi-hi .wi-h2 { font-size: clamp(28px, 8vw, 36px); }
+
+/* the date, under gold foil */
+.wi-scratch { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.wi-foil { position: relative; width: 100%; max-width: 270px; border-radius: 10px; }
+.wi-foil canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; cursor: crosshair; transition: opacity .8s; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.wi-foil canvas.gone { opacity: 0; pointer-events: none; }
+.wi-date { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 12px; padding: 18px 10px; color: var(--ink); }
+.wi-date span { padding: 9px 0; border-block: 1px solid var(--gold); font-size: 16px; font-weight: 700; }
+.wi-date b { font-size: 78px; line-height: .95; font-weight: 700; font-variant-numeric: lining-nums; }
+.wi-date small { grid-column: 1 / -1; font-size: 20px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: lining-nums; }
+.wi-hint { font-size: 16px; }
+.wi-count { display: flex; justify-content: center; width: 100%; }
+.wi-count span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wi-count span + span { border-left: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+.wi-count b { font-size: 34px; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.wi-count small { font-size: 14px; }
+.wi-big { font-size: 26px; color: var(--ink); font-weight: 700; }
+
+/* the functions: each page slides over the last */
+.wi-events { list-style: none; margin: 0; padding: 0; }
+:is(.wi-events > li, .wi-venue) { justify-content: flex-start; padding-top: var(--top, 92px); padding-bottom: 34px; gap: 8px; }
+:is(.wi-events > li, .wi-venue) .wi-in { gap: 8px; flex: 1; }
+@media (min-height: 620px) { .wi-events > li { position: sticky; top: 0; height: 100vh; height: 100dvh; } }
+.wi-art { position: absolute !important; z-index: 0 !important; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.wi-ev { font-size: clamp(50px, 15vw, 66px); color: var(--ink); }
+.wi-hi .wi-ev { font-size: clamp(38px, 11.5vw, 52px); }
+.wi-ev.long { font-size: clamp(34px, 10vw, 46px); }
+.wi-evwhen { font-size: 20px; font-weight: 700; color: var(--body); font-variant-numeric: lining-nums; }
+.wi-evtext { font-size: 19px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+:is(.wi-events, .wi-venue) .wi-links { margin-top: auto; }
+.wi-events .framed .wi-in { justify-content: center; }
+.wi-events .framed .wi-links { margin-top: 10px; }
+.a-haldi { --ink: #7a3208; --body: #56290b; --gold: #7a4a08; --top: 10.5vh; }
+.a-mehendi { --ink: #12382a; --body: #17352a; --gold: #274b2c; --top: 12vh; }
+.a-sangeet { --top: 27vh; }
+.a-wedding { --top: 10vh; }
+.a-wedding .wi-art { object-position: center top; }
+.a-reception, .a-palace { --top: 27vh; }
+.a-palace { --ink: #17503d; --body: #3c3022; }
+.a-reception .wi-in, .a-palace .wi-in { padding: 0 10px; }
+.wi-venue .wi-ev { font-size: clamp(30px, 8.6vw, 42px) !important; }
+.wi-pg.slim { padding-top: 104px; }
+.wi-pg.slim::before { border-image-width: calc(var(--w) * .37) calc(var(--w) * .14); }
+.a-reception .wi-ev, .a-palace .wi-ev { font-size: clamp(36px, 10.5vw, 48px); }
+.wi-evwhen i { font-style: normal; }
+:is(.a-haldi, .a-reception, .a-palace) .wi-evwhen span { display: block; }
+:is(.a-haldi, .a-reception, .a-palace) .wi-evwhen i { display: none; }
+.a-reception .wi-lotus, .a-palace .wi-lotus { width: 130px; }
+.a-haldi .wi-lotus { width: 130px; height: 22px; }
+
+.wi-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wi-links a, .wi-links button, .wi-page .mo-yes, .wi-page .mo-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid #c79c47; background: #fbf3e2; color: var(--main); font: 700 17px 'Cormorant Garamond', 'Tiro Devanagari Hindi', serif; text-decoration: none; cursor: pointer; box-shadow: 0 4px 14px rgba(40,10,10,.18); }
+.wi-page .mo-yes { background: var(--main); color: #fbe6b6; }
+
+/* photos, details, reply */
+.wi-pg .mo-slides { width: 100%; max-width: 100%; border: 2px solid var(--gold); border-radius: 8px; outline: 1px solid var(--gold); outline-offset: 5px; box-shadow: 0 14px 34px rgba(60,20,20,.25); }
+.wi-details { width: 100%; display: flex; flex-direction: column; gap: 22px; }
+.wi-details h2 { font-size: 30px; }
+.wi-hi .wi-details h2 { font-size: 24px; }
+.wi-details p { font-size: 19px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wi-rsvp { width: 100%; display: flex; flex-direction: column; gap: 18px; text-align: left; font-family: 'Outfit', 'Nirmala UI', sans-serif; font-size: 15px; line-height: 1.4; }
+.wi-rsvp > label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.wi-rsvp input:not([type=checkbox], [type=radio]), .wi-rsvp textarea, .wi-rsvp select { width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-bottom: 1.5px solid var(--gold); border-radius: 0; background: rgba(255,255,255,.4); color: #3a1a14; font: 500 17px 'Outfit', 'Nirmala UI', sans-serif; }
+.wi-rsvp :is(input, textarea, select, button):focus-visible, .wi-links :focus-visible, .re-seal:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.wi-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wi-choice button { min-height: 52px; padding: 8px; border: 1.5px solid var(--gold); border-radius: 8px; background: rgba(255,255,255,.4); color: var(--ink); font: 600 15px 'Outfit', 'Nirmala UI', sans-serif; cursor: pointer; }
+.wi-choice button.on { background: var(--ink); color: #fbe6b6; }
+.wi-ticks { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wi-ticks legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.wi-ticks label { display: flex; align-items: center; gap: 10px; min-height: 42px; border-bottom: 1px dotted var(--gold); cursor: pointer; }
+.wi-ticks input { width: 19px; height: 19px; accent-color: var(--main); }
+.wi-rsvp .mo-yes { align-self: center; }
+.wi-replied { font-size: 14px; }
+.wi-rsvp-done { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--ink); }
+.wi-rsvp-done b { font-size: 24px; line-height: 1.3; }
+.wi-contact { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wi-end .mo-made { font: 400 12.5px/1.5 'Outfit', sans-serif; color: var(--body); opacity: .85; }
+
+/* ---- the palace doors ---- */
+.re { position: fixed; inset: 0; z-index: 6; overflow: hidden; perspective: 1500px; font-family: 'Cormorant Garamond', 'Tiro Devanagari Hindi', serif; background: var(--v2); }
+.re-open { background: transparent; pointer-events: none; }
+.re-door { --pw: min(50vw, 340px); position: absolute; top: 0; bottom: 0; width: 50%; background: url("/images/wedding/mandala.svg") 0 0 / var(--pw) 50% round, var(--panel) 0 0 / var(--pw) 50% round var(--v2); transition: transform 2.2s cubic-bezier(.6,.02,.25,1); backface-visibility: hidden; }
+.re-door::after { content: ''; position: absolute; top: 0; bottom: 0; width: 11px; background: radial-gradient(circle at 50% 50%, #fff0bd 0 1px, #d9ac50 2px 3.5px, transparent 4.5px) 50% 0 / 11px 22px repeat-y, linear-gradient(90deg, #7d5318, #e0b65c 45%, #7d5318); box-shadow: 0 0 22px rgba(0,0,0,.6); }
+.re-door.l { left: 0; transform-origin: left center; } .re-door.l::after { right: 0; }
+.re-door.r { right: 0; transform-origin: right center; } .re-door.r::after { left: 0; }
+.re-open .re-door.l { transform: rotateY(-108deg); } .re-open .re-door.r { transform: rotateY(108deg); }
+.re-shade { position: absolute; inset: 0; background: radial-gradient(75% 55% at 50% 46%, transparent 30%, rgba(20,2,8,.62)); transition: opacity 1s; }
+.re-glow { position: absolute; inset: 0; opacity: 0; background: radial-gradient(60% 60% at 50% 46%, #fff6d8, rgba(255,216,130,.75) 40%, transparent 78%); }
+.re-open .re-glow { animation: reGlow 2.2s ease both; } .re-open .re-shade { opacity: 0; }
+@keyframes reGlow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.re-top { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 88vw; border-radius: 16px; background: rgba(var(--deep),.94); border: 1px solid #e0b65c; outline: 1px solid rgba(224,182,92,.6); outline-offset: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5); top: clamp(76px, 13vh, 120px); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 26px 14px; text-align: center; color: #f6dc9c; text-shadow: 0 2px 10px #1c0209, 0 0 26px #1c0209; transition: opacity .5s; }
+.re-top small { font-size: 20px; font-weight: 700; }
+.re-top b { font-size: clamp(42px, 12vw, 62px); }
+.re-hi .re-top b { font-size: clamp(32px, 9.5vw, 48px); font-family: 'Rozha One', 'Nirmala UI', serif; font-weight: 400; }
+.re-top i { font-family: 'Cormorant Garamond', 'Rozha One', serif; font-size: .6em; }
+.re-seal { position: absolute; left: 50%; top: 50%; width: 178px; height: 178px; margin: -89px 0 0 -89px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--main); background: radial-gradient(circle at 38% 30%, #fff3c9, #e6bf68 48%, #a87526 86%, #7d5318); box-shadow: 0 12px 34px rgba(0,0,0,.6), inset 0 0 0 7px rgba(120,76,18,.35), inset 0 0 0 9px #fbe6ae; display: grid; place-items: center; transition: opacity .5s, transform .7s; animation: rePulse 2.4s ease-in-out infinite; }
+.re-seal span { font-size: 58px; line-height: 1; text-shadow: 0 1px 0 #fff0bd; white-space: nowrap; }
+.re-seal span i { font: italic 600 26px 'Cormorant Garamond', serif; margin: 0 3px; }
+.re-hi .re-seal span { font-family: 'Rozha One', 'Nirmala UI', serif; font-size: 40px; }
+@keyframes rePulse { 50% { transform: scale(1.045); } }
+.re-open .re-seal { opacity: 0; transform: scale(1.5); animation: none; } .re-open .re-top, .re-open .re-foot { opacity: 0; }
+.re-foot { position: absolute; left: 0; right: 0; top: calc(50% + 112px); display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 20px; text-align: center; color: #f8e3b0; transition: opacity .5s; }
+.re-foot b { padding: 5px 18px; border-radius: 99px; background: rgba(var(--deep),.94); font-size: 21px; text-shadow: 0 2px 8px #1c0209, 0 0 20px #1c0209; }
+@media (prefers-reduced-motion: reduce) {
+  .re-door { transition: opacity .4s; } .re-open .re-door { transform: none !important; opacity: 0; }
+  .re-seal, .re-open .re-glow, .wi-scroll { animation: none; }
+  .wi-in > * { transition: none; opacity: 1; transform: none; }
+}
+
+/* builder: the colour of the card */
+.dg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.dg-cards button { padding: 6px 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: 600 13px 'Outfit', sans-serif; cursor: pointer; }
+.dg-cards button.on { border-color: var(--primary); }
+.dg-cards img { display: block; width: 100%; height: auto; border-radius: 7px; margin-bottom: 8px; }
+@media (max-width: 480px) { .dg-cards { grid-template-columns: 1fr 1fr; } .dg-cards img { aspect-ratio: 1; object-fit: cover; object-position: top; } }

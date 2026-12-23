@@ -7,7 +7,7 @@ import { Seo } from '../lib/seo';
 import { breadcrumbSchema } from '../lib/structuredData';
 import { demoGift } from '../data/momentDemo';
 import { MAP_URL, momentSeconds, MOMENTS, MOMENT_BY_KEY, ROYAL_BY_ID, ROYAL_THEMES, MOMENT_BY_SLUG, MOMENT_GROUPS, MOMENT_LIVE_DAYS, MOMENT_PRICE, MOMENT_TAGLINE, nextNewYear } from '../data/moments';
-import { eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
+import { CARD_COLOURS, cardColour, eventTitle, INVITE_LANGS, TRADITIONS, TRADITION_BY_ID, guestPhone } from '../lib/wedding';
 import { momentApi, myMoments, rememberMoment } from '../lib/momentApi';
 import Experience from '../components/moments/Experience';
 import { Photos, SectionInput, StyleInput, ThemePicker, VideoUpload, VoiceRecorder } from '../components/moments/BuilderParts';
@@ -78,6 +78,24 @@ function Player({ gift, onClose, label = 'Close', extra = null }) {
 /** Try every theme while the demo plays: the gift's own colours or any royal theme and shade. */
 function DemoThemes({ def, theme, shade, onPick }) {
   const [open, setOpen] = useState(false);
+  if (def.invite) {
+    const now = cardColour({ theme });
+    return (
+      <div className={`dg-demo-themes ${open ? 'open' : ''}`}>
+        <button type="button" className="dg-demo-themes-btn" onClick={() => setOpen(!open)}>🎨 {CARD_COLOURS.find((c) => c.id === now).name}</button>
+        {open && (
+          <div className="dg-demo-sheet" role="dialog" aria-label="Try a card colour">
+            <div className="dg-demo-row">
+              {CARD_COLOURS.map((c) => (
+                <button type="button" key={c.id} className={now === c.id ? 'on' : ''} onClick={() => onPick(c.theme, null)} style={{ background: `url("/images/wedding/panel-${c.id}.webp") center / cover` }}><span>{c.name}</span></button>
+              ))}
+            </div>
+            <Link className="dg-demo-use" to={`/digital-gifts/${def.slug}?theme=${theme}`}>Make it in this colour →</Link>
+          </div>
+        )}
+      </div>
+    );
+  }
   const royal = theme ? royalPalette(theme, shade) : null;
   return (
     <div className={`dg-demo-themes ${open ? 'open' : ''}`}>
@@ -629,9 +647,9 @@ export function MomentBuilder() {
                     )}
                   </>
                 ))}
-                {step(2, 'Choose your theme 👑', (
+                {step(2, def.invite ? 'Choose your card' : 'Choose your theme 👑', (
                   <>
-                    <p className="dg-hint">Pick the gift's own colours or one of 10 royal themes, then a shade from its colour plate. The preview card and the live preview change with it.</p>
+                    <p className="dg-hint">{def.invite ? 'The colour of the palace doors and the velvet pages. Open the live preview to see it.' : `Pick the gift's own colours or one of 10 royal themes, then a shade from its colour plate. The preview card and the live preview change with it.`}</p>
                     <ThemePicker def={def} style={form.style} onChange={set('style')} />
                   </>
                 ))}
