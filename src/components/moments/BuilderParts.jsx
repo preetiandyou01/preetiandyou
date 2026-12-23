@@ -6,7 +6,7 @@ import { toWav, uploadMomentPhoto, uploadMomentSong, uploadMomentVideo, uploadMo
 import { playMusic, setSong, stopMusic, unlockAudio } from './sound';
 import RoyalDecor from './RoyalDecor';
 import { ROYAL_ART, royalPalette, shadeColor } from './royalArt';
-import { CARD_COLOURS, cardColour, cardThumb } from '../../lib/wedding';
+import { CARD_COLOURS, cardColour, cardSlides, cardThumb } from '../../lib/wedding';
 
 // Pieces of the digital gift builder (src/pages/DigitalGifts.jsx).
 
@@ -323,7 +323,7 @@ function CardPicker({ style, onChange }) {
           </button>
         ))}
       </div>
-      {now !== 'rajasthani' && (
+      {now !== 'rajasthani' && !cardSlides(now) && (
         <label className="dg-check">
           <input type="checkbox" checked={style.art !== false} onChange={(e) => onChange({ ...style, art: e.target.checked })} />
           <span>Painted lake palace on the cover</span>
