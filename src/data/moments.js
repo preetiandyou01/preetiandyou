@@ -500,3 +500,11 @@ export const MOMENT_GROUPS = [
   ['occasion', 'Occasions'],
   ['festival', 'Festivals & more'],
 ];
+
+// The gift for the festival coming up, by month (0 = January).
+const SEASON = ['valentine', 'valentine', 'justbecause', 'mothersday', 'mothersday', 'fathersday', 'friendshipday', 'rakhi', 'justbecause', 'justbecause', 'newyear', 'newyear'];
+/** The few gifts we put first in the menu and on gift pages: our favourites, plus the one in season. */
+export function trendingMoments(count = 5, now = new Date()) {
+  const keys = [...new Set(['wedding', 'birthday', SEASON[now.getMonth()], 'girlfriend', 'anniversary', 'proposal', 'bestfriend'])];
+  return keys.slice(0, count).map((k) => MOMENT_BY_KEY[k]);
+}

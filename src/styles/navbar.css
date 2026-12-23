@@ -116,7 +116,7 @@
 }
 .nv-menu-inner {
   display: grid;
-  grid-template-columns: 230px 220px;
+  grid-template-columns: 232px 180px;
   gap: 18px;
   padding: 18px;
   background: #fff;
@@ -133,27 +133,26 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.nv-menu-list a {
+.nv-menu-links { max-height: min(56vh, 460px); overflow-y: auto; scrollbar-width: thin; }
+.nv-menu-list a, .nv-menu-all {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
   border-radius: 10px;
-  font-size: 14px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
+  text-align: left;
+  cursor: pointer;
 }
-.nv-menu-list a svg { opacity: 0; transform: translateX(-4px); transition: 0.2s var(--ease); }
-.nv-menu-list a:hover { background: var(--cream); color: var(--primary-dark); }
-.nv-menu-list a:hover svg { opacity: 1; transform: none; }
-.nv-menu-list .nv-menu-all { margin-top: 6px; color: var(--brand); font-size: 13px; font-weight: 700; }
-/* Long lists (occasions, recipients): a wide panel centred under the bar, three columns. */
+.nv-menu-list a:hover, .nv-menu-all:hover { background: var(--cream); color: var(--primary-dark); }
+.nv-menu-list .nv-menu-all { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); border-radius: 0; color: var(--brand); font-size: 14px; font-weight: 700; }
 .nv-bar { position: relative; }
-.nv-item-wide { position: static; }
-.nv-menu-inner.nv-menu-wide { grid-template-columns: minmax(0, 1fr) 220px; width: min(860px, calc(100vw - 48px)); }
-.nv-menu-wide .nv-menu-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; align-content: start; }
-.nv-menu-wide .nv-menu-kicker, .nv-menu-wide .nv-menu-all { grid-column: 1 / -1; }
-.nv-menu-wide .nv-menu-list a { padding: 7px 10px; font-size: 13.5px; }
 .nv-soon {
   margin-left: 6px;
   padding: 1px 7px;
@@ -165,23 +164,23 @@
   white-space: nowrap;
 }
 .nv-row .nv-soon { margin-left: auto; margin-right: 0; }
-.nv-menu-promo { display: grid; gap: 10px; }
 .nv-promo {
-  display: grid;
-  gap: 3px;
-  align-content: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 236px;
   padding: 16px;
   border-radius: 14px;
-  min-height: 108px;
-  color: var(--ink);
-  transition: transform 0.2s var(--ease);
+  overflow: hidden;
+  position: relative;
+  background: var(--ink) center / cover;
+  color: #fff;
 }
-.nv-promo:hover { transform: translateY(-2px); }
-.nv-promo svg { color: var(--brand); margin-bottom: 4px; }
-.nv-promo b { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.1; }
-.nv-promo small { color: var(--muted); font-size: 12px; }
-.nv-promo-hamper { background: linear-gradient(140deg, #FDECE9, #FBF7F3); }
-.nv-promo-budget { background: linear-gradient(140deg, #F7F1EB, #FDF3EF); }
+.nv-promo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(24, 10, 16, 0.82), rgba(24, 10, 16, 0) 62%); }
+.nv-promo > * { position: relative; }
+.nv-promo b { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; }
+.nv-promo small { font-size: 13px; }
 
 /* ------------------------------ actions ------------------------------ */
 .nv-actions { grid-area: actions; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }

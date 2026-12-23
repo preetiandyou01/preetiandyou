@@ -12,6 +12,8 @@ const PAGES = [
   ['/build-your-hamper', 'Want a hamper in your budget?', 'I want a custom hamper. Can you help me make one in my budget?'],
   ['/collections/photo-frames', 'Need help picking a frame?', 'I want a personalised photo frame. Can you help me choose?'],
   ['/collections/gift-hampers', 'Want a hamper made for you?', 'I want a gift hamper. Can you suggest one?'],
+  ['/digital-gifts/wedding-invitation', 'Making a wedding invitation? Ask us.', 'I have a question about the digital wedding invitation.'],
+  ['/digital-gifts', 'Making a digital gift? Ask us.', 'I have a question about a digital gift.'],
   ['/cart', 'Need help with your order?', null],
   ['/checkout', 'Stuck at checkout? We can help.', null],
   ['/creators', 'Questions about the creator program?', 'I have a question about the creator program.'],
