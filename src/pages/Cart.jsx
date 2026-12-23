@@ -15,8 +15,8 @@ const hamperOf = (line) => line.attributes?.find((a) => a.key === 'Hamper')?.val
 
 const WHATSAPP = '917303757736';
 
-// Online payments are not set up yet: checkout saves the order in Shopify with
-// the "Order now, pay on WhatsApp" method, and payment is settled on WhatsApp.
+// Orders are paid online at checkout (Razorpay). This link only lets the shopper
+// ask a question about the bag on WhatsApp before paying.
 function whatsappCartLink(cart, { delivery = 0, payable = cart.total } = {}) {
   const items = cart.lines
     .map((line) => {
@@ -31,7 +31,7 @@ function whatsappCartLink(cart, { delivery = 0, payable = cart.total } = {}) {
       return `• ${line.title}${variant ? ` (${variant})` : ''} × ${line.quantity} = ₹${Math.round(line.price * line.quantity)}${hamper ? ` [${hamper}]` : ''}${extra}`;
     })
     .join('\n');
-  const text = `Hi Preeti & You! I want to order:\n${items}${delivery ? `\nDelivery: ₹${delivery}` : ''}\nTotal: ₹${Math.round(payable)}`;
+  const text = `Hi Preeti & You! I have a question about these gifts:\n${items}${delivery ? `\nDelivery: ₹${delivery}` : ''}\nTotal: ₹${Math.round(payable)}`;
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -153,8 +153,8 @@ export default function Cart() {
               </div>
             )}
             <div className="wa-order-note">
-              <b>Order now, pay on WhatsApp</b>
-              <span>Place your order with your address. We confirm it on WhatsApp and you pay by UPI or Cash on Delivery.</span>
+              <b>Pay online, safely</b>
+              <span>Pay by UPI, card, net banking or wallet at checkout (Razorpay). Your order is placed once the payment goes through. No Cash on Delivery.</span>
             </div>
             {loose.length > 0 && (
               <div className="bh-cart-warn" role="alert">
